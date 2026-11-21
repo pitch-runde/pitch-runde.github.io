@@ -352,9 +352,6 @@ const DDD_WORDS=[
  }
  function start(){buildDeck();$("dddQuizBlock").hidden=false;paint();$("dddQuizBlock").scrollIntoView({block:"nearest"})}
  function init(){
-  const locked=$("uebenLocked"),content=$("uebenDdd");
-  if(locked)locked.hidden=UEBEN_UNLOCKED;
-  if(content)content.hidden=!UEBEN_UNLOCKED;
   if(!UEBEN_UNLOCKED)return;
   $("dddStart").addEventListener("click",start);
   $("dddModeDrag").addEventListener("click",()=>setMode("drag"));

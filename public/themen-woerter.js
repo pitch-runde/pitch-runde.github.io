@@ -108,7 +108,6 @@
   list.push({text:word.text,article:word.article||null,meaning:word.meaning,topic:topicTitle});
   saveDict(list);
  }
- function dictRemove(text){saveDict(loadDict().filter(w=>w.text!==text))}
 
  function shuffleThm(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
  function speak(text){
@@ -181,6 +180,15 @@
  let currentTopicId=null,currentDay=0,currentStep=0;
  function currentTopic(){return TOPICS[currentTopicId]}
 
+ /* Eine einzige Zurück-Schaltfläche fürs ganze Modul (statt mehrerer gleichzeitig sichtbarer):
+    Beschriftung nennt immer das Ziel, nie nur "zurück". */
+ function setBack(label,onClick){
+  const back=document.getElementById("themenBack");
+  if(!back)return;
+  back.textContent=label;
+  back.onclick=onClick;
+ }
+
  function renderTopicChooser(){
   const rows=TOPIC_ORDER.map(id=>{
    const t=TOPICS[id],done=loadProgress(t),total=t.days.flat().length,finished=done>=t.days.length;
@@ -192,6 +200,10 @@
   }).join("");
   app().innerHTML=`<h2 class="mine-sec">Wörter nach Themen</h2><div class="thm-days">${rows}</div>`;
   app().querySelectorAll("[data-topic]").forEach(b=>b.addEventListener("click",()=>openTopic(b.dataset.topic)));
+  setBack("← Üben",()=>{
+   document.getElementById("themenBlock").hidden=true;
+   const groups=document.getElementById("uebenGroups");if(groups)groups.hidden=false;
+  });
  }
 
  function openTopic(id){
@@ -217,13 +229,11 @@
     <p class="ddd-meta">Alle ${total} Redewendungen einmal von vorn erinnern, dann geht's ans Sprechen.</p>
     <button type="button" class="draw" id="thmFinalRecallBtn">Alles erinnern</button>
    </div>`:"";
-  app().innerHTML=`<button type="button" class="back-ueben-list" id="thmBackToTopics">← Alle Themen</button>
-   <h2 class="mine-sec"><span class="thm-heading-icon" aria-hidden="true">${topic.icon}</span> ${esc(topic.title)}</h2><div class="thm-days">${rows}</div>${capstone}`;
+  app().innerHTML=`<h2 class="mine-sec"><span class="thm-heading-icon" aria-hidden="true">${topic.icon}</span> ${esc(topic.title)}</h2><div class="thm-days">${rows}</div>${capstone}`;
   app().querySelectorAll(".thm-day").forEach(b=>b.addEventListener("click",()=>openDay(+b.dataset.day)));
   const finalBtn=document.getElementById("thmFinalRecallBtn");
   if(finalBtn)finalBtn.addEventListener("click",()=>openFinalRecall());
-  const backBtn=document.getElementById("thmBackToTopics");
-  if(backBtn)backBtn.addEventListener("click",()=>{currentTopicId=null;renderTopicChooser()});
+  setBack("← Alle Themen",()=>{currentTopicId=null;renderTopicChooser()});
  }
 
  function stepsHtml(active){
@@ -269,6 +279,7 @@
    b.closest(".thm-chip")?.classList.add("is-saved");
   }));
   document.getElementById("thmNextStep").addEventListener("click",()=>{currentStep=1;renderStep()});
+  setBack(`← ${topic.title}`,()=>renderList());
  }
 
  function renderAbrufen(){
@@ -297,6 +308,7 @@
   form.addEventListener("submit",e=>{e.preventDefault();submitAbrufen(input.value)});
   if(mic)mic.addEventListener("click",()=>thmToggleMic(mic,input,hint,text=>submitAbrufen(text)));
   input.focus();
+  setBack(`← ${currentTopic().title}`,()=>renderList());
  }
  function submitAbrufen(value){
   if(abrufenAnswered)return;
@@ -334,6 +346,7 @@
   form.addEventListener("submit",e=>{e.preventDefault();finishDayRecall(input.value,phrases)});
   if(mic)mic.addEventListener("click",()=>thmToggleMic(mic,input,null,text=>finishDayRecall(text,phrases)));
   input.focus();
+  setBack(`← ${currentTopic().title}`,()=>renderList());
  }
  function finishDayRecall(value,phrases){
   thmStopMic();
@@ -371,6 +384,7 @@
   form.addEventListener("submit",e=>{e.preventDefault();finishFinalRecall(input.value,allPhrases)});
   if(mic)mic.addEventListener("click",()=>thmToggleMic(mic,input,null,text=>finishFinalRecall(text,allPhrases)));
   input.focus();
+  setBack(`← ${topic.title}`,()=>renderList());
  }
  function finishFinalRecall(value,allPhrases){
   thmStopMic();
@@ -390,32 +404,17 @@
   if(toDraw)toDraw.addEventListener("click",e=>{e.preventDefault();if(window.show)window.show("draw")});
  }
 
- function renderDict(){
-  const box=document.getElementById("dictBox");
-  if(!box)return;
-  const list=loadDict();
-  if(!list.length){box.innerHTML='<p class="ddd-meta">Noch keine Wörter gespeichert. Füg welche beim Kennenlernen hinzu (+).</p>';return}
-  box.innerHTML=`<ul class="thm-dict">${list.map(w=>`<li><span>${w.article?`<b>${esc(w.article)} ${esc(w.text)}</b>`:`<b>${esc(w.text)}</b>`} – ${esc(w.meaning)}</span><button type="button" class="thm-dict-remove" data-remove="${esc(w.text)}" aria-label="Entfernen">×</button></li>`).join("")}</ul>`;
-  box.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{dictRemove(b.dataset.remove);renderDict()}));
- }
  function init(){
-  renderDict();
-  const catBtn=document.querySelector('.ueben-cat[data-cat="vokabeln"]');
-  if(catBtn)catBtn.addEventListener("click",renderDict);
-  const start=document.getElementById("themenStart"),back=document.getElementById("themenBack"),block=document.getElementById("themenBlock"),catVokabeln=document.getElementById("catVokabeln");
-  if(!start)return;
+  const catBtn=document.querySelector('.ueben-cat[data-cat="vokabeln"]'),back=document.getElementById("themenBack"),block=document.getElementById("themenBlock"),groups=document.getElementById("uebenGroups");
+  if(!catBtn||!block)return;
   if(!THM_UNLOCKED)return; // teilt sich den Lock-Status mit "Der, die oder das?" für jetzt
-  start.addEventListener("click",()=>{
-   if(catVokabeln)catVokabeln.hidden=true;
-   block.hidden=false;
+  catBtn.addEventListener("click",()=>{
    currentTopicId=null;
    renderTopicChooser();
-   block.scrollIntoView({block:"nearest"});
   });
   back.addEventListener("click",()=>{
    if(currentTopicId){currentTopicId=null;renderTopicChooser();return}
-   block.hidden=true;if(catVokabeln)catVokabeln.hidden=false;
-   renderDict();
+   block.hidden=true;if(groups)groups.hidden=false;
   });
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();

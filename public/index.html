@@ -1585,13 +1585,14 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
 
     /* Wörter nach Themen: Tage mit Fortschritts-Punkten, wie bei Mimo/Brilliant */
     .back-ueben-list{display:inline-flex;align-items:center;min-height:44px;margin-bottom:16px;padding:0;border:0;background:none;font:inherit;font-size:14px;color:var(--muted,#5c6172);cursor:pointer}
+    .ueben-cat:focus,.thm-day:focus,.ueben-card:focus,.back-ueben-list:focus,.thm-chip-add:focus,.thm-listen:focus{outline:3px solid var(--orange,#fc6526);outline-offset:3px;border-radius:var(--radius,14px)}
     .thm-days{display:flex;flex-direction:column;gap:12px}
     .thm-day{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--soft,#f5f6fb);border-radius:12px;padding:14px;font:inherit;cursor:pointer}
     .thm-day:disabled{opacity:.45;cursor:default}
     .thm-day-dot{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;border:2px solid var(--line,#eae5db);color:var(--muted,#5c6172)}
     .thm-day.is-done .thm-day-dot{background:#3ea152;border-color:#3ea152;color:#fff}
     .thm-day.is-current .thm-day-dot{border-color:var(--orange,#fc6526);color:var(--orange-text,#a83d16)}
-    #catVokabeln,#catGrammatik,#catAussprache,#catHoeren,#dddQuizBlock,#themenBlock{background:#fff}
+    #catGrammatik,#catAussprache,#catHoeren,#dddQuizBlock,#themenBlock{background:#fff}
     .thm-topic-thumb{flex:none;width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:#fff}
     .thm-topic-thumb svg{width:30px;height:30px}
     .thm-heading-icon{display:inline-flex;vertical-align:-6px}
@@ -1641,7 +1642,7 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
     .ddd-mic:disabled{opacity:.5;cursor:default}
     .ddd-meta{font-size:13px;color:var(--muted,#5c6172);margin:0}
     /* eigene display:flex/ID-Regeln schlagen sonst [hidden] (ID > Attribut-Selektor) */
-    #themenBlock[hidden],#uebenGroups[hidden],#catVokabeln[hidden],#catGrammatik[hidden],#catAussprache[hidden],#catHoeren[hidden]{display:none}
+    #themenBlock[hidden],#uebenGroups[hidden],#catGrammatik[hidden],#catAussprache[hidden],#catHoeren[hidden]{display:none}
 
     /* Üben-Hub: 4 Kategorie-Karten, minimalistisch, ohne Vorschau – man klickt und fällt rein.
        2x2-Raster statt Liste. */
@@ -1664,10 +1665,7 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
       <h1 id="uebenH">Üben</h1>
       <p class="mine-lead">Kurze Übungen zu Deutsch, als Ergänzung zur Gesprächsrunde.</p>
     </div>
-    <div class="empty" id="uebenLocked" hidden>
-      <p><b>Der, die oder das?</b><br>Ein kurzes Artikel-Quiz. Teil von Mundwerk Premium – bald freischaltbar.</p>
-    </div>
-    <div id="uebenDdd" hidden>
+    <div id="uebenDdd">
       <ul class="ueben-cat-list" id="uebenGroups">
         <li><button type="button" class="ueben-cat" data-cat="vokabeln">
           <span class="ueben-cat-thumb" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="7" y="7" width="24" height="32" rx="5" fill="#5f9150"/><path d="M13 18c3-3 6 3 9 0s6 3 9 0" stroke="#eaf5ea" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M13 26c3-3 6 3 9 0s6 3 9 0" stroke="#eaf5ea" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="37" cy="15" r="7" fill="#9fc98b"/></svg></span>
@@ -1687,22 +1685,8 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
         </button></li>
       </ul>
 
-      <section class="panel" id="catVokabeln" hidden>
-        <button type="button" class="back-ueben-list" data-cat-back="1">← Alle Themen</button>
-        <h2 class="mine-sec">Vokabeln</h2>
-        <ul class="ueben-list">
-          <li><button type="button" class="ueben-card" id="themenStart">
-            <span class="ueben-thumb ueben-thumb-emoji" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="6" y="10" width="16" height="16" rx="5" fill="#5f9150"/><rect x="26" y="10" width="16" height="16" rx="5" fill="#9fc98b"/><rect x="16" y="26" width="16" height="16" rx="5" fill="#7bb563"/></svg></span>
-            <span class="v-txt">
-              <span class="v-title">Wörter nach Themen</span>
-              <span class="v-src" id="themenProgressLabel">2 Themen · 50 Redewendungen</span>
-            </span>
-          </button></li>
-        </ul>
-      </section>
-
       <section class="panel" id="catGrammatik" hidden>
-        <button type="button" class="back-ueben-list" data-cat-back="1">← Alle Themen</button>
+        <button type="button" class="back-ueben-list" data-cat-back="1">← Üben</button>
         <h2 class="mine-sec">Grammatik</h2>
         <ul class="ueben-list">
           <li><button type="button" class="ueben-card" id="dddStart">
@@ -1721,13 +1705,13 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
       </section>
 
       <section class="panel" id="catAussprache" hidden>
-        <button type="button" class="back-ueben-list" data-cat-back="1">← Alle Themen</button>
+        <button type="button" class="back-ueben-list" data-cat-back="1">← Üben</button>
         <h2 class="mine-sec">Aussprache</h2>
         <div class="empty"><p><b>Bald verfügbar.</b><br>Lang oder kurz, Wortakzent und mehr.</p></div>
       </section>
 
       <section class="panel" id="catHoeren" hidden>
-        <button type="button" class="back-ueben-list" data-cat-back="1">← Alle Themen</button>
+        <button type="button" class="back-ueben-list" data-cat-back="1">← Üben</button>
         <h2 class="mine-sec">Hören</h2>
         <div class="empty"><p><b>Bald verfügbar.</b><br>Kurze Alltagsclips zum Mithören.</p></div>
       </section>
@@ -1739,7 +1723,7 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
         <div class="qz" id="dddQuiz" aria-live="polite"></div>
       </section>
       <section class="panel" id="themenBlock" hidden>
-        <button type="button" class="back-ueben-list" id="themenBack">← Alle Übungen</button>
+        <button type="button" class="back-ueben-list" id="themenBack">← Üben</button>
         <div id="themenApp"></div>
       </section>
     </div>
@@ -2727,7 +2711,7 @@ paintWhere();paintAll();
 <script>
 /* Üben-Hub: Kategorie-Karten <-> Kategorie-Inhalt. Unabhängig vom Lock-Status der einzelnen Übungen. */
 (function(){
- const CATS={vokabeln:"catVokabeln",grammatik:"catGrammatik",aussprache:"catAussprache",hoeren:"catHoeren"};
+ const CATS={vokabeln:"themenBlock",grammatik:"catGrammatik",aussprache:"catAussprache",hoeren:"catHoeren"};
  function init(){
   const list=document.getElementById("uebenGroups");
   if(!list)return;
