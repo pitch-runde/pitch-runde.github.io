@@ -1651,8 +1651,6 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
     .ueben-cat[data-cat="hoeren"]{background:#fdf3da;border-color:#f3e3b3}
     .ueben-cat-thumb{flex:none;width:60px;height:60px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.65)}
     .ueben-cat-thumb svg{width:36px;height:36px}
-    .ueben-cat-thumb-split{display:flex;align-items:stretch;overflow:hidden;padding:0}
-    .ueben-cat-thumb-split .ueben-stripe{flex:1}
     @media (max-width:360px){.ueben-cat-list{grid-template-columns:1fr}}
   </style>
   <section id="viewUeben" class="view ueben" hidden aria-labelledby="uebenH">
@@ -1666,23 +1664,19 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
     <div id="uebenDdd" hidden>
       <ul class="ueben-cat-list" id="uebenGroups">
         <li><button type="button" class="ueben-cat" data-cat="vokabeln">
-          <span class="ueben-cat-thumb" aria-hidden="true">📚</span>
+          <span class="ueben-cat-thumb" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="7" y="7" width="24" height="32" rx="5" fill="#5f9150"/><path d="M13 18c3-3 6 3 9 0s6 3 9 0" stroke="#eaf5ea" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M13 26c3-3 6 3 9 0s6 3 9 0" stroke="#eaf5ea" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="37" cy="15" r="7" fill="#9fc98b"/></svg></span>
           <span class="v-txt"><span class="v-title">Vokabeln</span><span class="v-src">Wörter lernen und behalten</span></span>
         </button></li>
         <li><button type="button" class="ueben-cat" data-cat="grammatik">
-          <span class="ueben-cat-thumb ueben-cat-thumb-split" aria-hidden="true">
-            <span class="ueben-stripe" data-art="der"></span>
-            <span class="ueben-stripe" data-art="die"></span>
-            <span class="ueben-stripe" data-art="das"></span>
-          </span>
+          <span class="ueben-cat-thumb" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="5" y="12" width="11" height="26" rx="5.5" fill="#7fa0d6"/><rect x="18" y="6" width="11" height="34" rx="5.5" fill="#f0a868"/><rect x="31" y="14" width="11" height="24" rx="5.5" fill="#b98be8"/></svg></span>
           <span class="v-txt"><span class="v-title">Grammatik</span><span class="v-src">Artikel &amp; mehr</span></span>
         </button></li>
         <li><button type="button" class="ueben-cat" data-cat="aussprache">
-          <span class="ueben-cat-thumb" aria-hidden="true">🗣️</span>
+          <span class="ueben-cat-thumb" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 10h22a7 7 0 017 7v6a7 7 0 01-7 7H21l-9 8v-8H8a7 7 0 01-7-7v-6a7 7 0 017-7Z" fill="#d9846f" transform="translate(5,0)"/><path d="M17 20c2.5-3 4 3 6.5 0s4 3 6.5 0" stroke="#fbe9ea" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="10" cy="12" r="5" fill="#eab2a2"/></svg></span>
           <span class="v-txt"><span class="v-title">Aussprache</span><span class="v-src">Deutlich und natürlich sprechen</span></span>
         </button></li>
         <li><button type="button" class="ueben-cat" data-cat="hoeren">
-          <span class="ueben-cat-thumb" aria-hidden="true">🎧</span>
+          <span class="ueben-cat-thumb" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 6c-9 0-15 7-15 16v12a5 5 0 005 5h2a4 4 0 004-4v-8a4 4 0 00-4-4h-2c0-8 5-13 10-13s10 5 10 13h-2a4 4 0 00-4 4v8a4 4 0 004 4h2a5 5 0 005-5V22C39 13 33 6 24 6Z" fill="#d79a2c"/><circle cx="24" cy="24" r="3" fill="#fdf3da"/></svg></span>
           <span class="v-txt"><span class="v-title">Hören</span><span class="v-src">Verstehen, was gesagt wird</span></span>
         </button></li>
       </ul>
