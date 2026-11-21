@@ -1573,25 +1573,26 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
     /* Übungen als anklickbare Karten, ohne eigenen Knopf – wie .video (Bild + Text), damit es für
        viele Übungen in "Üben" skaliert. */
     .ueben-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
-    .ueben-card{display:flex;gap:16px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid var(--line,#eae5db);border-radius:12px;padding:12px;font:inherit;cursor:pointer;transition:border-color .15s}
+    .ueben-card{display:flex;gap:16px;align-items:center;width:100%;text-align:left;background:var(--soft,#f5f6fb);border-radius:12px;padding:12px;font:inherit;cursor:pointer}
     .ueben-card:hover{border-color:var(--ink,#1c2340)}
     .ueben-thumb{flex:none;width:56px;height:56px;border-radius:10px;overflow:hidden;display:flex}
     .ueben-stripe{flex:1}
     .ueben-stripe[data-art="der"]{background:#a9c2ea}
     .ueben-stripe[data-art="die"]{background:#f8c9a0}
     .ueben-stripe[data-art="das"]{background:#d6b8f0}
-    .ueben-thumb-emoji{justify-content:center;align-items:center;font-size:26px;background:var(--soft,#f5f6fb)}
+    .ueben-thumb-emoji{justify-content:center;align-items:center;font-size:26px;background:#fff}
     .ueben-thumb-emoji svg{width:34px;height:34px}
 
     /* Wörter nach Themen: Tage mit Fortschritts-Punkten, wie bei Mimo/Brilliant */
     .back-ueben-list{display:inline-flex;align-items:center;min-height:44px;margin-bottom:16px;padding:0;border:0;background:none;font:inherit;font-size:14px;color:var(--muted,#5c6172);cursor:pointer}
     .thm-days{display:flex;flex-direction:column;gap:12px}
-    .thm-day{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:1px solid var(--line,#eae5db);border-radius:12px;padding:14px;font:inherit;cursor:pointer}
+    .thm-day{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--soft,#f5f6fb);border-radius:12px;padding:14px;font:inherit;cursor:pointer}
     .thm-day:disabled{opacity:.45;cursor:default}
     .thm-day-dot{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;border:2px solid var(--line,#eae5db);color:var(--muted,#5c6172)}
     .thm-day.is-done .thm-day-dot{background:#3ea152;border-color:#3ea152;color:#fff}
     .thm-day.is-current .thm-day-dot{border-color:var(--orange,#fc6526);color:var(--orange-text,#a83d16)}
-    .thm-topic-thumb{flex:none;width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:var(--soft,#f5f6fb)}
+    #catVokabeln,#catGrammatik,#catAussprache,#catHoeren,#dddQuizBlock,#themenBlock{background:#fff}
+    .thm-topic-thumb{flex:none;width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:#fff}
     .thm-topic-thumb svg{width:30px;height:30px}
     .thm-heading-icon{display:inline-flex;vertical-align:-6px}
     .thm-heading-icon svg{width:24px;height:24px}
@@ -1601,7 +1602,7 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
     .thm-steps i.is-done{background:var(--ink,#1c2340)}
     .thm-steps i.is-current{background:var(--orange,#fc6526)}
     .thm-card{display:flex;flex-direction:column;gap:20px}
-    .thm-word-card{background:#fff;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+    .thm-word-card{background:var(--soft,#f5f6fb);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
     .thm-word-head{display:flex;align-items:center;gap:10px}
     .thm-word-head b{font-size:18px;color:var(--gr,#222e66)}
     .thm-word-meaning{color:var(--muted,#5c6172);font-size:14px}
@@ -1616,7 +1617,7 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
 
     /* Wortschatz-Chips unter einem Satz + "Mein Wörterbuch" */
     .thm-chips{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
-    .thm-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--soft,#f5f6fb);border-radius:8px;padding:6px 10px}
+    .thm-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border-radius:8px;padding:6px 10px}
     .thm-chip-txt{font-size:13px;color:var(--gr,#222e66)}
     .thm-chip-txt b{font-weight:700}
     .thm-chip-add{flex:none;width:28px;height:28px;border-radius:50%;border:0;background:var(--orange,#fc6526);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -1693,14 +1694,11 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
           <li><button type="button" class="ueben-card" id="themenStart">
             <span class="ueben-thumb ueben-thumb-emoji" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="6" y="10" width="16" height="16" rx="5" fill="#5f9150"/><rect x="26" y="10" width="16" height="16" rx="5" fill="#9fc98b"/><rect x="16" y="26" width="16" height="16" rx="5" fill="#7bb563"/></svg></span>
             <span class="v-txt">
-              <span class="v-kicker">Wörter nach Themen</span>
-              <span class="v-title">Flughafen, Beim Amt …</span>
-              <span class="v-src" id="themenProgressLabel">5 Tage · 25 Redewendungen</span>
+              <span class="v-title">Wörter nach Themen</span>
+              <span class="v-src" id="themenProgressLabel">2 Themen · 50 Redewendungen</span>
             </span>
           </button></li>
         </ul>
-        <h2 class="mine-sec">Mein Wörterbuch</h2>
-        <div id="dictBox"></div>
       </section>
 
       <section class="panel" id="catGrammatik" hidden>
