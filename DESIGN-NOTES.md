@@ -1,0 +1,53 @@
+# Design-Notes: Pitch-Runde / Mundwerk
+
+Kurze, wachsende Sammlung von Entscheidungen, die für neue UI auf dieser Seite gelten.
+
+## Abstands-Skala (Spacing)
+
+Alle Margins sind global auf `0` gesetzt (`p,h1,h2,h3,ul,ol{margin:0}`), damit nichts
+"von selbst" Abstand bekommt. Jeder Zwischenraum muss also bewusst über `gap` (Flex)
+oder `margin` gesetzt werden — sonst kleben Überschrift, Untertitel und Knopf aneinander
+(das ist im "Üben"-Tab passiert und wurde gefixt: `#uebenDdd` hatte keinen `gap`).
+
+Grobe Schrittfolge für neue, strukturelle Entscheidungen (nicht frei Hand schätzen):
+
+| Schritt | Wert | Für |
+|---|---|---|
+| xs | 4px | Icon zu Text, sehr enge Paare |
+| s | 8px | — |
+| m | 12px | Überschrift → direkt zugehöriger Untertitel (`.mine-head{gap:12px}`) |
+| l | 20–24px | Zwischen einem Text-Block und der nächsten Aktion (Button, Liste) |
+| xl | 28px | Zwischen großen Abschnitten einer Seite (`.view{gap:28px}`, `#themenApp{gap:28px}`) |
+| xxl | 32–48px | Zwischen völlig getrennten Seitenbereichen |
+
+**Das ist aber nur die Hälfte der Wahrheit.** Der Bestandscode der Seite benutzt daneben
+durchgehend eine feinere Zwischenstufen-Skala für Innenabstände einzelner Komponenten —
+6px, 10px, 14px, 18px, 22px tauchen an vielen Stellen auf (`.chips{gap:6px}`, `.how li{padding:16px 18px}`,
+`.tl-prep{padding:6px 10px}`, `.status{gap:6px}` u. v. a.). Das ist kein Fehler, sondern Absicht:
+die grobe Skala oben gilt für **strukturelle** Abstände zwischen Blöcken einer Seite; innerhalb
+einer einzelnen Komponente (Badge, Chip, Zeile) darf der feinere, bereits etablierte Wert
+übernommen werden. Faustregel: **erst nach einem existierenden Pendant suchen und dessen
+Wert kopieren**, nur wenn keins existiert, einen der groben Schritte oben nehmen.
+
+Bestehende Klassen, die die groben Rollen schon abdecken — wiederverwenden statt neu erfinden:
+- `.view{gap:28px}`, `#themenApp{gap:28px}` — Abstand zwischen den großen Blöcken einer Seite.
+- `.mine-head{gap:12px}` — Überschrift + Lead-Text als ein Paar (auch innerhalb einer Karte wiederverwenden,
+  nicht nur auf Seitenebene — war ein Bug: `.thm-card` hatte pauschal `gap:20px`, auch zwischen h2 und seinem Lead-Text).
+- `.panel{gap:24px}` — Abstand innerhalb eines farbigen Kastens.
+
+Neue Blöcke (wie `#uebenDdd`) brauchen ihren eigenen `display:flex;flex-direction:column;gap:<Schritt>`,
+sonst ist der Default `0` — das ist leicht zu übersehen (zwei Fälle schon live gefunden:
+`#uebenDdd` und `#themenApp` hatten zunächst gar keinen Gap).
+
+## Übungen als Karten
+
+Neue Übungen in "Üben" sind anklickbare Karten (`.ueben-card`, Bild/Illustration links + Text),
+kein separater Start-Knopf — reuses `.v-txt`/`.v-kicker`/`.v-title`/`.v-src`, die schon global
+existieren (von `.video`). So skaliert die Liste, wenn mehr Übungen dazukommen.
+
+## Farben: der/die/das
+
+Kräftige, gut sichtbare Farben (nicht die blassen Pastelltöne wie sonst auf der Seite):
+der = blau `#a9c2ea`/`#7fa0d6`, die = orange `#f8c9a0`/`#f0a868`, das = lila `#d6b8f0`/`#b98be8`.
+Dieselben drei Farben tauchen überall wieder auf, wo der/die/das visuell unterschieden wird
+(Drag-Kästen, Karten-Illustration) — nicht pro Stelle neu erfinden.

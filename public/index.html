@@ -1369,6 +1369,7 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
         <ul class="find-res" id="findRes" aria-live="polite" hidden></ul>
       </div>
     </div>
+    <button type="button" class="tab" id="tabUeben" aria-pressed="false"><span class="lg">Üben</span><span class="sm">Üben</span></button>
     <button type="button" class="tab" id="tabTreffen" aria-pressed="false"><span class="lg">Treffen</span><span class="sm">Treffen</span></button>
     <button type="button" class="tab" id="tabFaq" aria-pressed="false"><span class="lg">FAQ</span><span class="sm">FAQ</span></button>
     <button type="button" class="tab" id="tabMine" aria-pressed="false"><img class="ava" id="ava" alt="" hidden><span class="lg">Mein Bereich</span><span class="sm">Mein Bereich</span><span class="count" id="count">0</span></button>
@@ -1543,6 +1544,205 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
         <div class="tr-fbtn"><button type="submit" class="save" id="trSubmit">Treffen anlegen</button><button type="button" class="tr-off" id="trCancel" hidden>Abbrechen</button></div>
       </form>
     </section>
+  </section>
+
+  <style>
+    /* Der, die oder das? – Wort oben, drei farbige Kästen unten (Drag oder Antippen).
+       !important + lange Selektoren, weil das globale "weicher Look"-CSS .qz-opts button sonst alles auf var(--soft) zwingt. */
+    .ddd-stage{display:grid;justify-items:center;gap:8px;text-align:center;width:100%}
+    .ddd-tile,.ddd-ghost{max-width:100%;min-height:48px;padding:16px 24px;border:1px solid var(--line,#eae5db);border-radius:16px;background:#fff;color:var(--gr,#222e66);font:inherit;font-size:20px;line-height:1.15;font-weight:600;overflow-wrap:anywhere}
+    .ddd-tile{position:relative;z-index:2;cursor:grab;touch-action:none;user-select:none}
+    .ddd-tile.is-dragging{opacity:.3}
+    .ddd-tile:disabled{opacity:1;cursor:default}
+    .ddd-ghost{position:fixed;z-index:100;pointer-events:none;transform:translate(-50%,-60%);max-width:90vw}
+    .ddd-rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;margin-top:4px}
+    .ddd-room{min-height:56px;font:inherit;font-size:16px;font-weight:700;color:var(--gr,#222e66);border-radius:16px;cursor:pointer;transition:filter .15s}
+    html body .ddd-room[data-room="der"]:not(.ok):not(.no){background:#a9c2ea!important;border:1px solid #7fa0d6!important}
+    html body .ddd-room[data-room="die"]:not(.ok):not(.no){background:#f8c9a0!important;border:1px solid #f0a868!important}
+    html body .ddd-room[data-room="das"]:not(.ok):not(.no){background:#d6b8f0!important;border:1px solid #b98be8!important}
+    .ddd-room:hover:not(:disabled){filter:brightness(.97)}
+    .ddd-room:disabled{cursor:default}
+    .ddd-room.is-over{box-shadow:inset 0 0 0 2px var(--ink,#1c2340)}
+    .ddd-room.ok{background:#eef8f0!important;border-color:#3ea152!important;color:#1f5f2c}
+    .ddd-room.no{background:#fdf0ef!important;border-color:#d9534f!important;color:#8a2622}
+    .ddd-room.dim{opacity:.5;filter:none}
+    /* Abstands-Skala (siehe DESIGN-NOTES.md): 4/8/12/16/20/24/28/32/40/48.
+       #uebenDdd hatte vorher keinen Abstand zwischen Elementen (alle Margins sind global auf 0 gesetzt). */
+    #uebenDdd{display:flex;flex-direction:column;gap:20px}
+
+    /* Übungen als anklickbare Karten, ohne eigenen Knopf – wie .video (Bild + Text), damit es für
+       viele Übungen in "Üben" skaliert. */
+    .ueben-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+    .ueben-card{display:flex;gap:16px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid var(--line,#eae5db);border-radius:12px;padding:12px;font:inherit;cursor:pointer;transition:border-color .15s}
+    .ueben-card:hover{border-color:var(--ink,#1c2340)}
+    .ueben-thumb{flex:none;width:56px;height:56px;border-radius:10px;overflow:hidden;display:flex}
+    .ueben-stripe{flex:1}
+    .ueben-stripe[data-art="der"]{background:#a9c2ea}
+    .ueben-stripe[data-art="die"]{background:#f8c9a0}
+    .ueben-stripe[data-art="das"]{background:#d6b8f0}
+    .ueben-thumb-emoji{justify-content:center;align-items:center;font-size:26px;background:var(--soft,#f5f6fb)}
+
+    /* Wörter nach Themen: Tage mit Fortschritts-Punkten, wie bei Mimo/Brilliant */
+    .back-ueben-list{display:inline-flex;align-items:center;min-height:44px;margin-bottom:16px;padding:0;border:0;background:none;font:inherit;font-size:14px;color:var(--muted,#5c6172);cursor:pointer}
+    .thm-days{display:flex;flex-direction:column;gap:12px}
+    .thm-day{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:1px solid var(--line,#eae5db);border-radius:12px;padding:14px;font:inherit;cursor:pointer}
+    .thm-day:disabled{opacity:.45;cursor:default}
+    .thm-day-dot{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;border:2px solid var(--line,#eae5db);color:var(--muted,#5c6172)}
+    .thm-day.is-done .thm-day-dot{background:#3ea152;border-color:#3ea152;color:#fff}
+    .thm-day.is-current .thm-day-dot{border-color:var(--orange,#fc6526);color:var(--orange-text,#a83d16)}
+    #themenApp{display:flex;flex-direction:column;gap:28px}
+    .thm-steps{display:flex;gap:8px}
+    .thm-steps i{flex:1;height:5px;border-radius:999px;background:var(--line,#eae5db);display:block}
+    .thm-steps i.is-done{background:var(--ink,#1c2340)}
+    .thm-steps i.is-current{background:var(--orange,#fc6526)}
+    .thm-card{display:flex;flex-direction:column;gap:20px}
+    .thm-word-card{border:1px solid var(--line,#eae5db);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+    .thm-word-head{display:flex;align-items:center;gap:10px}
+    .thm-word-head b{font-size:18px;color:var(--gr,#222e66)}
+    .thm-word-meaning{color:var(--muted,#5c6172);font-size:14px}
+    .thm-word-example{font-style:italic;color:var(--gr,#222e66);font-size:14px}
+    .thm-listen{min-height:32px;min-width:32px;border:0;border-radius:50%;background:var(--soft,#f5f6fb);cursor:pointer;font-size:14px}
+    .thm-end{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+    .thm-end h2{margin:0}
+    .thm-missed{text-align:left;width:100%;max-width:420px;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+    .thm-missed li{font-size:14px;color:var(--muted,#5c6172)}
+    .thm-missed b{color:var(--gr,#222e66)}
+
+    /* Wortschatz-Chips unter einem Satz + "Mein Wörterbuch" */
+    .thm-chips{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+    .thm-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--soft,#f5f6fb);border-radius:8px;padding:6px 10px}
+    .thm-chip-txt{font-size:13px;color:var(--gr,#222e66)}
+    .thm-chip-txt b{font-weight:700}
+    .thm-chip-add{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line,#eae5db);background:#fff;color:var(--gr,#222e66);font-weight:700;cursor:pointer}
+    .thm-chip.is-saved .thm-chip-add{background:#eef8f0;border-color:#3ea152;color:#1f5f2c;cursor:default}
+    .thm-dict{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+    .thm-dict li{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px solid var(--line,#eae5db);border-radius:8px;padding:8px 10px;font-size:14px;color:var(--gr,#222e66)}
+    .thm-dict-remove{flex:none;width:24px;height:24px;border-radius:50%;border:0;background:var(--soft,#f5f6fb);color:var(--muted,#5c6172);cursor:pointer;font-size:14px}
+
+    /* Lernmethode: Ziehen vs. Schreiben & Sprechen (desirable difficulty) */
+    .ddd-modes{display:flex;gap:8px;margin-bottom:20px}
+    .ddd-modes button{flex:1;min-height:44px;border:1px solid var(--line,#eae5db);border-radius:10px;background:#fff;color:var(--gr,#222e66);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+    .ddd-modes button[aria-pressed="true"]{border-color:var(--ink,#1c2340);box-shadow:inset 0 0 0 1px var(--ink,#1c2340)}
+    .ddd-modes button:disabled{opacity:.5;cursor:default}
+    .ddd-recall{display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;width:100%}
+    .ddd-recall-row{display:flex;gap:8px;width:100%;max-width:360px}
+    .ddd-recall-row input{flex:1;min-width:0;min-height:48px;border:1px solid #d4d2cc;border-radius:8px;padding:12px 16px;font:inherit;font-size:16px;background:#fff;color:var(--gr,#222e66)}
+    .ddd-recall-row input:disabled{opacity:.6}
+    .ddd-mic{min-height:44px;border:1px solid var(--blue-line,#d8dff2);border-radius:999px;background:#fff;color:var(--gr,#222e66);font:inherit;font-size:14px;font-weight:600;padding:0 16px;cursor:pointer}
+    .ddd-mic[aria-pressed="true"]{background:var(--peach,#fde8dc);border-color:var(--peach-line,#f6daca)}
+    .ddd-mic:disabled{opacity:.5;cursor:default}
+    .ddd-meta{font-size:13px;color:var(--muted,#5c6172);margin:0}
+    /* eigene display:flex/ID-Regeln schlagen sonst [hidden] (ID > Attribut-Selektor) */
+    #themenBlock[hidden],#uebenGroups[hidden],#catVokabeln[hidden],#catGrammatik[hidden],#catAussprache[hidden],#catHoeren[hidden]{display:none}
+
+    /* Üben-Hub: 4 Kategorie-Karten, minimalistisch, ohne Vorschau – man klickt und fällt rein.
+       2x2-Raster statt Liste. */
+    .ueben-cat-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .ueben-cat{display:flex;flex-direction:column;align-items:flex-start;gap:12px;width:100%;height:100%;text-align:left;background:#fff;border:1px solid transparent;border-radius:14px;padding:18px 16px;font:inherit;cursor:pointer;transition:border-color .15s,filter .15s}
+    .ueben-cat:hover{filter:brightness(.97)}
+    .ueben-cat .v-txt{display:flex;flex-direction:column;gap:2px}
+    .ueben-cat .v-title{font-size:17px}
+    .ueben-cat .v-src{font-size:13px}
+    .ueben-cat[data-cat="vokabeln"]{background:#eaf5ea;border-color:#d3e8d3}
+    .ueben-cat[data-cat="grammatik"]{background:#eaf0fb;border-color:#d6e1f3}
+    .ueben-cat[data-cat="aussprache"]{background:#fbe9ea;border-color:#f3d4d6}
+    .ueben-cat[data-cat="hoeren"]{background:#fdf3da;border-color:#f3e3b3}
+    .ueben-cat-thumb{flex:none;width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.65)}
+    .ueben-cat-thumb-split{display:flex;align-items:stretch;overflow:hidden;padding:0}
+    .ueben-cat-thumb-split .ueben-stripe{flex:1}
+    @media (max-width:360px){.ueben-cat-list{grid-template-columns:1fr}}
+  </style>
+  <section id="viewUeben" class="view ueben" hidden aria-labelledby="uebenH">
+    <div class="mine-head">
+      <h1 id="uebenH">Üben</h1>
+      <p class="mine-lead">Kurze Übungen zu Deutsch, als Ergänzung zur Gesprächsrunde.</p>
+    </div>
+    <div class="empty" id="uebenLocked" hidden>
+      <p><b>Der, die oder das?</b><br>Ein kurzes Artikel-Quiz. Teil von Mundwerk Premium – bald freischaltbar.</p>
+    </div>
+    <div id="uebenDdd" hidden>
+      <ul class="ueben-cat-list" id="uebenGroups">
+        <li><button type="button" class="ueben-cat" data-cat="vokabeln">
+          <span class="ueben-cat-thumb" aria-hidden="true">📚</span>
+          <span class="v-txt"><span class="v-title">Vokabeln</span><span class="v-src">Wörter lernen und behalten</span></span>
+        </button></li>
+        <li><button type="button" class="ueben-cat" data-cat="grammatik">
+          <span class="ueben-cat-thumb ueben-cat-thumb-split" aria-hidden="true">
+            <span class="ueben-stripe" data-art="der"></span>
+            <span class="ueben-stripe" data-art="die"></span>
+            <span class="ueben-stripe" data-art="das"></span>
+          </span>
+          <span class="v-txt"><span class="v-title">Grammatik</span><span class="v-src">Artikel &amp; mehr</span></span>
+        </button></li>
+        <li><button type="button" class="ueben-cat" data-cat="aussprache">
+          <span class="ueben-cat-thumb" aria-hidden="true">🗣️</span>
+          <span class="v-txt"><span class="v-title">Aussprache</span><span class="v-src">Deutlich und natürlich sprechen</span></span>
+        </button></li>
+        <li><button type="button" class="ueben-cat" data-cat="hoeren">
+          <span class="ueben-cat-thumb" aria-hidden="true">🎧</span>
+          <span class="v-txt"><span class="v-title">Hören</span><span class="v-src">Verstehen, was gesagt wird</span></span>
+        </button></li>
+      </ul>
+
+      <section class="panel" id="catVokabeln" hidden>
+        <button type="button" class="back-ueben-list" data-cat-back="1">← Alle Themen</button>
+        <h2 class="mine-sec">Vokabeln</h2>
+        <ul class="ueben-list">
+          <li><button type="button" class="ueben-card" id="themenStart">
+            <span class="ueben-thumb ueben-thumb-emoji" aria-hidden="true">✈️</span>
+            <span class="v-txt">
+              <span class="v-kicker">Wörter nach Themen</span>
+              <span class="v-title">Flughafen</span>
+              <span class="v-src" id="themenProgressLabel">5 Tage · 25 Redewendungen</span>
+            </span>
+          </button></li>
+        </ul>
+        <h2 class="mine-sec">Mein Wörterbuch</h2>
+        <div id="dictBox"></div>
+      </section>
+
+      <section class="panel" id="catGrammatik" hidden>
+        <button type="button" class="back-ueben-list" data-cat-back="1">← Alle Themen</button>
+        <h2 class="mine-sec">Grammatik</h2>
+        <ul class="ueben-list">
+          <li><button type="button" class="ueben-card" id="dddStart">
+            <span class="ueben-thumb" aria-hidden="true">
+              <span class="ueben-stripe" data-art="der"></span>
+              <span class="ueben-stripe" data-art="die"></span>
+              <span class="ueben-stripe" data-art="das"></span>
+            </span>
+            <span class="v-txt">
+              <span class="v-kicker">Artikel</span>
+              <span class="v-title">Der, die oder das?</span>
+              <span class="v-src">Zehn Fragen pro Runde</span>
+            </span>
+          </button></li>
+        </ul>
+      </section>
+
+      <section class="panel" id="catAussprache" hidden>
+        <button type="button" class="back-ueben-list" data-cat-back="1">← Alle Themen</button>
+        <h2 class="mine-sec">Aussprache</h2>
+        <div class="empty"><p><b>Bald verfügbar.</b><br>Lang oder kurz, Wortakzent und mehr.</p></div>
+      </section>
+
+      <section class="panel" id="catHoeren" hidden>
+        <button type="button" class="back-ueben-list" data-cat-back="1">← Alle Themen</button>
+        <h2 class="mine-sec">Hören</h2>
+        <div class="empty"><p><b>Bald verfügbar.</b><br>Kurze Alltagsclips zum Mithören.</p></div>
+      </section>
+      <section class="panel quiz" id="dddQuizBlock" hidden>
+        <div class="ddd-modes" id="dddModes" role="group" aria-label="Lernmethode">
+          <button type="button" id="dddModeDrag" aria-pressed="true">Ziehen</button>
+          <button type="button" id="dddModeRecall" aria-pressed="false">Schreiben &amp; Sprechen</button>
+        </div>
+        <div class="qz" id="dddQuiz" aria-live="polite"></div>
+      </section>
+      <section class="panel" id="themenBlock" hidden>
+        <button type="button" class="back-ueben-list" id="themenBack">← Alle Übungen</button>
+        <div id="themenApp"></div>
+      </section>
+    </div>
   </section>
 
   <section id="viewFaq" class="view faq" hidden aria-labelledby="faqH">
@@ -2084,13 +2284,14 @@ $("mineQ").addEventListener("input",()=>{paintList();paintLL()});
 
 /* ---------- Ansichten ---------- */
 function show(v){
- ["Draw","Club","Mine","Treffen","Faq"].forEach(n=>{const on=n.toLowerCase()===v;$("view"+n).hidden=!on;$("tab"+n).setAttribute("aria-pressed",on?"true":"false")});
+ ["Draw","Club","Mine","Treffen","Faq","Ueben"].forEach(n=>{const on=n.toLowerCase()===v;$("view"+n).hidden=!on;$("tab"+n).setAttribute("aria-pressed",on?"true":"false")});
  confirmId=null;if(v==="treffen")paintTreffen();if(v==="mine"){paintList();paintLL()}if(v==="club"){paintClub();setTimeout(()=>$("clubQ").focus(),50)}
  window.scrollTo({top:0});
 }
 $("tabDraw").addEventListener("click",()=>show("draw"));
 $("tabClub").addEventListener("click",()=>show("club"));
 $("tabMine").addEventListener("click",()=>show("mine"));
+$("tabUeben").addEventListener("click",()=>show("ueben"));
 $("tabTreffen").addEventListener("click",()=>show("treffen"));
 $("tabFaq").addEventListener("click",()=>show("faq"));
 $("faqOpen").addEventListener("click",()=>show("faq"));
@@ -2523,6 +2724,28 @@ paintWhere();paintAll();
  }catch(_){/* bleibt im Browser-Modus */}
 })();
 </script>
+<script>
+/* Üben-Hub: Kategorie-Karten <-> Kategorie-Inhalt. Unabhängig vom Lock-Status der einzelnen Übungen. */
+(function(){
+ const CATS={vokabeln:"catVokabeln",grammatik:"catGrammatik",aussprache:"catAussprache",hoeren:"catHoeren"};
+ function init(){
+  const list=document.getElementById("uebenGroups");
+  if(!list)return;
+  document.querySelectorAll(".ueben-cat").forEach(btn=>btn.addEventListener("click",()=>{
+   const panelId=CATS[btn.dataset.cat];if(!panelId)return;
+   list.hidden=true;
+   const panel=document.getElementById(panelId);if(panel)panel.hidden=false;
+  }));
+  document.querySelectorAll("[data-cat-back]").forEach(btn=>btn.addEventListener("click",()=>{
+   Object.values(CATS).forEach(id=>{const p=document.getElementById(id);if(p)p.hidden=true});
+   list.hidden=false;
+  }));
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+</script>
+<script src="ueben-ddd.js"></script>
+<script src="themen-woerter.js"></script>
 <script>document.querySelector(".fan").addEventListener("click",()=>{const b=document.getElementById("drawBtn");if(!b.disabled)b.click()});</script>
 
 

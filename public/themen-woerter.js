@@ -1,0 +1,416 @@
+/* Wörter nach Themen: tägliche Portionen mit Redewendungen fürs Sprechen (Kennenlernen → Abrufen → Erinnern),
+   wie bei Mimo/Brilliant. THM_UNLOCKED ist der Platzhalter für den echten Bezahlstatus (noch nicht angebunden). */
+(function(){
+ const THM_UNLOCKED=false;
+
+ const TOPICS={
+  flughafen:{
+   id:"flughafen",title:"Flughafen",icon:"✈️",
+   days:[
+    [
+     {phrase:"Wo ist der Check-in-Schalter?",meaning:"Где стойка регистрации?",words:[{text:"Check-in-Schalter",article:"der",meaning:"стойка регистрации"}]},
+     {phrase:"Ich habe einen Flug nach Berlin gebucht.",meaning:"Я забронировал(а) рейс в Берлин.",words:[{text:"Flug",article:"der",meaning:"рейс"},{text:"buchen",meaning:"бронировать"}]},
+     {phrase:"Ich möchte einen Fensterplatz.",meaning:"Я хотел(а) бы место у окна.",words:[{text:"Fensterplatz",article:"der",meaning:"место у окна"},{text:"möchten",meaning:"хотел(а) бы"}]},
+     {phrase:"Wie viel Gepäck darf ich mitnehmen?",meaning:"Сколько багажа я могу взять?",words:[{text:"Gepäck",article:"das",meaning:"багаж"},{text:"mitnehmen",meaning:"брать с собой"}]},
+     {phrase:"Mein Koffer ist zu schwer.",meaning:"Мой чемодан слишком тяжёлый.",words:[{text:"Koffer",article:"der",meaning:"чемодан"},{text:"schwer",meaning:"тяжёлый"}]}
+    ],
+    [
+     {phrase:"Wo ist die Sicherheitskontrolle?",meaning:"Где контроль безопасности?",words:[{text:"Sicherheitskontrolle",article:"die",meaning:"контроль безопасности"}]},
+     {phrase:"Muss ich die Schuhe ausziehen?",meaning:"Мне нужно снять обувь?",words:[{text:"Schuhe",article:"die",meaning:"обувь"},{text:"ausziehen",meaning:"снимать"}]},
+     {phrase:"Hier ist mein Reisepass.",meaning:"Вот мой паспорт.",words:[{text:"Reisepass",article:"der",meaning:"загранпаспорт"}]},
+     {phrase:"Ich habe nichts zu verzollen.",meaning:"Мне нечего декларировать.",words:[{text:"verzollen",meaning:"декларировать (на таможне)"}]},
+     {phrase:"Wie lange dauert die Passkontrolle?",meaning:"Сколько длится паспортный контроль?",words:[{text:"Passkontrolle",article:"die",meaning:"паспортный контроль"},{text:"dauern",meaning:"длиться"}]}
+    ],
+    [
+     {phrase:"Wo finde ich Gate B12?",meaning:"Где найти выход B12?",words:[{text:"Gate",article:"das",meaning:"выход на посадку"}]},
+     {phrase:"Wann beginnt das Boarding?",meaning:"Когда начинается посадка?",words:[{text:"Boarding",article:"das",meaning:"посадка в самолёт"}]},
+     {phrase:"Ist der Flug pünktlich?",meaning:"Рейс по расписанию?",words:[{text:"pünktlich",meaning:"вовремя, по расписанию"}]},
+     {phrase:"Mein Flug hat Verspätung.",meaning:"Мой рейс задерживается.",words:[{text:"Verspätung",article:"die",meaning:"задержка"}]},
+     {phrase:"Zeigen Sie bitte Ihre Bordkarte.",meaning:"Покажите, пожалуйста, посадочный талон.",words:[{text:"Bordkarte",article:"die",meaning:"посадочный талон"},{text:"zeigen",meaning:"показывать"}]}
+    ],
+    [
+     {phrase:"Entschuldigung, das ist mein Platz.",meaning:"Извините, это моё место.",words:[{text:"Platz",article:"der",meaning:"место"}]},
+     {phrase:"Könnte ich bitte etwas zu trinken haben?",meaning:"Можно мне что-нибудь попить?",words:[{text:"trinken",meaning:"пить"}]},
+     {phrase:"Wann landen wir?",meaning:"Когда мы приземлимся?",words:[{text:"landen",meaning:"приземляться"}]},
+     {phrase:"Dürfte ich bitte vorbei?",meaning:"Можно пройти?",words:[{text:"vorbei",meaning:"мимо, пройти"}]},
+     {phrase:"Ich fühle mich nicht gut.",meaning:"Мне нехорошо.",words:[{text:"sich fühlen",meaning:"чувствовать себя"}]}
+    ],
+    [
+     {phrase:"Wo ist die Gepäckausgabe?",meaning:"Где выдача багажа?",words:[{text:"Gepäckausgabe",article:"die",meaning:"выдача багажа"}]},
+     {phrase:"Mein Koffer ist nicht angekommen.",meaning:"Мой чемодан не прибыл.",words:[{text:"ankommen",meaning:"прибывать"}]},
+     {phrase:"Ich habe meinen Anschlussflug verpasst.",meaning:"Я пропустил(а) стыковочный рейс.",words:[{text:"Anschlussflug",article:"der",meaning:"стыковочный рейс"},{text:"verpassen",meaning:"пропустить, опоздать"}]},
+     {phrase:"Wo ist der Ausgang?",meaning:"Где выход?",words:[{text:"Ausgang",article:"der",meaning:"выход"}]},
+     {phrase:"Können Sie mir helfen, ein Taxi zu finden?",meaning:"Можете помочь найти такси?",words:[{text:"helfen",meaning:"помогать"},{text:"Taxi",article:"das",meaning:"такси"}]}
+    ]
+   ]
+  },
+  amt:{
+   id:"amt",title:"Beim Amt",icon:"🏛️",
+   days:[
+    [
+     {phrase:"Ich möchte einen Termin vereinbaren.",meaning:"Я хотел(а) бы договориться о встрече.",words:[{text:"Termin",article:"der",meaning:"встреча, приём"},{text:"vereinbaren",meaning:"договориться"}]},
+     {phrase:"Wo kann ich mich anmelden?",meaning:"Где я могу встать на учёт?",words:[{text:"sich anmelden",meaning:"регистрироваться, встать на учёт"}]},
+     {phrase:"Ich brauche eine Anmeldebescheinigung.",meaning:"Мне нужна справка о регистрации.",words:[{text:"Anmeldebescheinigung",article:"die",meaning:"справка о регистрации"}]},
+     {phrase:"Haben Sie meinen Termin bestätigt?",meaning:"Вы подтвердили мою встречу?",words:[{text:"bestätigen",meaning:"подтверждать"}]},
+     {phrase:"Der nächste freie Termin ist erst im März.",meaning:"Следующая свободная встреча только в марте.",words:[{text:"frei",meaning:"свободный"}]}
+    ],
+    [
+     {phrase:"Welche Unterlagen brauche ich?",meaning:"Какие документы мне нужны?",words:[{text:"Unterlagen",article:"die",meaning:"документы (мн.ч.)"}]},
+     {phrase:"Ich habe meinen Ausweis nicht dabei.",meaning:"У меня нет с собой удостоверения.",words:[{text:"Ausweis",article:"der",meaning:"удостоверение"}]},
+     {phrase:"Können Sie das bitte kopieren?",meaning:"Можете это скопировать?",words:[{text:"kopieren",meaning:"копировать"}]},
+     {phrase:"Ich brauche eine beglaubigte Übersetzung.",meaning:"Мне нужен нотариально заверенный перевод.",words:[{text:"Übersetzung",article:"die",meaning:"перевод"},{text:"beglaubigt",meaning:"заверенный"}]},
+     {phrase:"Wo bekomme ich eine Geburtsurkunde?",meaning:"Где получить свидетельство о рождении?",words:[{text:"Geburtsurkunde",article:"die",meaning:"свидетельство о рождении"}]}
+    ],
+    [
+     {phrase:"Ich möchte meinen Aufenthaltstitel verlängern.",meaning:"Я хочу продлить вид на жительство.",words:[{text:"Aufenthaltstitel",article:"der",meaning:"вид на жительство"},{text:"verlängern",meaning:"продлевать"}]},
+     {phrase:"Wie lange dauert die Bearbeitung?",meaning:"Сколько длится обработка?",words:[{text:"Bearbeitung",article:"die",meaning:"обработка заявления"}]},
+     {phrase:"Wann läuft meine Aufenthaltserlaubnis ab?",meaning:"Когда истекает моё разрешение на проживание?",words:[{text:"ablaufen",meaning:"истекать (о сроке)"}]},
+     {phrase:"Ich warte auf eine Rückmeldung.",meaning:"Я жду ответа.",words:[{text:"Rückmeldung",article:"die",meaning:"ответ, обратная связь"}]},
+     {phrase:"Brauche ich einen Nachweis über meine Arbeit?",meaning:"Нужна ли мне справка о работе?",words:[{text:"Nachweis",article:"der",meaning:"справка, подтверждение"}]}
+    ],
+    [
+     {phrase:"Ich möchte mich arbeitslos melden.",meaning:"Я хочу встать на учёт по безработице.",words:[{text:"sich arbeitslos melden",meaning:"встать на учёт по безработице"}]},
+     {phrase:"Wo finde ich das Antragsformular?",meaning:"Где найти бланк заявления?",words:[{text:"Antragsformular",article:"das",meaning:"бланк заявления"}]},
+     {phrase:"Ich habe meine Unterlagen schon eingereicht.",meaning:"Я уже подал(а) документы.",words:[{text:"einreichen",meaning:"подавать документы"}]},
+     {phrase:"Wann bekomme ich eine Antwort?",meaning:"Когда я получу ответ?",words:[{text:"Antwort",article:"die",meaning:"ответ"}]},
+     {phrase:"Ich brauche Hilfe beim Ausfüllen.",meaning:"Мне нужна помощь с заполнением.",words:[{text:"ausfüllen",meaning:"заполнять бланк"}]}
+    ],
+    [
+     {phrase:"Ich habe eine Frage zu meinem Antrag.",meaning:"У меня вопрос по моему заявлению.",words:[{text:"Antrag",article:"der",meaning:"заявление"}]},
+     {phrase:"Mein Schreiben ist nicht angekommen.",meaning:"Моё письмо не дошло.",words:[{text:"Schreiben",article:"das",meaning:"письмо (официальное)"}]},
+     {phrase:"Kann ich mit jemandem anders sprechen?",meaning:"Могу я поговорить с кем-то другим?",words:[]},
+     {phrase:"Wie kann ich Widerspruch einlegen?",meaning:"Как подать возражение?",words:[{text:"Widerspruch einlegen",meaning:"подать возражение"}]},
+     {phrase:"Gibt es eine Wartenummer?",meaning:"Есть номер очереди?",words:[{text:"Wartenummer",article:"die",meaning:"номер очереди"}]}
+    ]
+   ]
+  }
+ };
+ const TOPIC_ORDER=["flughafen","amt"];
+
+ function progressKey(topicId){return "pr_thm_"+topicId}
+ function loadProgress(topic){try{return Math.max(0,Math.min(topic.days.length,parseInt(localStorage.getItem(progressKey(topic.id))||"0",10)||0))}catch(_){return 0}}
+ function saveProgress(topic,n){try{localStorage.setItem(progressKey(topic.id),String(n))}catch(_){/* kein localStorage, bleibt nur für diese Sitzung */}}
+
+ /* ---------- Mein Wörterbuch: einzelne Wörter aus den Sätzen, zum Sammeln ---------- */
+ const DICT_KEY="pr_dict";
+ function loadDict(){try{return JSON.parse(localStorage.getItem(DICT_KEY)||"[]")}catch(_){return[]}}
+ function saveDict(list){try{localStorage.setItem(DICT_KEY,JSON.stringify(list))}catch(_){/* kein localStorage */}}
+ function dictHas(text){return loadDict().some(w=>w.text===text)}
+ function dictAdd(word,topicTitle){
+  const list=loadDict();
+  if(list.some(w=>w.text===word.text))return;
+  list.push({text:word.text,article:word.article||null,meaning:word.meaning,topic:topicTitle});
+  saveDict(list);
+ }
+ function dictRemove(text){saveDict(loadDict().filter(w=>w.text!==text))}
+
+ function shuffleThm(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+ function speak(text){
+  if(!("speechSynthesis" in window))return;
+  try{
+   window.speechSynthesis.cancel();
+   const u=new SpeechSynthesisUtterance(text);
+   u.lang="de-DE";u.rate=0.9;
+   window.speechSynthesis.speak(u);
+  }catch(_){/* Sprachausgabe nicht verfügbar */}
+ }
+ function speechSupported(){return typeof window!=="undefined"&&!!(window.SpeechRecognition||window.webkitSpeechRecognition)}
+
+ /* ---------- Textvergleich für ganze Sätze: kein exaktes Match verlangen, Wortüberlappung reicht ---------- */
+ function normalizePhrase(s){
+  return (s||"").toLocaleLowerCase("de-DE").replace(/[.!?,;:„""]+/g," ").replace(/\s+/g," ").trim();
+ }
+ function wordOverlap(said,target){
+  const saidWords=new Set(normalizePhrase(said).split(" ").filter(Boolean));
+  const targetWords=normalizePhrase(target).split(" ").filter(Boolean);
+  if(!targetWords.length)return 0;
+  let hit=0;targetWords.forEach(w=>{if(saidWords.has(w))hit++});
+  return hit/targetWords.length;
+ }
+
+ /* ---------- Abrufen: Bedeutung -> den deutschen Satz schreiben/sprechen ---------- */
+ let abrufenDeck=[],abrufenK=0,abrufenOk=0,abrufenAnswered=false,thmRecognition=null;
+ function thmStopMic(mic){
+  mic=mic||document.getElementById("thmMic");
+  if(thmRecognition){const r=thmRecognition;thmRecognition=null;r.onresult=null;r.onerror=null;r.onend=null;try{r.stop()}catch(_){/* bereits gestoppt */}}
+  if(mic){mic.setAttribute("aria-pressed","false");mic.textContent="🎤 Sprechen"}
+ }
+ function thmToggleMic(mic,input,hint,onResult){
+  if(thmRecognition){thmStopMic(mic);return}
+  const Ctor=window.SpeechRecognition||window.webkitSpeechRecognition;
+  let instance;
+  try{instance=new Ctor()}catch(_){if(hint)hint.textContent="Spracherkennung ist gerade nicht verfügbar. Du kannst tippen.";return}
+  thmRecognition=instance;
+  instance.lang="de-DE";instance.continuous=false;instance.interimResults=false;
+  mic.setAttribute("aria-pressed","true");mic.textContent="⏹ Aufnahme abbrechen";
+  if(hint)hint.textContent="Ich höre zu …";
+  instance.onresult=e=>{const text=Array.from(e.results).map(r=>r[0].transcript).join(" ");if(input)input.value=text;thmStopMic(mic);onResult(text)};
+  instance.onerror=e=>{
+   thmStopMic(mic);
+   const messages={"not-allowed":"Das Mikrofon ist nicht freigegeben. Erlaube den Zugriff oder tippe deine Antwort.","audio-capture":"Kein Mikrofon gefunden. Du kannst deine Antwort tippen.","no-speech":"Nichts gehört. Versuch es noch einmal oder tippe deine Antwort.",network:"Die Spracherkennung braucht eine Verbindung. Versuch es erneut oder tippe deine Antwort."};
+   if(hint&&e.error!=="aborted")hint.textContent=messages[e.error]||"Spracherkennung fehlgeschlagen. Du kannst deine Antwort tippen.";
+  };
+  instance.onend=()=>thmStopMic(mic);
+  try{instance.start()}catch(_){thmStopMic(mic);if(hint)hint.textContent="Das Mikrofon konnte nicht gestartet werden."}
+ }
+
+ /* ---------- Erinnern: freies Erinnern mehrerer Sätze, durch Komma/Zeilenumbruch getrennt ---------- */
+ function gradeRecall(text,phrases){
+  const cleaned=(text||"").trim();
+  if(!cleaned)return{count:0,total:phrases.length,missed:phrases};
+  const hasSeparators=/[,;\n]/.test(cleaned);
+  const chunks=(hasSeparators?cleaned.split(/[,;\n]+/):[cleaned]).map(c=>c.trim()).filter(Boolean);
+  const matched=new Set();
+  chunks.forEach(chunk=>{
+   let best=null,bestScore=0;
+   phrases.forEach(p=>{const score=wordOverlap(chunk,p.phrase);if(score>bestScore){bestScore=score;best=p}});
+   if(best&&bestScore>=0.6)matched.add(best.phrase);
+  });
+  const missed=phrases.filter(p=>!matched.has(p.phrase));
+  return{count:matched.size,total:phrases.length,missed};
+ }
+
+ /* ---------- Rendering ---------- */
+ const app=()=>document.getElementById("themenApp");
+ let currentTopicId=null,currentDay=0,currentStep=0;
+ function currentTopic(){return TOPICS[currentTopicId]}
+
+ function renderTopicChooser(){
+  const rows=TOPIC_ORDER.map(id=>{
+   const t=TOPICS[id],done=loadProgress(t),total=t.days.flat().length,finished=done>=t.days.length;
+   const label=finished?`Abgeschlossen · ${total} Redewendungen`:`${done} von ${t.days.length} Tagen · ${total} Redewendungen`;
+   return `<button type="button" class="thm-day" data-topic="${id}">
+     <span class="thm-day-dot">${t.icon}</span>
+     <span class="v-txt"><span class="v-title">${esc(t.title)}</span><span class="v-src">${label}</span></span>
+    </button>`;
+  }).join("");
+  app().innerHTML=`<h2 class="mine-sec">Wörter nach Themen</h2><div class="thm-days">${rows}</div>`;
+  app().querySelectorAll("[data-topic]").forEach(b=>b.addEventListener("click",()=>openTopic(b.dataset.topic)));
+ }
+
+ function openTopic(id){
+  currentTopicId=id;
+  renderList();
+ }
+
+ function renderList(){
+  const topic=currentTopic(),completedDays=loadProgress(topic),total=topic.days.flat().length;
+  const rows=topic.days.map((phrases,i)=>{
+   const done=i<completedDays,current=i===completedDays,locked=i>completedDays;
+   const stateClass=done?"is-done":current?"is-current":"";
+   const dot=done?"✓":String(i+1);
+   const stateLabel=done?"Geschafft":current?"Weiter":"Noch gesperrt";
+   return `<button type="button" class="thm-day ${stateClass}" data-day="${i}" ${locked?"disabled":""}>
+     <span class="thm-day-dot">${dot}</span>
+     <span class="v-txt"><span class="v-title">Tag ${i+1}</span><span class="v-src">${phrases.length} Redewendungen · ${stateLabel}</span></span>
+    </button>`;
+  }).join("");
+  const capstone=completedDays>=topic.days.length?`
+   <div class="thm-word-card">
+    <b>Thema geschafft 🎉</b>
+    <p class="ddd-meta">Alle ${total} Redewendungen einmal von vorn erinnern, dann geht's ans Sprechen.</p>
+    <button type="button" class="draw" id="thmFinalRecallBtn">Alles erinnern</button>
+   </div>`:"";
+  app().innerHTML=`<button type="button" class="back-ueben-list" id="thmBackToTopics">← Alle Themen</button>
+   <h2 class="mine-sec">${topic.icon} ${esc(topic.title)}</h2><div class="thm-days">${rows}</div>${capstone}`;
+  app().querySelectorAll(".thm-day").forEach(b=>b.addEventListener("click",()=>openDay(+b.dataset.day)));
+  const finalBtn=document.getElementById("thmFinalRecallBtn");
+  if(finalBtn)finalBtn.addEventListener("click",()=>openFinalRecall());
+  const backBtn=document.getElementById("thmBackToTopics");
+  if(backBtn)backBtn.addEventListener("click",()=>{currentTopicId=null;renderTopicChooser()});
+ }
+
+ function stepsHtml(active){
+  return `<div class="thm-steps" aria-hidden="true">${[0,1,2].map(i=>`<i class="${i<active?"is-done":i===active?"is-current":""}"></i>`).join("")}</div>`;
+ }
+
+ function openDay(i){
+  currentDay=i;currentStep=0;
+  renderStep();
+ }
+ function renderStep(){
+  if(currentStep===0)renderKennenlernen();
+  else if(currentStep===1)renderAbrufen();
+  else renderErinnern();
+ }
+
+ function wordChip(w){
+  const label=w.article?`${w.article} ${esc(w.text)}`:esc(w.text);
+  const saved=dictHas(w.text);
+  return `<li class="thm-chip${saved?" is-saved":""}" data-word="${esc(w.text)}">
+    <span class="thm-chip-txt"><b>${label}</b> – ${esc(w.meaning)}</span>
+    <button type="button" class="thm-chip-add" data-add="${esc(w.text)}" ${saved?"disabled":""}>${saved?"✓":"+"}</button>
+   </li>`;
+ }
+ function renderKennenlernen(){
+  const topic=currentTopic(),phrases=topic.days[currentDay];
+  const cards=phrases.map(p=>`
+   <div class="thm-word-card">
+    <div class="thm-word-head"><b>${esc(p.phrase)}</b><button type="button" class="thm-listen" data-say="${esc(p.phrase)}" aria-label="Anhören">🔊</button></div>
+    <span class="thm-word-meaning">${esc(p.meaning)}</span>
+    ${(p.words||[]).length?`<ul class="thm-chips">${(p.words||[]).map(wordChip).join("")}</ul>`:""}
+   </div>`).join("");
+  app().innerHTML=`${stepsHtml(0)}<div class="thm-card"><div class="mine-head"><h2 class="mine-sec">Tag ${currentDay+1}: Kennenlernen</h2>
+   <p class="ddd-meta">Einzelne Wörter kannst du in dein Wörterbuch aufnehmen (+).</p></div>${cards}
+   <button type="button" class="draw" id="thmNextStep">Weiter</button></div>`;
+  app().querySelectorAll("[data-say]").forEach(b=>b.addEventListener("click",()=>speak(b.dataset.say)));
+  app().querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{
+   const text=b.dataset.add;
+   const word=phrases.flatMap(p=>p.words||[]).find(w=>w.text===text);
+   if(!word)return;
+   dictAdd(word,topic.title);
+   b.textContent="✓";b.disabled=true;
+   b.closest(".thm-chip")?.classList.add("is-saved");
+  }));
+  document.getElementById("thmNextStep").addEventListener("click",()=>{currentStep=1;renderStep()});
+ }
+
+ function renderAbrufen(){
+  abrufenDeck=shuffleThm(currentTopic().days[currentDay]);abrufenK=0;abrufenOk=0;abrufenAnswered=false;
+  paintAbrufen();
+ }
+ function paintAbrufen(){
+  abrufenAnswered=false;
+  if(abrufenK>=abrufenDeck.length){currentStep=2;renderStep();return}
+  const p=abrufenDeck[abrufenK];
+  app().innerHTML=`${stepsHtml(1)}<div class="thm-card">
+    <div class="mine-head"><h2 class="mine-sec">Tag ${currentDay+1}: Abrufen</h2>
+    <p class="ddd-meta">Satz ${abrufenK+1} von ${abrufenDeck.length} – schreib oder sprich den deutschen Satz.</p></div>
+    <div class="ddd-stage"><span class="ddd-tile" aria-hidden="true">${esc(p.meaning)}</span></div>
+    <div class="ddd-recall">
+     <form class="ddd-recall-row" id="thmForm">
+      <label for="thmInput" class="sr">Deutscher Satz</label>
+      <input id="thmInput" type="text" lang="de" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="120" placeholder="z. B. Wo ist …?">
+      <button type="submit" class="draw">Prüfen</button>
+     </form>
+     ${speechSupported()?'<button type="button" class="ddd-mic" id="thmMic" aria-pressed="false">🎤 Sprechen</button>':""}
+     <p class="ddd-meta" id="thmHint" role="status"></p>
+    </div>
+   </div>`;
+  const form=document.getElementById("thmForm"),input=document.getElementById("thmInput"),hint=document.getElementById("thmHint"),mic=document.getElementById("thmMic");
+  form.addEventListener("submit",e=>{e.preventDefault();submitAbrufen(input.value)});
+  if(mic)mic.addEventListener("click",()=>thmToggleMic(mic,input,hint,text=>submitAbrufen(text)));
+  input.focus();
+ }
+ function submitAbrufen(value){
+  if(abrufenAnswered)return;
+  const p=abrufenDeck[abrufenK],score=wordOverlap(value,p.phrase),hint=document.getElementById("thmHint");
+  if(score<0.6){
+   if(hint)hint.textContent=`Fast – gesucht war: „${esc(p.phrase)}".`;
+   return;
+  }
+  abrufenAnswered=true;abrufenOk++;
+  thmStopMic();
+  document.getElementById("thmInput").disabled=true;
+  const mic=document.getElementById("thmMic");if(mic)mic.disabled=true;
+  document.querySelector('#thmForm button[type="submit"]').disabled=true;
+  const last=abrufenK===abrufenDeck.length-1;
+  document.getElementById("thmHint").insertAdjacentHTML("afterend",`<p class="qz-fb"><b>Richtig!</b> ${esc(p.phrase)} – ${esc(p.meaning)}</p><button type="button" class="qz-next" id="thmAbrufenNext">${last?"Weiter zu Erinnern":"Nächster Satz"}</button>`);
+  document.getElementById("thmAbrufenNext").addEventListener("click",()=>{abrufenK++;paintAbrufen()});
+ }
+
+ function renderErinnern(){
+  const phrases=currentTopic().days[currentDay];
+  app().innerHTML=`${stepsHtml(2)}<div class="thm-card">
+    <div class="mine-head"><h2 class="mine-sec">Tag ${currentDay+1}: Erinnern</h2>
+    <p class="ddd-meta">Welche Sätze von heute erinnerst du noch? Schreib oder sprich sie – ohne Liste, ohne Hilfe. Mehrere Sätze durch Komma oder neue Zeile trennen.</p></div>
+    <div class="ddd-recall">
+     <form class="ddd-recall-row" id="thmRecallForm">
+      <label for="thmRecallInput" class="sr">Sätze von heute</label>
+      <input id="thmRecallInput" type="text" lang="de" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="600" placeholder="z. B. Wo ist …?, Mein Koffer ist …">
+      <button type="submit" class="draw">Prüfen</button>
+     </form>
+     ${speechSupported()?'<button type="button" class="ddd-mic" id="thmRecallMic" aria-pressed="false">🎤 Sprechen</button>':""}
+    </div>
+    <div id="thmRecallResult"></div>
+   </div>`;
+  const form=document.getElementById("thmRecallForm"),input=document.getElementById("thmRecallInput"),mic=document.getElementById("thmRecallMic");
+  form.addEventListener("submit",e=>{e.preventDefault();finishDayRecall(input.value,phrases)});
+  if(mic)mic.addEventListener("click",()=>thmToggleMic(mic,input,null,text=>finishDayRecall(text,phrases)));
+  input.focus();
+ }
+ function finishDayRecall(value,phrases){
+  thmStopMic();
+  const g=gradeRecall(value,phrases);
+  const missedList=g.missed.length?`<ul class="thm-missed">${g.missed.map(p=>`<li><b>${esc(p.phrase)}</b> – ${esc(p.meaning)}</li>`).join("")}</ul>`:"";
+  document.getElementById("thmRecallResult").innerHTML=`
+   <p class="qz-fb"><b>${g.count} von ${g.total} erinnert.</b></p>
+   ${missedList?`<p class="ddd-meta">Nicht erinnert:</p>${missedList}`:""}
+   <button type="button" class="draw" id="thmDayDone">Tag ${currentDay+1} abschließen</button>`;
+  document.getElementById("thmRecallForm").querySelectorAll("input,button").forEach(el=>el.disabled=true);
+  document.getElementById("thmDayDone").addEventListener("click",()=>{
+   const topic=currentTopic(),completedDays=loadProgress(topic);
+   if(currentDay>=completedDays)saveProgress(topic,currentDay+1);
+   renderList();
+  });
+ }
+
+ function openFinalRecall(){
+  const topic=currentTopic(),allPhrases=topic.days.flat();
+  currentDay=-1;
+  app().innerHTML=`<div class="thm-card">
+    <div class="mine-head"><h2 class="mine-sec">${esc(topic.title)}: alle ${allPhrases.length} Redewendungen</h2>
+    <p class="ddd-meta">Letzter Check vor dem Sprechen – schreib oder sprich alles, was du noch weißt.</p></div>
+    <div class="ddd-recall">
+     <form class="ddd-recall-row" id="thmFinalForm">
+      <label for="thmFinalInput" class="sr">Alle Sätze</label>
+      <input id="thmFinalInput" type="text" lang="de" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="1200" placeholder="z. B. Wo ist …?, Mein Koffer ist …">
+      <button type="submit" class="draw">Prüfen</button>
+     </form>
+     ${speechSupported()?'<button type="button" class="ddd-mic" id="thmFinalMic" aria-pressed="false">🎤 Sprechen</button>':""}
+    </div>
+    <div id="thmFinalResult"></div>
+   </div>`;
+  const form=document.getElementById("thmFinalForm"),input=document.getElementById("thmFinalInput"),mic=document.getElementById("thmFinalMic");
+  form.addEventListener("submit",e=>{e.preventDefault();finishFinalRecall(input.value,allPhrases)});
+  if(mic)mic.addEventListener("click",()=>thmToggleMic(mic,input,null,text=>finishFinalRecall(text,allPhrases)));
+  input.focus();
+ }
+ function finishFinalRecall(value,allPhrases){
+  thmStopMic();
+  const topic=currentTopic();
+  const g=gradeRecall(value,allPhrases);
+  const missedList=g.missed.length?`<ul class="thm-missed">${g.missed.map(p=>`<li><b>${esc(p.phrase)}</b> – ${esc(p.meaning)}</li>`).join("")}</ul>`:"";
+  document.getElementById("thmFinalResult").innerHTML=`
+   <p class="qz-fb"><b>${g.count} von ${g.total} erinnert.</b></p>
+   ${missedList?`<p class="ddd-meta">Nicht erinnert:</p>${missedList}`:""}
+   <div class="thm-end">
+    <h2>Jetzt sprechen</h2>
+    <p class="ddd-meta">Erzähl laut (dir selbst oder jemandem) etwas rund um „${esc(topic.title)}". Nimm das Thema mit in die nächste Gesprächsrunde.</p>
+    <a class="draw" id="thmToDraw" href="#" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">Zum Thema ziehen</a>
+   </div>`;
+  document.getElementById("thmFinalForm").querySelectorAll("input,button").forEach(el=>el.disabled=true);
+  const toDraw=document.getElementById("thmToDraw");
+  if(toDraw)toDraw.addEventListener("click",e=>{e.preventDefault();if(window.show)window.show("draw")});
+ }
+
+ function renderDict(){
+  const box=document.getElementById("dictBox");
+  if(!box)return;
+  const list=loadDict();
+  if(!list.length){box.innerHTML='<p class="ddd-meta">Noch keine Wörter gespeichert. Füg welche beim Kennenlernen hinzu (+).</p>';return}
+  box.innerHTML=`<ul class="thm-dict">${list.map(w=>`<li><span>${w.article?`<b>${esc(w.article)} ${esc(w.text)}</b>`:`<b>${esc(w.text)}</b>`} – ${esc(w.meaning)}</span><button type="button" class="thm-dict-remove" data-remove="${esc(w.text)}" aria-label="Entfernen">×</button></li>`).join("")}</ul>`;
+  box.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{dictRemove(b.dataset.remove);renderDict()}));
+ }
+ function init(){
+  renderDict();
+  const catBtn=document.querySelector('.ueben-cat[data-cat="vokabeln"]');
+  if(catBtn)catBtn.addEventListener("click",renderDict);
+  const start=document.getElementById("themenStart"),back=document.getElementById("themenBack"),block=document.getElementById("themenBlock"),catVokabeln=document.getElementById("catVokabeln");
+  if(!start)return;
+  if(!THM_UNLOCKED)return; // teilt sich den Lock-Status mit "Der, die oder das?" für jetzt
+  start.addEventListener("click",()=>{
+   if(catVokabeln)catVokabeln.hidden=true;
+   block.hidden=false;
+   currentTopicId=null;
+   renderTopicChooser();
+   block.scrollIntoView({block:"nearest"});
+  });
+  back.addEventListener("click",()=>{
+   if(currentTopicId){currentTopicId=null;renderTopicChooser();return}
+   block.hidden=true;if(catVokabeln)catVokabeln.hidden=false;
+   renderDict();
+  });
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
