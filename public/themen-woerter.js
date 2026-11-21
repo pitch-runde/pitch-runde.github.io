@@ -6,10 +6,12 @@
  const ICON_SPEAKER='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9.5v5c0 .83.67 1.5 1.5 1.5H8l4.6 3.68c.63.5 1.4.02 1.4-.78V6.6c0-.8-.77-1.28-1.4-.78L8 9.5H5.5C4.67 9.5 4 10.17 4 9.5Z"/><path fill="currentColor" d="M16.2 8.3a1 1 0 0 1 1.4.1 6 6 0 0 1 0 7.2 1 1 0 1 1-1.5-1.3 4 4 0 0 0 0-4.6 1 1 0 0 1 .1-1.4Z"/></svg>';
  const ICON_PLUS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.5v9M7.5 12h9" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
  const ICON_CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12.5l2.5 2.5L16 9.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
+ const ICON_PLANE='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 30 L34 10 L26 34 L20 26 Z" fill="#4a7fc9"/><path d="M8 30 L20 26 L14 36 Z" fill="#7fa0d6"/><path d="M6 14c6-2 10 2 8 7" stroke="#bcd3ee" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>';
+ const ICON_BUILDING='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6 L40 16 H8 Z" fill="#c9742f"/><rect x="10" y="18" width="6" height="20" rx="2" fill="#c9742f"/><rect x="21" y="18" width="6" height="20" rx="2" fill="#e0a05c"/><rect x="32" y="18" width="6" height="20" rx="2" fill="#c9742f"/><rect x="8" y="40" width="32" height="4" rx="2" fill="#a85f22"/></svg>';
 
  const TOPICS={
   flughafen:{
-   id:"flughafen",title:"Flughafen",icon:"✈️",
+   id:"flughafen",title:"Flughafen",icon:ICON_PLANE,
    days:[
     [
      {phrase:"Wo ist der Check-in-Schalter?",meaning:"Где стойка регистрации?",words:[{text:"Check-in-Schalter",article:"der",meaning:"стойка регистрации"}]},
@@ -49,7 +51,7 @@
    ]
   },
   amt:{
-   id:"amt",title:"Beim Amt",icon:"🏛️",
+   id:"amt",title:"Beim Amt",icon:ICON_BUILDING,
    days:[
     [
      {phrase:"Ich möchte einen Termin vereinbaren.",meaning:"Я хотел(а) бы договориться о встрече.",words:[{text:"Termin",article:"der",meaning:"встреча, приём"},{text:"vereinbaren",meaning:"договориться"}]},
@@ -184,7 +186,7 @@
    const t=TOPICS[id],done=loadProgress(t),total=t.days.flat().length,finished=done>=t.days.length;
    const label=finished?`Abgeschlossen · ${total} Redewendungen`:`${done} von ${t.days.length} Tagen · ${total} Redewendungen`;
    return `<button type="button" class="thm-day" data-topic="${id}">
-     <span class="thm-day-dot">${t.icon}</span>
+     <span class="thm-topic-thumb">${t.icon}</span>
      <span class="v-txt"><span class="v-title">${esc(t.title)}</span><span class="v-src">${label}</span></span>
     </button>`;
   }).join("");
@@ -216,7 +218,7 @@
     <button type="button" class="draw" id="thmFinalRecallBtn">Alles erinnern</button>
    </div>`:"";
   app().innerHTML=`<button type="button" class="back-ueben-list" id="thmBackToTopics">← Alle Themen</button>
-   <h2 class="mine-sec">${topic.icon} ${esc(topic.title)}</h2><div class="thm-days">${rows}</div>${capstone}`;
+   <h2 class="mine-sec"><span class="thm-heading-icon" aria-hidden="true">${topic.icon}</span> ${esc(topic.title)}</h2><div class="thm-days">${rows}</div>${capstone}`;
   app().querySelectorAll(".thm-day").forEach(b=>b.addEventListener("click",()=>openDay(+b.dataset.day)));
   const finalBtn=document.getElementById("thmFinalRecallBtn");
   if(finalBtn)finalBtn.addEventListener("click",()=>openFinalRecall());
