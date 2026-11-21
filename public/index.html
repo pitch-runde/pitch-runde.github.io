@@ -1573,7 +1573,7 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
     /* Übungen als anklickbare Karten, ohne eigenen Knopf – wie .video (Bild + Text), damit es für
        viele Übungen in "Üben" skaliert. */
     .ueben-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
-    .ueben-card{display:flex;gap:16px;align-items:center;width:100%;text-align:left;background:var(--soft,#f5f6fb);border-radius:12px;padding:12px;font:inherit;cursor:pointer}
+    .ueben-card{display:flex;gap:16px;align-items:center;width:100%;text-align:left;background:var(--soft,#f5f6fb);border:0;border-radius:12px;padding:12px;font:inherit;cursor:pointer}
     .ueben-card:hover{border-color:var(--ink,#1c2340)}
     .ueben-thumb{flex:none;width:56px;height:56px;border-radius:10px;overflow:hidden;display:flex}
     .ueben-stripe{flex:1}
@@ -1587,7 +1587,7 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
     .back-ueben-list{display:inline-flex;align-items:center;min-height:44px;margin-bottom:16px;padding:0;border:0;background:none;font:inherit;font-size:14px;color:var(--muted,#5c6172);cursor:pointer}
     .ueben-cat:focus,.thm-day:focus,.ueben-card:focus,.back-ueben-list:focus,.thm-chip-add:focus,.thm-listen:focus{outline:3px solid var(--orange,#fc6526);outline-offset:3px;border-radius:var(--radius,14px)}
     .thm-days{display:flex;flex-direction:column;gap:12px}
-    .thm-day{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--soft,#f5f6fb);border-radius:12px;padding:14px;font:inherit;cursor:pointer}
+    .thm-day{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--soft,#f5f6fb);border:0;border-radius:12px;padding:14px;font:inherit;cursor:pointer}
     .thm-day:disabled{opacity:.45;cursor:default}
     .thm-day-dot{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;border:2px solid var(--line,#eae5db);color:var(--muted,#5c6172)}
     .thm-day.is-done .thm-day-dot{background:#3ea152;border-color:#3ea152;color:#fff}
