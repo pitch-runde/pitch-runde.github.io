@@ -3,6 +3,10 @@
 (function(){
  const THM_UNLOCKED=false;
 
+ const ICON_SPEAKER='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9.5v5c0 .83.67 1.5 1.5 1.5H8l4.6 3.68c.63.5 1.4.02 1.4-.78V6.6c0-.8-.77-1.28-1.4-.78L8 9.5H5.5C4.67 9.5 4 10.17 4 9.5Z"/><path fill="currentColor" d="M16.2 8.3a1 1 0 0 1 1.4.1 6 6 0 0 1 0 7.2 1 1 0 1 1-1.5-1.3 4 4 0 0 0 0-4.6 1 1 0 0 1 .1-1.4Z"/></svg>';
+ const ICON_PLUS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.5v9M7.5 12h9" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
+ const ICON_CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12.5l2.5 2.5L16 9.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
+
  const TOPICS={
   flughafen:{
    id:"flughafen",title:"Flughafen",icon:"✈️",
@@ -239,14 +243,14 @@
   const saved=dictHas(w.text);
   return `<li class="thm-chip${saved?" is-saved":""}" data-word="${esc(w.text)}">
     <span class="thm-chip-txt"><b>${label}</b> – ${esc(w.meaning)}</span>
-    <button type="button" class="thm-chip-add" data-add="${esc(w.text)}" ${saved?"disabled":""}>${saved?"✓":"+"}</button>
+    <button type="button" class="thm-chip-add" data-add="${esc(w.text)}" ${saved?"disabled":""} aria-label="${saved?"Schon im Wörterbuch":"Zum Wörterbuch hinzufügen"}">${saved?ICON_CHECK:ICON_PLUS}</button>
    </li>`;
  }
  function renderKennenlernen(){
   const topic=currentTopic(),phrases=topic.days[currentDay];
   const cards=phrases.map(p=>`
    <div class="thm-word-card">
-    <div class="thm-word-head"><b>${esc(p.phrase)}</b><button type="button" class="thm-listen" data-say="${esc(p.phrase)}" aria-label="Anhören">🔊</button></div>
+    <div class="thm-word-head"><b>${esc(p.phrase)}</b><button type="button" class="thm-listen" data-say="${esc(p.phrase)}" aria-label="Anhören">${ICON_SPEAKER}</button></div>
     <span class="thm-word-meaning">${esc(p.meaning)}</span>
     ${(p.words||[]).length?`<ul class="thm-chips">${(p.words||[]).map(wordChip).join("")}</ul>`:""}
    </div>`).join("");
@@ -259,7 +263,7 @@
    const word=phrases.flatMap(p=>p.words||[]).find(w=>w.text===text);
    if(!word)return;
    dictAdd(word,topic.title);
-   b.textContent="✓";b.disabled=true;
+   b.innerHTML=ICON_CHECK;b.disabled=true;b.setAttribute("aria-label","Schon im Wörterbuch");
    b.closest(".thm-chip")?.classList.add("is-saved");
   }));
   document.getElementById("thmNextStep").addEventListener("click",()=>{currentStep=1;renderStep()});
