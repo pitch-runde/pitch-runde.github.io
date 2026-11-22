@@ -140,7 +140,7 @@
    TOPICS[topicId].days.forEach((phrases,dayIdx)=>{
     phrases.forEach((phrase,idx)=>{
      const rec=data[`${topicId}:${dayIdx}:${idx}`];
-     if(rec&&rec.nextDue&&rec.nextDue<=today)items.push({phrase,topicId,dayIdx,idx});
+     if(rec&&rec.nextDue&&rec.nextDue<=today)items.push({phrase,topicId,dayIdx,idx,attempts:0});
     });
    });
   });
@@ -400,6 +400,11 @@
  }
  function paintKennenlernenCard(){
   const topic=currentTopic(),phrases=topic.days[currentDay],p=phrases[knIndex],isLast=knIndex===phrases.length-1,isFirst=knIndex===0;
+  const allWords=phrases.flatMap(ph=>ph.words||[]);
+  const recap=isLast&&allWords.length?`<div class="thm-word-card">
+     <b>Alle Wörter von Tag ${currentDay+1}</b>
+     <ul class="thm-chips">${allWords.map(wordChip).join("")}</ul>
+    </div>`:"";
   app().innerHTML=`${stepsHtml(0)}<div class="thm-card">
     <div class="mine-head"><h2 class="mine-sec">Tag ${currentDay+1}: Kennenlernen</h2>
     <p class="ddd-meta">Karte ${knIndex+1} von ${phrases.length} – hör zu, dann tippe auf die Karte für die Übersetzung.</p></div>
@@ -408,6 +413,7 @@
      <div class="thm-flip-card" id="thmFlipCard" role="button" tabindex="0" aria-label="Karte umdrehen">${cardFrontHtml(p)}</div>
      <button type="button" class="thm-flip-arrow${isLast?" thm-flip-arrow-cta":""}" id="thmFlipNext" aria-label="${isLast?"Zum Test":"Nächste Karte"}">›</button>
     </div>
+    ${recap}
    </div>`;
   let flipped=false;
   const card=document.getElementById("thmFlipCard");
@@ -433,7 +439,7 @@
 
  function renderAbrufen(){
   isHomeworkMode=false;
-  abrufenQueue=shuffleThm(currentTopic().days[currentDay].map((phrase,idx)=>({phrase,topicId:currentTopicId,dayIdx:currentDay,idx})));
+  abrufenQueue=shuffleThm(currentTopic().days[currentDay].map((phrase,idx)=>({phrase,topicId:currentTopicId,dayIdx:currentDay,idx,attempts:0})));
   abrufenTotal=abrufenQueue.length;abrufenAnswered=false;
   paintAbrufen();
  }
@@ -483,9 +489,31 @@
     paintAbrufen();
    });
   }else{
-   abrufenQueue.push(abrufenQueue.shift());
-   document.getElementById("thmHint").insertAdjacentHTML("afterend",`<p class="qz-fb"><b>Das war:</b> ${esc(p.phrase)} – ${esc(p.meaning)}</p><button type="button" class="qz-next" id="thmAbrufenNext">Weiter</button>`);
-   document.getElementById("thmAbrufenNext").addEventListener("click",()=>paintAbrufen());
+   abrufenQueue.shift();
+   item.attempts=(item.attempts||0)+1;
+   if(item.attempts<2){
+    abrufenQueue.push(item);
+    document.getElementById("thmHint").insertAdjacentHTML("afterend",`<p class="qz-fb"><b>Das war:</b> ${esc(p.phrase)} – ${esc(p.meaning)}</p><button type="button" class="qz-next" id="thmAbrufenNext">Weiter</button>`);
+    document.getElementById("thmAbrufenNext").addEventListener("click",()=>paintAbrufen());
+   }else{
+    const doneAll=abrufenQueue.length===0;
+    document.getElementById("thmHint").insertAdjacentHTML("afterend",`
+     <p class="qz-fb"><b>Das war:</b> ${esc(p.phrase)} – ${esc(p.meaning)}</p>
+     <p class="ddd-meta">Zweimal nicht geklappt – jetzt gleich nochmal versuchen, oder später? (Dann taucht der Satz in deiner Hausaufgabe auf.)</p>
+     <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button type="button" class="qz-next" id="thmRetryNow">Jetzt nochmal</button>
+      <button type="button" class="thm-choice-secondary" id="thmDeferLater">${doneAll?(isHomeworkMode?"Hausaufgabe abschließen":`Tag ${currentDay+1} abschließen`):"Später"}</button>
+     </div>`);
+    document.getElementById("thmRetryNow").addEventListener("click",()=>{
+     item.attempts=0;
+     abrufenQueue.push(item);
+     paintAbrufen();
+    });
+    document.getElementById("thmDeferLater").addEventListener("click",()=>{
+     if(doneAll){if(isHomeworkMode){currentTopicId=null;renderTopicChooser()}else completeDay();return}
+     paintAbrufen();
+    });
+   }
   }
  }
 
