@@ -513,13 +513,13 @@
     document.getElementById("thmHint").insertAdjacentHTML("afterend",`<p class="qz-fb"><b>Das war:</b> ${esc(p.phrase)} – ${esc(p.meaning)}</p><button type="button" class="qz-next" id="thmAbrufenNext">Weiter</button>`);
     document.getElementById("thmAbrufenNext").addEventListener("click",()=>paintAbrufen());
    }else{
-    const doneAll=abrufenQueue.length===0;
+    const doneAll=abrufenQueue.length===0,deferDays=SRS_INTERVALS[0],deferLabel=doneAll?(isHomeworkMode?"Hausaufgabe abschließen":`Tag ${currentDay+1} abschließen`):`+${deferDays} Tag${deferDays===1?"":"e"}`;
     document.getElementById("thmHint").insertAdjacentHTML("afterend",`
      <p class="qz-fb"><b>Das war:</b> ${esc(p.phrase)} – ${esc(p.meaning)}</p>
-     <p class="ddd-meta">Zweimal nicht geklappt – jetzt gleich nochmal versuchen, oder später? (Dann taucht der Satz in deiner Hausaufgabe auf.)</p>
+     <p class="ddd-meta">Zweimal nicht geklappt – jetzt gleich nochmal versuchen, oder in der Hausaufgabe wieder dran?</p>
      <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button type="button" class="qz-next" id="thmRetryNow">Jetzt nochmal</button>
-      <button type="button" class="thm-choice-secondary" id="thmDeferLater">${doneAll?(isHomeworkMode?"Hausaufgabe abschließen":`Tag ${currentDay+1} abschließen`):"Später"}</button>
+      <button type="button" class="thm-choice-secondary" id="thmDeferLater">${deferLabel}</button>
      </div>`);
     document.getElementById("thmRetryNow").addEventListener("click",()=>{
      item.attempts=0;
