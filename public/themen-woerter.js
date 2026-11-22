@@ -238,8 +238,12 @@
   const allPhrases=topic.days.flat();
   app().innerHTML=`<div class="thm-card">
     <div class="mine-head"><h2 class="mine-sec">${esc(topic.title)}: Vorab-Test</h2>
-    <p class="ddd-meta">Schreib einfach drauflos, was dir zum Thema „${esc(topic.title)}" einfällt – einzelne Wörter oder Wortgruppen, mit Komma getrennt. Es darf falsch oder unvollständig sein, Rechtschreibung zählt nicht. Fällt dir nichts ein, lass es leer.</p>
-    <p class="ddd-meta"><b>Warum das hilft:</b> Der Versuch, dich zu erinnern – auch ein falscher – bereitet dein Gehirn darauf vor, sich die richtigen Wörter gleich viel leichter zu merken. Am Ende des Themas siehst du dann schwarz auf weiß, wie viel du dazugelernt hast.</p></div>
+    <ul class="thm-pretest-rules">
+     <li>Wörter oder Wortgruppen, mit Komma getrennt</li>
+     <li>Falsch oder unvollständig? Kein Problem</li>
+     <li>Nichts eingefallen? Einfach leer lassen</li>
+    </ul>
+    <p class="ddd-meta thm-pretest-why"><b>Warum:</b> Erinnern (auch falsch) hilft deinem Gehirn, sich die Wörter später leichter zu merken.</p></div>
     <div class="ddd-recall">
      <form class="thm-pretest-form" id="thmPretestForm">
       <label for="thmPretestInput" class="sr">Was du schon weißt</label>
