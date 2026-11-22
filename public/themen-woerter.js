@@ -286,6 +286,7 @@
    </div>`:"";
   const testOffer=(completedDays===0&&!loadPretest(topic))?`
    <div class="thm-word-card thm-test-offer">
+    <button type="button" class="thm-test-offer-close" id="thmTestOfferClose" aria-label="Schließen">×</button>
     <span class="v-txt"><b>Wie viel kannst du schon?</b><span class="v-src">Kurzer Test vorab – zeigt dir am Ende des Themas, wie viel du in der Zeit gelernt hast.</span></span>
     <button type="button" class="thm-choice-secondary" id="thmTopicTestBtn">Testen (1 Min.)</button>
    </div>`:"";
@@ -295,6 +296,8 @@
   if(finalBtn)finalBtn.addEventListener("click",()=>openFinalRecall());
   const testBtn=document.getElementById("thmTopicTestBtn");
   if(testBtn)testBtn.addEventListener("click",()=>renderPretest(topic));
+  const closeBtn=document.getElementById("thmTestOfferClose");
+  if(closeBtn)closeBtn.addEventListener("click",()=>{savePretest(topic,{skipped:true});document.querySelector(".thm-test-offer")?.remove()});
   setBack("← Alle Themen",()=>{currentTopicId=null;renderTopicChooser()});
  }
 
