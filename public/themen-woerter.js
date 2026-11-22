@@ -217,6 +217,20 @@
   const rows=TOPIC_ORDER.map(id=>{
    const t=TOPICS[id],done=loadProgress(t),total=t.days.flat().length,finished=done>=t.days.length;
    const label=finished?`Abgeschlossen · ${total} Redewendungen`:`${done} von ${t.days.length} Tagen · ${total} Redewendungen`;
+   const notStartedYet=done===0&&!loadPretest(t);
+   if(notStartedYet){
+    return `<div class="thm-day thm-day-choice">
+      <div class="thm-choice-head">
+       <span class="thm-topic-thumb">${t.icon}</span>
+       <span class="v-txt"><span class="v-title">${esc(t.title)}</span><span class="v-src">${label}</span></span>
+      </div>
+      <div class="thm-choice-row">
+       <button type="button" class="draw" data-start="${id}">Jetzt starten</button>
+       <button type="button" class="thm-choice-secondary" data-test="${id}">Testen (1 Min.)</button>
+      </div>
+      <p class="ddd-meta thm-choice-hint">Mit Test siehst du am Ende des Themas, wie viel du in der Zeit gelernt hast.</p>
+     </div>`;
+   }
    return `<button type="button" class="thm-day" data-topic="${id}">
      <span class="thm-topic-thumb">${t.icon}</span>
      <span class="v-txt"><span class="v-title">${esc(t.title)}</span><span class="v-src">${label}</span></span>
@@ -224,6 +238,8 @@
   }).join("");
   app().innerHTML=`<h2 class="mine-sec">Wörter nach Themen</h2><div class="thm-days">${rows}</div>`;
   app().querySelectorAll("[data-topic]").forEach(b=>b.addEventListener("click",()=>openTopic(b.dataset.topic)));
+  app().querySelectorAll("[data-start]").forEach(b=>b.addEventListener("click",()=>{currentTopicId=b.dataset.start;renderList()}));
+  app().querySelectorAll("[data-test]").forEach(b=>b.addEventListener("click",()=>{currentTopicId=b.dataset.test;renderPretest(currentTopic())}));
   setBack("← Üben",()=>{
    document.getElementById("themenBlock").hidden=true;
    const groups=document.getElementById("uebenGroups");if(groups)groups.hidden=false;
@@ -232,21 +248,7 @@
 
  function openTopic(id){
   currentTopicId=id;
-  const topic=currentTopic();
-  if(loadProgress(topic)===0&&!loadPretest(topic)){renderPretestGate(topic);return}
   renderList();
- }
-
- function renderPretestGate(topic){
-  app().innerHTML=`<div class="thm-card">
-    <div class="mine-head"><h2 class="mine-sec">${esc(topic.title)}</h2>
-    <p class="ddd-meta">Kurzer Check vorab: Was kannst du zu „${esc(topic.title)}" schon auf Deutsch sagen? Das hilft dir später zu sehen, wie viel du gelernt hast.</p></div>
-    <button type="button" class="draw" id="thmPretestStart">Kurz testen (1 Min.)</button>
-    <button type="button" class="thm-ghost-btn" id="thmPretestSkip">Ohne Test starten</button>
-   </div>`;
-  document.getElementById("thmPretestStart").addEventListener("click",()=>renderPretest(topic));
-  document.getElementById("thmPretestSkip").addEventListener("click",()=>{savePretest(topic,{skipped:true});renderList()});
-  setBack("← Alle Themen",()=>{currentTopicId=null;renderTopicChooser()});
  }
  function renderPretest(topic){
   const allPhrases=topic.days.flat();
