@@ -114,6 +114,39 @@
  function loadProgress(topic){try{return Math.max(0,Math.min(topic.days.length,parseInt(localStorage.getItem(progressKey(topic.id))||"0",10)||0))}catch(_){return 0}}
  function saveProgress(topic,n){try{localStorage.setItem(progressKey(topic.id),String(n))}catch(_){/* kein localStorage, bleibt nur für diese Sitzung */}}
 
+ /* ---------- Intervallwiederholung: einfaches Leitner-System auf Satzebene.
+    Jeder Satz bekommt eine "Box" (0-4) und ein nextDue-Datum. Richtig beantwortet
+    in Abrufen -> Box +1, nextDue weiter in der Zukunft. Falsch -> zurück auf Box 0,
+    morgen wieder fällig. So entsteht "Hausaufgabe" quer durch alle Themen/Tage,
+    ohne eigenes Übungsformat - dieselbe Abrufen-Eingabe wird nur mit einer anderen
+    Satz-Warteschlange gefüttert (siehe renderHomework). ---------- */
+ const SRS_INTERVALS=[1,3,7,16,35];
+ function srsKey(){return "pr_thm_srs"}
+ function loadSrs(){try{return JSON.parse(localStorage.getItem(srsKey())||"{}")}catch(_){return{}}}
+ function saveSrs(data){try{localStorage.setItem(srsKey(),JSON.stringify(data))}catch(_){/* kein localStorage */}}
+ function todayStr(){return new Date().toISOString().slice(0,10)}
+ function srsRecordResult(topicId,dayIdx,phraseIdx,correct){
+  const id=`${topicId}:${dayIdx}:${phraseIdx}`,data=loadSrs(),rec=data[id]||{box:0};
+  rec.box=correct?Math.min(SRS_INTERVALS.length-1,rec.box+1):0;
+  const due=new Date();due.setDate(due.getDate()+SRS_INTERVALS[rec.box]);
+  rec.nextDue=due.toISOString().slice(0,10);
+  rec.lastSeen=todayStr();
+  data[id]=rec;
+  saveSrs(data);
+ }
+ function srsDueItems(){
+  const today=todayStr(),data=loadSrs(),items=[];
+  TOPIC_ORDER.forEach(topicId=>{
+   TOPICS[topicId].days.forEach((phrases,dayIdx)=>{
+    phrases.forEach((phrase,idx)=>{
+     const rec=data[`${topicId}:${dayIdx}:${idx}`];
+     if(rec&&rec.nextDue&&rec.nextDue<=today)items.push({phrase,topicId,dayIdx,idx});
+    });
+   });
+  });
+  return items;
+ }
+
  /* ---------- Vorab-Test: "Wie viel kannst du schon?" vor dem ersten Tag eines Themas,
     damit man am Ende (Alles erinnern) einen ehrlichen Vorher/Nachher-Vergleich sieht. ---------- */
  function pretestKey(topicId){return "pr_thm_pretest_"+topicId}
@@ -164,7 +197,7 @@
  }
 
  /* ---------- Abrufen: Bedeutung -> den deutschen Satz schreiben/sprechen ---------- */
- let abrufenQueue=[],abrufenTotal=0,abrufenAnswered=false,thmRecognition=null;
+ let abrufenQueue=[],abrufenTotal=0,abrufenAnswered=false,thmRecognition=null,isHomeworkMode=false;
  function thmStopMic(mic){
   mic=mic||document.getElementById("thmMic");
   if(thmRecognition){const r=thmRecognition;thmRecognition=null;r.onresult=null;r.onerror=null;r.onend=null;try{r.stop()}catch(_){/* bereits gestoppt */}}
@@ -220,6 +253,11 @@
  }
 
  function renderTopicChooser(){
+  const due=srsDueItems();
+  const homeworkCard=due.length?`<button type="button" class="thm-day thm-homework-card" id="thmHomeworkBtn">
+     <span class="thm-day-dot">${due.length}</span>
+     <span class="v-txt"><span class="v-title">Meine Hausaufgabe</span><span class="v-src">${due.length} ${due.length===1?"Satz":"Sätze"} heute zu wiederholen</span></span>
+    </button>`:"";
   const rows=TOPIC_ORDER.map(id=>{
    const t=TOPICS[id],done=loadProgress(t),total=t.days.flat().length,finished=done>=t.days.length;
    const label=finished?`Abgeschlossen · ${total} Redewendungen`:`${done} von ${t.days.length} Tagen · ${total} Redewendungen`;
@@ -228,12 +266,19 @@
      <span class="v-txt"><span class="v-title">${esc(t.title)}</span><span class="v-src">${label}</span></span>
     </button>`;
   }).join("");
-  app().innerHTML=`<h2 class="mine-sec">Wörter nach Themen</h2><div class="thm-days">${rows}</div>`;
+  app().innerHTML=`<h2 class="mine-sec">Wörter nach Themen</h2>${homeworkCard}<div class="thm-days">${rows}</div>`;
   app().querySelectorAll("[data-topic]").forEach(b=>b.addEventListener("click",()=>openTopic(b.dataset.topic)));
+  const homeworkBtn=document.getElementById("thmHomeworkBtn");
+  if(homeworkBtn)homeworkBtn.addEventListener("click",()=>renderHomework());
   setBack("← Üben",()=>{
    document.getElementById("themenBlock").hidden=true;
    const groups=document.getElementById("uebenGroups");if(groups)groups.hidden=false;
   });
+ }
+ function renderHomework(){
+  isHomeworkMode=true;
+  abrufenQueue=shuffleThm(srsDueItems());abrufenTotal=abrufenQueue.length;abrufenAnswered=false;
+  paintAbrufen();
  }
 
  function openTopic(id){
@@ -387,14 +432,17 @@
  }
 
  function renderAbrufen(){
-  abrufenQueue=shuffleThm(currentTopic().days[currentDay]);abrufenTotal=abrufenQueue.length;abrufenAnswered=false;
+  isHomeworkMode=false;
+  abrufenQueue=shuffleThm(currentTopic().days[currentDay].map((phrase,idx)=>({phrase,topicId:currentTopicId,dayIdx:currentDay,idx})));
+  abrufenTotal=abrufenQueue.length;abrufenAnswered=false;
   paintAbrufen();
  }
  function paintAbrufen(){
   abrufenAnswered=false;
-  const p=abrufenQueue[0],done=abrufenTotal-abrufenQueue.length;
-  app().innerHTML=`${stepsHtml(1)}<div class="thm-card">
-    <div class="mine-head"><h2 class="mine-sec">Tag ${currentDay+1}: Abrufen</h2>
+  const item=abrufenQueue[0],p=item.phrase,done=abrufenTotal-abrufenQueue.length;
+  const heading=isHomeworkMode?"Meine Hausaufgabe":`Tag ${currentDay+1}: Abrufen`;
+  app().innerHTML=`${isHomeworkMode?"":stepsHtml(1)}<div class="thm-card">
+    <div class="mine-head"><h2 class="mine-sec">${heading}</h2>
     <p class="ddd-meta">${done} von ${abrufenTotal} geschafft – schreib oder sprich den deutschen Satz.</p></div>
     <div class="ddd-stage"><span class="ddd-tile" aria-hidden="true">${esc(p.meaning)}</span></div>
     <div class="ddd-recall">
@@ -405,30 +453,33 @@
      </form>
      ${speechSupported()?'<button type="button" class="ddd-mic" id="thmMic" aria-pressed="false">🎤 Sprechen</button>':""}
      <p class="ddd-meta" id="thmHint" role="status"></p>
-     <button type="button" class="thm-ghost-btn" id="thmBackToCards">← Zurück zu den Karten</button>
+     ${isHomeworkMode?"":'<button type="button" class="thm-ghost-btn" id="thmBackToCards">← Zurück zu den Karten</button>'}
     </div>
    </div>`;
   const form=document.getElementById("thmForm"),input=document.getElementById("thmInput"),hint=document.getElementById("thmHint"),mic=document.getElementById("thmMic");
   form.addEventListener("submit",e=>{e.preventDefault();submitAbrufen(input.value)});
   if(mic)mic.addEventListener("click",()=>thmToggleMic(mic,input,hint,text=>submitAbrufen(text)));
-  document.getElementById("thmBackToCards").addEventListener("click",()=>{currentStep=0;renderStep()});
+  const backToCards=document.getElementById("thmBackToCards");
+  if(backToCards)backToCards.addEventListener("click",()=>{currentStep=0;renderStep()});
   input.focus();
-  setBack(`← ${currentTopic().title}`,()=>renderList());
+  if(isHomeworkMode)setBack("← Alle Themen",()=>{currentTopicId=null;renderTopicChooser()});
+  else setBack(`← ${currentTopic().title}`,()=>renderList());
  }
  function submitAbrufen(value){
   if(abrufenAnswered)return;
-  const p=abrufenQueue[0],ok=abrufenMatches(value,p.phrase);
+  const item=abrufenQueue[0],p=item.phrase,ok=abrufenMatches(value,p.phrase);
   abrufenAnswered=true;
   thmStopMic();
   document.getElementById("thmInput").disabled=true;
   const mic=document.getElementById("thmMic");if(mic)mic.disabled=true;
   document.querySelector('#thmForm button[type="submit"]').disabled=true;
+  srsRecordResult(item.topicId,item.dayIdx,item.idx,ok);
   if(ok){
    abrufenQueue.shift();
-   const doneAll=abrufenQueue.length===0;
-   document.getElementById("thmHint").insertAdjacentHTML("afterend",`<p class="qz-fb"><b>Richtig!</b> ${esc(p.phrase)} – ${esc(p.meaning)}</p><button type="button" class="qz-next" id="thmAbrufenNext">${doneAll?`Tag ${currentDay+1} abschließen`:"Nächster Satz"}</button>`);
+   const doneAll=abrufenQueue.length===0,nextLabel=doneAll?(isHomeworkMode?"Hausaufgabe abschließen":`Tag ${currentDay+1} abschließen`):"Nächster Satz";
+   document.getElementById("thmHint").insertAdjacentHTML("afterend",`<p class="qz-fb"><b>Richtig!</b> ${esc(p.phrase)} – ${esc(p.meaning)}</p><button type="button" class="qz-next" id="thmAbrufenNext">${nextLabel}</button>`);
    document.getElementById("thmAbrufenNext").addEventListener("click",()=>{
-    if(doneAll){completeDay();return}
+    if(doneAll){if(isHomeworkMode){currentTopicId=null;renderTopicChooser()}else completeDay();return}
     paintAbrufen();
    });
   }else{
