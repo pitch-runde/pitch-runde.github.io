@@ -361,11 +361,7 @@
     <div class="thm-flip-wrap">
      <button type="button" class="thm-flip-arrow" id="thmFlipPrev" aria-label="Vorherige Karte" ${isFirst?"disabled":""}>‹</button>
      <div class="thm-flip-card" id="thmFlipCard" role="button" tabindex="0" aria-label="Karte umdrehen">${cardFrontHtml(p)}</div>
-     <button type="button" class="thm-flip-arrow" id="thmFlipNext" aria-label="Nächste Karte" ${isLast?"disabled":""}>›</button>
-    </div>
-    <div class="thm-word-card thm-test-offer">
-     <span class="v-txt"><b>Wörter kennengelernt?</b><span class="v-src">Testet euch jetzt gleich ab.</span></span>
-     <button type="button" class="draw" id="thmGoAbrufen">Jetzt testen</button>
+     <button type="button" class="thm-flip-arrow${isLast?" thm-flip-arrow-cta":""}" id="thmFlipNext" aria-label="${isLast?"Zum Test":"Nächste Karte"}">›</button>
     </div>
    </div>`;
   let flipped=false;
@@ -383,11 +379,10 @@
   card.addEventListener("click",doFlip);
   card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();doFlip()}});
   document.getElementById("thmFlipNext").addEventListener("click",()=>{
-   if(isLast)return;
+   if(isLast){currentStep=1;renderStep();return}
    knIndex++;paintKennenlernenCard();
   });
   if(!isFirst)document.getElementById("thmFlipPrev").addEventListener("click",()=>{knIndex--;paintKennenlernenCard()});
-  document.getElementById("thmGoAbrufen").addEventListener("click",()=>{currentStep=1;renderStep()});
   setBack(`← ${topic.title}`,()=>renderList());
  }
 
