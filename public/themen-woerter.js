@@ -164,7 +164,7 @@
  }
 
  /* ---------- Abrufen: Bedeutung -> den deutschen Satz schreiben/sprechen ---------- */
- let abrufenDeck=[],abrufenK=0,abrufenOk=0,abrufenAnswered=false,thmRecognition=null;
+ let abrufenQueue=[],abrufenTotal=0,abrufenAnswered=false,thmRecognition=null;
  function thmStopMic(mic){
   mic=mic||document.getElementById("thmMic");
   if(thmRecognition){const r=thmRecognition;thmRecognition=null;r.onresult=null;r.onerror=null;r.onend=null;try{r.stop()}catch(_){/* bereits gestoppt */}}
@@ -351,15 +351,15 @@
  }
 
  function renderAbrufen(){
-  abrufenDeck=shuffleThm(currentTopic().days[currentDay]);abrufenK=0;abrufenOk=0;abrufenAnswered=false;
+  abrufenQueue=shuffleThm(currentTopic().days[currentDay]);abrufenTotal=abrufenQueue.length;abrufenAnswered=false;
   paintAbrufen();
  }
  function paintAbrufen(){
   abrufenAnswered=false;
-  const p=abrufenDeck[abrufenK];
+  const p=abrufenQueue[0],done=abrufenTotal-abrufenQueue.length;
   app().innerHTML=`${stepsHtml(1)}<div class="thm-card">
     <div class="mine-head"><h2 class="mine-sec">Tag ${currentDay+1}: Abrufen</h2>
-    <p class="ddd-meta">Satz ${abrufenK+1} von ${abrufenDeck.length} – schreib oder sprich den deutschen Satz.</p></div>
+    <p class="ddd-meta">${done} von ${abrufenTotal} geschafft – schreib oder sprich den deutschen Satz.</p></div>
     <div class="ddd-stage"><span class="ddd-tile" aria-hidden="true">${esc(p.meaning)}</span></div>
     <div class="ddd-recall">
      <form class="ddd-recall-row" id="thmForm">
@@ -379,22 +379,25 @@
  }
  function submitAbrufen(value){
   if(abrufenAnswered)return;
-  const p=abrufenDeck[abrufenK],hint=document.getElementById("thmHint");
-  if(!abrufenMatches(value,p.phrase)){
-   if(hint)hint.textContent=`Fast – gesucht war: „${esc(p.phrase)}".`;
-   return;
-  }
-  abrufenAnswered=true;abrufenOk++;
+  const p=abrufenQueue[0],ok=abrufenMatches(value,p.phrase);
+  abrufenAnswered=true;
   thmStopMic();
   document.getElementById("thmInput").disabled=true;
   const mic=document.getElementById("thmMic");if(mic)mic.disabled=true;
   document.querySelector('#thmForm button[type="submit"]').disabled=true;
-  const last=abrufenK===abrufenDeck.length-1;
-  document.getElementById("thmHint").insertAdjacentHTML("afterend",`<p class="qz-fb"><b>Richtig!</b> ${esc(p.phrase)} – ${esc(p.meaning)}</p><button type="button" class="qz-next" id="thmAbrufenNext">${last?`Tag ${currentDay+1} abschließen`:"Nächster Satz"}</button>`);
-  document.getElementById("thmAbrufenNext").addEventListener("click",()=>{
-   if(last){completeDay();return}
-   abrufenK++;paintAbrufen();
-  });
+  if(ok){
+   abrufenQueue.shift();
+   const doneAll=abrufenQueue.length===0;
+   document.getElementById("thmHint").insertAdjacentHTML("afterend",`<p class="qz-fb"><b>Richtig!</b> ${esc(p.phrase)} – ${esc(p.meaning)}</p><button type="button" class="qz-next" id="thmAbrufenNext">${doneAll?`Tag ${currentDay+1} abschließen`:"Nächster Satz"}</button>`);
+   document.getElementById("thmAbrufenNext").addEventListener("click",()=>{
+    if(doneAll){completeDay();return}
+    paintAbrufen();
+   });
+  }else{
+   abrufenQueue.push(abrufenQueue.shift());
+   document.getElementById("thmHint").insertAdjacentHTML("afterend",`<p class="qz-fb"><b>Das war:</b> ${esc(p.phrase)} – ${esc(p.meaning)}</p><button type="button" class="qz-next" id="thmAbrufenNext">Weiter</button>`);
+   document.getElementById("thmAbrufenNext").addEventListener("click",()=>paintAbrufen());
+  }
  }
 
  function openFinalRecall(){
