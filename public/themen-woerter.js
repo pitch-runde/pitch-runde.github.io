@@ -150,6 +150,18 @@
   let hit=0;targetWords.forEach(w=>{if(saidWords.has(w))hit++});
   return hit/targetWords.length;
  }
+ /* Abrufen verlangt den ganzen, gerade gelernten Satz - strenger als die
+    nachsichtige Wortüberlappung fürs freie Erinnern (Paraphrasen über mehrere
+    Sätze). Ein unvollständiger Satz (weniger Wörter als das Original) zählt
+    nie als richtig, egal wie viele Wörter zufällig übereinstimmen. */
+ function abrufenMatches(said,target){
+  const saidWords=normalizePhrase(said).split(" ").filter(Boolean);
+  const targetWords=normalizePhrase(target).split(" ").filter(Boolean);
+  if(!targetWords.length||saidWords.length<targetWords.length)return false;
+  const saidSet=new Set(saidWords);
+  let hit=0;targetWords.forEach(w=>{if(saidSet.has(w))hit++});
+  return hit/targetWords.length>=0.8;
+ }
 
  /* ---------- Abrufen: Bedeutung -> den deutschen Satz schreiben/sprechen ---------- */
  let abrufenDeck=[],abrufenK=0,abrufenOk=0,abrufenAnswered=false,thmRecognition=null;
@@ -367,8 +379,8 @@
  }
  function submitAbrufen(value){
   if(abrufenAnswered)return;
-  const p=abrufenDeck[abrufenK],score=wordOverlap(value,p.phrase),hint=document.getElementById("thmHint");
-  if(score<0.6){
+  const p=abrufenDeck[abrufenK],hint=document.getElementById("thmHint");
+  if(!abrufenMatches(value,p.phrase)){
    if(hint)hint.textContent=`Fast – gesucht war: „${esc(p.phrase)}".`;
    return;
   }
