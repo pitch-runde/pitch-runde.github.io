@@ -405,11 +405,13 @@
      </form>
      ${speechSupported()?'<button type="button" class="ddd-mic" id="thmMic" aria-pressed="false">🎤 Sprechen</button>':""}
      <p class="ddd-meta" id="thmHint" role="status"></p>
+     <button type="button" class="thm-ghost-btn" id="thmBackToCards">← Zurück zu den Karten</button>
     </div>
    </div>`;
   const form=document.getElementById("thmForm"),input=document.getElementById("thmInput"),hint=document.getElementById("thmHint"),mic=document.getElementById("thmMic");
   form.addEventListener("submit",e=>{e.preventDefault();submitAbrufen(input.value)});
   if(mic)mic.addEventListener("click",()=>thmToggleMic(mic,input,hint,text=>submitAbrufen(text)));
+  document.getElementById("thmBackToCards").addEventListener("click",()=>{currentStep=0;renderStep()});
   input.focus();
   setBack(`← ${currentTopic().title}`,()=>renderList());
  }
