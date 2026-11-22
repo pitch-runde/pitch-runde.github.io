@@ -198,7 +198,7 @@ const DDD_WORDS=[
 /* Üben: Der, die oder das? — eigenständiges Quiz, nutzt die .qz-*-Styles der Haupt-App mit.
    UEBEN_UNLOCKED ist der Platzhalter für den echten Bezahlstatus (noch nicht angebunden). */
 (function(){
- const UEBEN_UNLOCKED=false;
+ const UEBEN_UNLOCKED=true;
  const ROUND_SIZE=10;
  const ROOMS=["der","die","das"];
  function shuffleDdd(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}

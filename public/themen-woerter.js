@@ -93,6 +93,24 @@
  };
  const TOPIC_ORDER=["flughafen","amt"];
 
+ /* ---------- Prüfungsgespräch: Platzhalter-Skript, bis ein echter LLM-API-Schlüssel da ist ----------
+    Später: statt EXAM_SCRIPTS[topicId][i] einen Server-Call (Netlify Function) an ein LLM schicken,
+    das die vorherige Antwort liest und eine passende Rückfrage generiert. */
+ const EXAM_SCRIPTS={
+  flughafen:[
+   "Wohin fliegen Sie heute, und haben Sie schon eingecheckt?",
+   "Was haben Sie im Koffer, und wie viel Gepäck haben Sie dabei?",
+   "Wie war die Sicherheitskontrolle? Mussten Sie lange warten?",
+   "Was machen Sie, wenn Ihr Flug Verspätung hat?"
+  ],
+  amt:[
+   "Sie haben einen Termin beim Amt. Wie vereinbaren Sie ihn, und welche Unterlagen bringen Sie mit?",
+   "Der Sachbearbeiter fragt nach Ihrem Aufenthaltstitel. Was antworten Sie?",
+   "Sie haben eine Frage zu Ihrem Antrag. Wie fragen Sie höflich nach?",
+   "Was tun Sie, wenn Ihr Schreiben nicht angekommen ist?"
+  ]
+ };
+
  function progressKey(topicId){return "pr_thm_"+topicId}
  function loadProgress(topic){try{return Math.max(0,Math.min(topic.days.length,parseInt(localStorage.getItem(progressKey(topic.id))||"0",10)||0))}catch(_){return 0}}
  function saveProgress(topic,n){try{localStorage.setItem(progressKey(topic.id),String(n))}catch(_){/* kein localStorage, bleibt nur für diese Sitzung */}}
@@ -386,6 +404,17 @@
   input.focus();
   setBack(`← ${topic.title}`,()=>renderList());
  }
+ function speakingEndHtml(topic){
+  return `<div class="thm-end">
+    <h2>Jetzt sprechen</h2>
+    <p class="ddd-meta">Erzähl laut (dir selbst oder jemandem) etwas rund um „${esc(topic.title)}". Nimm das Thema mit in die nächste Gesprächsrunde.</p>
+    <a class="draw" id="thmToDraw" href="#" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">Zum Thema ziehen</a>
+   </div>`;
+ }
+ function wireSpeakingEnd(){
+  const toDraw=document.getElementById("thmToDraw");
+  if(toDraw)toDraw.addEventListener("click",e=>{e.preventDefault();if(window.show)window.show("draw")});
+ }
  function finishFinalRecall(value,allPhrases){
   thmStopMic();
   const topic=currentTopic();
@@ -394,14 +423,77 @@
   document.getElementById("thmFinalResult").innerHTML=`
    <p class="qz-fb"><b>${g.count} von ${g.total} erinnert.</b></p>
    ${missedList?`<p class="ddd-meta">Nicht erinnert:</p>${missedList}`:""}
-   <div class="thm-end">
-    <h2>Jetzt sprechen</h2>
-    <p class="ddd-meta">Erzähl laut (dir selbst oder jemandem) etwas rund um „${esc(topic.title)}". Nimm das Thema mit in die nächste Gesprächsrunde.</p>
-    <a class="draw" id="thmToDraw" href="#" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">Zum Thema ziehen</a>
-   </div>`;
+   ${EXAM_SCRIPTS[topic.id]?`
+   <div class="thm-word-card">
+    <b>Prüfungsgespräch</b>
+    <p class="ddd-meta">Ein kurzes Gespräch zum Thema, bevor's in die Gesprächsrunde geht.</p>
+    <button type="button" class="draw" id="thmExamStart">KI-Prüfungsgespräch starten</button>
+    <button type="button" class="qz-next" id="thmExamSkip">Überspringen</button>
+   </div>`:speakingEndHtml(topic)}`;
   document.getElementById("thmFinalForm").querySelectorAll("input,button").forEach(el=>el.disabled=true);
-  const toDraw=document.getElementById("thmToDraw");
-  if(toDraw)toDraw.addEventListener("click",e=>{e.preventDefault();if(window.show)window.show("draw")});
+  if(!EXAM_SCRIPTS[topic.id]){wireSpeakingEnd();return}
+  const start=document.getElementById("thmExamStart"),skip=document.getElementById("thmExamSkip");
+  if(start)start.addEventListener("click",()=>openExam(topic));
+  if(skip)skip.addEventListener("click",()=>{
+   document.getElementById("thmFinalResult").insertAdjacentHTML("beforeend",speakingEndHtml(topic));
+   wireSpeakingEnd();
+   start.disabled=true;skip.disabled=true;
+  });
+ }
+
+ /* ---------- Prüfungsgespräch (Platzhalter, siehe EXAM_SCRIPTS oben) ---------- */
+ let examTurn=0,examLog=[];
+ function openExam(topic){
+  examTurn=0;examLog=[];
+  renderExamTurn(topic);
+ }
+ function renderExamTurn(topic){
+  const questions=EXAM_SCRIPTS[topic.id],q=questions[examTurn];
+  const history=examLog.map(t=>`
+    <div class="thm-word-card"><b>KI:</b> ${esc(t.q)}</div>
+    <div class="thm-word-card" style="background:#fff"><b>Du:</b> ${esc(t.a)}</div>`).join("");
+  app().innerHTML=`<div class="thm-card">
+    <div class="mine-head"><h2 class="mine-sec">Prüfungsgespräch: ${esc(topic.title)}</h2>
+    <p class="ddd-meta">Frage ${examTurn+1} von ${questions.length}. Antworte mit ein paar eigenen Sätzen.</p></div>
+    ${history}
+    <div class="thm-word-card"><b>KI:</b> ${esc(q)} <button type="button" class="thm-listen" data-say="${esc(q)}" aria-label="Anhören">${ICON_SPEAKER}</button></div>
+    <div class="ddd-recall">
+     <form class="ddd-recall-row" id="thmExamForm">
+      <label for="thmExamInput" class="sr">Deine Antwort</label>
+      <input id="thmExamInput" type="text" lang="de" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="400" placeholder="Schreib ein paar Sätze …">
+      <button type="submit" class="draw">Weiter</button>
+     </form>
+     ${speechSupported()?'<button type="button" class="ddd-mic" id="thmExamMic" aria-pressed="false">🎤 Sprechen</button>':""}
+     <p class="ddd-meta" id="thmExamError" role="alert"></p>
+    </div>
+   </div>`;
+  app().querySelectorAll("[data-say]").forEach(b=>b.addEventListener("click",()=>speak(b.dataset.say)));
+  const form=document.getElementById("thmExamForm"),input=document.getElementById("thmExamInput"),mic=document.getElementById("thmExamMic"),error=document.getElementById("thmExamError");
+  form.addEventListener("submit",e=>{e.preventDefault();submitExamTurn(topic,q,input.value,error)});
+  if(mic)mic.addEventListener("click",()=>thmToggleMic(mic,input,error,text=>submitExamTurn(topic,q,text,error)));
+  input.focus();
+  setBack(`← ${topic.title}`,()=>renderList());
+ }
+ function submitExamTurn(topic,q,value,error){
+  const cleaned=(value||"").trim();
+  if(cleaned.split(/\s+/).filter(Boolean).length<3){
+   if(error)error.textContent='Antworte bitte mit ein paar eigenen Wörtern (nicht nur „ja"/„nein").';
+   return;
+  }
+  thmStopMic();
+  examLog.push({q,a:cleaned});
+  examTurn++;
+  if(examTurn<EXAM_SCRIPTS[topic.id].length){renderExamTurn(topic);return}
+  finishExam(topic);
+ }
+ function finishExam(topic){
+  app().innerHTML=`<div class="thm-card">
+    <div class="mine-head"><h2 class="mine-sec">Prüfungsgespräch: ${esc(topic.title)}</h2>
+    <p class="ddd-meta">Gespräch geführt 🎉 (Platzhalter – ein echtes KI-Gespräch mit eigenen Rückfragen folgt, sobald ein API-Schlüssel verbunden ist.)</p></div>
+    ${examLog.map(t=>`<div class="thm-word-card"><b>KI:</b> ${esc(t.q)}</div><div class="thm-word-card" style="background:#fff"><b>Du:</b> ${esc(t.a)}</div>`).join("")}
+    ${speakingEndHtml(topic)}
+   </div>`;
+  wireSpeakingEnd();
  }
 
  function init(){
