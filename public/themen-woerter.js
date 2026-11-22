@@ -307,7 +307,7 @@
  }
 
  function stepsHtml(active){
-  return `<div class="thm-steps" aria-hidden="true">${[0,1,2].map(i=>`<i class="${i<active?"is-done":i===active?"is-current":""}"></i>`).join("")}</div>`;
+  return `<div class="thm-steps" aria-hidden="true">${[0,1].map(i=>`<i class="${i<active?"is-done":i===active?"is-current":""}"></i>`).join("")}</div>`;
  }
 
  function openDay(i){
@@ -316,8 +316,12 @@
  }
  function renderStep(){
   if(currentStep===0)renderKennenlernen();
-  else if(currentStep===1)renderAbrufen();
-  else renderErinnern();
+  else renderAbrufen();
+ }
+ function completeDay(){
+  const topic=currentTopic(),completedDays=loadProgress(topic);
+  if(currentDay>=completedDays)saveProgress(topic,currentDay+1);
+  renderList();
  }
 
  function wordChip(w){
@@ -358,7 +362,6 @@
  }
  function paintAbrufen(){
   abrufenAnswered=false;
-  if(abrufenK>=abrufenDeck.length){currentStep=2;renderStep();return}
   const p=abrufenDeck[abrufenK];
   app().innerHTML=`${stepsHtml(1)}<div class="thm-card">
     <div class="mine-head"><h2 class="mine-sec">Tag ${currentDay+1}: Abrufen</h2>
@@ -393,44 +396,10 @@
   const mic=document.getElementById("thmMic");if(mic)mic.disabled=true;
   document.querySelector('#thmForm button[type="submit"]').disabled=true;
   const last=abrufenK===abrufenDeck.length-1;
-  document.getElementById("thmHint").insertAdjacentHTML("afterend",`<p class="qz-fb"><b>Richtig!</b> ${esc(p.phrase)} – ${esc(p.meaning)}</p><button type="button" class="qz-next" id="thmAbrufenNext">${last?"Weiter zu Erinnern":"Nächster Satz"}</button>`);
-  document.getElementById("thmAbrufenNext").addEventListener("click",()=>{abrufenK++;paintAbrufen()});
- }
-
- function renderErinnern(){
-  const phrases=currentTopic().days[currentDay];
-  app().innerHTML=`${stepsHtml(2)}<div class="thm-card">
-    <div class="mine-head"><h2 class="mine-sec">Tag ${currentDay+1}: Erinnern</h2>
-    <p class="ddd-meta">Welche Sätze von heute erinnerst du noch? Schreib oder sprich sie – ohne Liste, ohne Hilfe. Mehrere Sätze durch Komma oder neue Zeile trennen.</p></div>
-    <div class="ddd-recall">
-     <form class="ddd-recall-row" id="thmRecallForm">
-      <label for="thmRecallInput" class="sr">Sätze von heute</label>
-      <input id="thmRecallInput" type="text" lang="de" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="600" placeholder="z. B. Wo ist …?, Mein Koffer ist …">
-      <button type="submit" class="draw">Prüfen</button>
-     </form>
-     ${speechSupported()?'<button type="button" class="ddd-mic" id="thmRecallMic" aria-pressed="false">🎤 Sprechen</button>':""}
-    </div>
-    <div id="thmRecallResult"></div>
-   </div>`;
-  const form=document.getElementById("thmRecallForm"),input=document.getElementById("thmRecallInput"),mic=document.getElementById("thmRecallMic");
-  form.addEventListener("submit",e=>{e.preventDefault();finishDayRecall(input.value,phrases)});
-  if(mic)mic.addEventListener("click",()=>thmToggleMic(mic,input,null,text=>finishDayRecall(text,phrases)));
-  input.focus();
-  setBack(`← ${currentTopic().title}`,()=>renderList());
- }
- function finishDayRecall(value,phrases){
-  thmStopMic();
-  const g=gradeRecall(value,phrases);
-  const missedList=g.missed.length?`<ul class="thm-missed">${g.missed.map(p=>`<li><b>${esc(p.phrase)}</b> – ${esc(p.meaning)}</li>`).join("")}</ul>`:"";
-  document.getElementById("thmRecallResult").innerHTML=`
-   <p class="qz-fb"><b>${g.count} von ${g.total} erinnert.</b></p>
-   ${missedList?`<p class="ddd-meta">Nicht erinnert:</p>${missedList}`:""}
-   <button type="button" class="draw" id="thmDayDone">Tag ${currentDay+1} abschließen</button>`;
-  document.getElementById("thmRecallForm").querySelectorAll("input,button").forEach(el=>el.disabled=true);
-  document.getElementById("thmDayDone").addEventListener("click",()=>{
-   const topic=currentTopic(),completedDays=loadProgress(topic);
-   if(currentDay>=completedDays)saveProgress(topic,currentDay+1);
-   renderList();
+  document.getElementById("thmHint").insertAdjacentHTML("afterend",`<p class="qz-fb"><b>Richtig!</b> ${esc(p.phrase)} – ${esc(p.meaning)}</p><button type="button" class="qz-next" id="thmAbrufenNext">${last?`Tag ${currentDay+1} abschließen`:"Nächster Satz"}</button>`);
+  document.getElementById("thmAbrufenNext").addEventListener("click",()=>{
+   if(last){completeDay();return}
+   abrufenK++;paintAbrufen();
   });
  }
 
