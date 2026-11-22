@@ -240,9 +240,9 @@
  function renderPretestGate(topic){
   app().innerHTML=`<div class="thm-card">
     <div class="mine-head"><h2 class="mine-sec">${esc(topic.title)}</h2>
-    <p class="ddd-meta">Wie gut kennst du dich mit diesem Thema schon aus?</p></div>
-    <button type="button" class="draw" id="thmPretestStart">Ich will mich erst testen</button>
-    <button type="button" class="qz-next" id="thmPretestSkip">Ich fange neu an</button>
+    <p class="ddd-meta">Kurzer Check vorab: Was kannst du zu „${esc(topic.title)}" schon auf Deutsch sagen? Das hilft dir später zu sehen, wie viel du gelernt hast.</p></div>
+    <button type="button" class="draw" id="thmPretestStart">Kurz testen (1 Min.)</button>
+    <button type="button" class="thm-ghost-btn" id="thmPretestSkip">Ohne Test starten</button>
    </div>`;
   document.getElementById("thmPretestStart").addEventListener("click",()=>renderPretest(topic));
   document.getElementById("thmPretestSkip").addEventListener("click",()=>{savePretest(topic,{skipped:true});renderList()});
@@ -481,7 +481,7 @@
     <b>Prüfungsgespräch</b>
     <p class="ddd-meta">Ein kurzes Gespräch zum Thema, bevor's in die Gesprächsrunde geht.</p>
     <button type="button" class="draw" id="thmExamStart">KI-Prüfungsgespräch starten</button>
-    <button type="button" class="qz-next" id="thmExamSkip">Überspringen</button>
+    <button type="button" class="thm-ghost-btn" id="thmExamSkip">Überspringen</button>
    </div>`:speakingEndHtml(topic)}`;
   document.getElementById("thmFinalForm").querySelectorAll("input,button").forEach(el=>el.disabled=true);
   if(!EXAM_SCRIPTS[topic.id]){wireSpeakingEnd();return}
