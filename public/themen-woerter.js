@@ -400,12 +400,12 @@
  }
  function paintKennenlernenCard(){
   const topic=currentTopic(),phrases=topic.days[currentDay],p=phrases[knIndex],isLast=knIndex===phrases.length-1,isFirst=knIndex===0;
-  const recap=isLast?`<div class="thm-word-card">
-     <b>Alle Sätze und Wörter von Tag ${currentDay+1}</b>
-     <ul class="thm-missed">${phrases.map(ph=>`<li><b>${esc(ph.phrase)}</b> – ${esc(ph.meaning)}
-       ${(ph.words||[]).length?`<ul class="thm-chips">${ph.words.map(wordChip).join("")}</ul>`:""}
-      </li>`).join("")}</ul>
-    </div>`:"";
+  const recap=isLast?`<div class="mine-head"><b>Alle Sätze und Wörter von Tag ${currentDay+1}</b></div>
+    ${phrases.map(ph=>`<div class="thm-word-card">
+      <div class="thm-word-head"><b>${esc(ph.phrase)}</b><button type="button" class="thm-listen" data-say="${esc(ph.phrase)}" aria-label="Anhören">${ICON_SPEAKER}</button></div>
+      <span class="thm-word-meaning">${esc(ph.meaning)}</span>
+      ${(ph.words||[]).length?`<ul class="thm-chips">${ph.words.map(wordChip).join("")}</ul>`:""}
+     </div>`).join("")}`:"";
   app().innerHTML=`${stepsHtml(0)}<div class="thm-card">
     <div class="mine-head"><h2 class="mine-sec">Tag ${currentDay+1}: Kennenlernen</h2>
     <p class="ddd-meta">Karte ${knIndex+1} von ${phrases.length} – hör zu, dann tippe auf die Karte für die Übersetzung.</p></div>
@@ -435,6 +435,7 @@
    knIndex++;paintKennenlernenCard();
   });
   if(!isFirst)document.getElementById("thmFlipPrev").addEventListener("click",()=>{knIndex--;paintKennenlernenCard()});
+  app().querySelectorAll("[data-say]").forEach(b=>b.addEventListener("click",()=>speak(b.dataset.say)));
   setBack(`← ${topic.title}`,()=>renderList());
  }
 
