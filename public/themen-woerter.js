@@ -207,7 +207,7 @@
 
  /* ---------- Rendering ---------- */
  const app=()=>document.getElementById("themenApp");
- let currentTopicId=null,currentDay=0,currentStep=0;
+ let currentTopicId=null,currentDay=0,currentStep=0,knIndex=0;
  function currentTopic(){return TOPICS[currentTopicId]}
 
  /* Eine einzige Zurück-Schaltfläche fürs ganze Modul (statt mehrerer gleichzeitig sichtbarer):
@@ -335,18 +335,34 @@
   return `<li class="thm-chip"><span class="thm-chip-txt"><b>${label}</b> – ${esc(w.meaning)}</span></li>`;
  }
  function renderKennenlernen(){
-  const topic=currentTopic(),phrases=topic.days[currentDay];
-  const cards=phrases.map(p=>`
-   <div class="thm-word-card">
-    <div class="thm-word-head"><b>${esc(p.phrase)}</b><button type="button" class="thm-listen" data-say="${esc(p.phrase)}" aria-label="Anhören">${ICON_SPEAKER}</button></div>
-    <span class="thm-word-meaning">${esc(p.meaning)}</span>
-    ${(p.words||[]).length?`<ul class="thm-chips">${(p.words||[]).map(wordChip).join("")}</ul>`:""}
-   </div>`).join("");
-  app().innerHTML=`${stepsHtml(0)}<div class="thm-card"><div class="mine-head"><h2 class="mine-sec">Tag ${currentDay+1}: Kennenlernen</h2>
-   <p class="ddd-meta">Hör dir die Sätze an und lies die Bedeutung.</p></div>${cards}
-   <button type="button" class="draw" id="thmNextStep">Weiter</button></div>`;
-  app().querySelectorAll("[data-say]").forEach(b=>b.addEventListener("click",()=>speak(b.dataset.say)));
-  document.getElementById("thmNextStep").addEventListener("click",()=>{currentStep=1;renderStep()});
+  knIndex=0;
+  paintKennenlernenCard();
+ }
+ function paintKennenlernenCard(){
+  const topic=currentTopic(),phrases=topic.days[currentDay],p=phrases[knIndex],isLast=knIndex===phrases.length-1;
+  app().innerHTML=`${stepsHtml(0)}<div class="thm-card">
+    <div class="mine-head"><h2 class="mine-sec">Tag ${currentDay+1}: Kennenlernen</h2>
+    <p class="ddd-meta">Karte ${knIndex+1} von ${phrases.length} – hör zu, dann tippe für die Übersetzung.</p></div>
+    <div class="thm-word-card">
+     <div class="thm-word-head"><b>${esc(p.phrase)}</b><button type="button" class="thm-listen" id="thmFlipSay" aria-label="Anhören">${ICON_SPEAKER}</button></div>
+     <div id="thmFlipBack" hidden>
+      <span class="thm-word-meaning">${esc(p.meaning)}</span>
+      ${(p.words||[]).length?`<ul class="thm-chips">${(p.words||[]).map(wordChip).join("")}</ul>`:""}
+     </div>
+     <button type="button" class="thm-ghost-btn" id="thmFlipReveal">Übersetzung zeigen</button>
+    </div>
+    <button type="button" class="draw" id="thmKnNext" hidden>${isLast?"Weiter zu Abrufen":"Nächste Karte"}</button>
+   </div>`;
+  document.getElementById("thmFlipSay").addEventListener("click",()=>speak(p.phrase));
+  document.getElementById("thmFlipReveal").addEventListener("click",()=>{
+   document.getElementById("thmFlipBack").hidden=false;
+   document.getElementById("thmFlipReveal").hidden=true;
+   document.getElementById("thmKnNext").hidden=false;
+  });
+  document.getElementById("thmKnNext").addEventListener("click",()=>{
+   if(isLast){currentStep=1;renderStep();return}
+   knIndex++;paintKennenlernenCard();
+  });
   setBack(`← ${topic.title}`,()=>renderList());
  }
 
