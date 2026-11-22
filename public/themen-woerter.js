@@ -13,38 +13,38 @@
    days:[
     [
      {phrase:"Wo ist der Check-in-Schalter?",meaning:"Где стойка регистрации?",words:[{text:"Check-in-Schalter",article:"der",meaning:"стойка регистрации"}]},
-     {phrase:"Ich habe einen Flug nach Berlin gebucht.",meaning:"Я забронировал(а) рейс в Берлин.",words:[{text:"Flug",article:"der",meaning:"рейс"},{text:"buchen",meaning:"бронировать"}]},
+     {phrase:"Ich habe einen Flug nach Berlin gebucht.",meaning:"Я забронировал(а) рейс в Берлин.",words:[{text:"Flug",article:"der",meaning:"рейс"},{text:"buchen",meaning:"бронировать",tenses:{praesens:"bucht",perfekt:"hat gebucht"}}]},
      {phrase:"Ich möchte einen Fensterplatz.",meaning:"Я хотел(а) бы место у окна.",words:[{text:"Fensterplatz",article:"der",meaning:"место у окна"},{text:"möchten",meaning:"хотел(а) бы"}]},
-     {phrase:"Wie viel Gepäck darf ich mitnehmen?",meaning:"Сколько багажа я могу взять?",words:[{text:"Gepäck",article:"das",meaning:"багаж"},{text:"mitnehmen",meaning:"брать с собой"}]},
+     {phrase:"Wie viel Gepäck darf ich mitnehmen?",meaning:"Сколько багажа я могу взять?",words:[{text:"Gepäck",article:"das",meaning:"багаж"},{text:"mitnehmen",meaning:"брать с собой",tenses:{praesens:"nimmt mit",perfekt:"hat mitgenommen"}}]},
      {phrase:"Mein Koffer ist zu schwer.",meaning:"Мой чемодан слишком тяжёлый.",words:[{text:"Koffer",article:"der",meaning:"чемодан"},{text:"schwer",meaning:"тяжёлый"}]}
     ],
     [
      {phrase:"Wo ist die Sicherheitskontrolle?",meaning:"Где контроль безопасности?",words:[{text:"Sicherheitskontrolle",article:"die",meaning:"контроль безопасности"}]},
-     {phrase:"Muss ich die Schuhe ausziehen?",meaning:"Мне нужно снять обувь?",words:[{text:"Schuhe",article:"die",meaning:"обувь"},{text:"ausziehen",meaning:"снимать"}]},
+     {phrase:"Muss ich die Schuhe ausziehen?",meaning:"Мне нужно снять обувь?",words:[{text:"Schuhe",article:"die",meaning:"обувь"},{text:"ausziehen",meaning:"снимать",tenses:{praesens:"zieht aus",perfekt:"hat ausgezogen"}}]},
      {phrase:"Hier ist mein Reisepass.",meaning:"Вот мой паспорт.",words:[{text:"Reisepass",article:"der",meaning:"загранпаспорт"}]},
-     {phrase:"Ich habe nichts zu verzollen.",meaning:"Мне нечего декларировать.",words:[{text:"verzollen",meaning:"декларировать (на таможне)"}]},
-     {phrase:"Wie lange dauert die Passkontrolle?",meaning:"Сколько длится паспортный контроль?",words:[{text:"Passkontrolle",article:"die",meaning:"паспортный контроль"},{text:"dauern",meaning:"длиться"}]}
+     {phrase:"Ich habe nichts zu verzollen.",meaning:"Мне нечего декларировать.",words:[{text:"verzollen",meaning:"декларировать (на таможне)",tenses:{praesens:"verzollt",perfekt:"hat verzollt"}}]},
+     {phrase:"Wie lange dauert die Passkontrolle?",meaning:"Сколько длится паспортный контроль?",words:[{text:"Passkontrolle",article:"die",meaning:"паспортный контроль"},{text:"dauern",meaning:"длиться",tenses:{praesens:"dauert",perfekt:"hat gedauert"}}]}
     ],
     [
      {phrase:"Wo finde ich Gate B12?",meaning:"Где найти выход B12?",words:[{text:"Gate",article:"das",meaning:"выход на посадку"}]},
      {phrase:"Wann beginnt das Boarding?",meaning:"Когда начинается посадка?",words:[{text:"Boarding",article:"das",meaning:"посадка в самолёт"}]},
      {phrase:"Ist der Flug pünktlich?",meaning:"Рейс по расписанию?",words:[{text:"pünktlich",meaning:"вовремя, по расписанию"}]},
      {phrase:"Mein Flug hat Verspätung.",meaning:"Мой рейс задерживается.",words:[{text:"Verspätung",article:"die",meaning:"задержка"}]},
-     {phrase:"Zeigen Sie bitte Ihre Bordkarte.",meaning:"Покажите, пожалуйста, посадочный талон.",words:[{text:"Bordkarte",article:"die",meaning:"посадочный талон"},{text:"zeigen",meaning:"показывать"}]}
+     {phrase:"Zeigen Sie bitte Ihre Bordkarte.",meaning:"Покажите, пожалуйста, посадочный талон.",words:[{text:"Bordkarte",article:"die",meaning:"посадочный талон"},{text:"zeigen",meaning:"показывать",tenses:{praesens:"zeigt",perfekt:"hat gezeigt"}}]}
     ],
     [
      {phrase:"Entschuldigung, das ist mein Platz.",meaning:"Извините, это моё место.",words:[{text:"Platz",article:"der",meaning:"место"}]},
-     {phrase:"Könnte ich bitte etwas zu trinken haben?",meaning:"Можно мне что-нибудь попить?",words:[{text:"trinken",meaning:"пить"}]},
-     {phrase:"Wann landen wir?",meaning:"Когда мы приземлимся?",words:[{text:"landen",meaning:"приземляться"}]},
+     {phrase:"Könnte ich bitte etwas zu trinken haben?",meaning:"Можно мне что-нибудь попить?",words:[{text:"trinken",meaning:"пить",tenses:{praesens:"trinkt",perfekt:"hat getrunken"}}]},
+     {phrase:"Wann landen wir?",meaning:"Когда мы приземлимся?",words:[{text:"landen",meaning:"приземляться",tenses:{praesens:"landet",perfekt:"ist gelandet"}}]},
      {phrase:"Dürfte ich bitte vorbei?",meaning:"Можно пройти?",words:[{text:"vorbei",meaning:"мимо, пройти"}]},
-     {phrase:"Ich fühle mich nicht gut.",meaning:"Мне нехорошо.",words:[{text:"sich fühlen",meaning:"чувствовать себя"}]}
+     {phrase:"Ich fühle mich nicht gut.",meaning:"Мне нехорошо.",words:[{text:"sich fühlen",meaning:"чувствовать себя",tenses:{praesens:"fühlt sich",perfekt:"hat sich gefühlt"}}]}
     ],
     [
      {phrase:"Wo ist die Gepäckausgabe?",meaning:"Где выдача багажа?",words:[{text:"Gepäckausgabe",article:"die",meaning:"выдача багажа"}]},
-     {phrase:"Mein Koffer ist nicht angekommen.",meaning:"Мой чемодан не прибыл.",words:[{text:"ankommen",meaning:"прибывать"}]},
-     {phrase:"Ich habe meinen Anschlussflug verpasst.",meaning:"Я пропустил(а) стыковочный рейс.",words:[{text:"Anschlussflug",article:"der",meaning:"стыковочный рейс"},{text:"verpassen",meaning:"пропустить, опоздать"}]},
+     {phrase:"Mein Koffer ist nicht angekommen.",meaning:"Мой чемодан не прибыл.",words:[{text:"ankommen",meaning:"прибывать",tenses:{praesens:"kommt an",perfekt:"ist angekommen"}}]},
+     {phrase:"Ich habe meinen Anschlussflug verpasst.",meaning:"Я пропустил(а) стыковочный рейс.",words:[{text:"Anschlussflug",article:"der",meaning:"стыковочный рейс"},{text:"verpassen",meaning:"пропустить, опоздать",tenses:{praesens:"verpasst",perfekt:"hat verpasst"}}]},
      {phrase:"Wo ist der Ausgang?",meaning:"Где выход?",words:[{text:"Ausgang",article:"der",meaning:"выход"}]},
-     {phrase:"Können Sie mir helfen, ein Taxi zu finden?",meaning:"Можете помочь найти такси?",words:[{text:"helfen",meaning:"помогать"},{text:"Taxi",article:"das",meaning:"такси"}]}
+     {phrase:"Können Sie mir helfen, ein Taxi zu finden?",meaning:"Можете помочь найти такси?",words:[{text:"helfen",meaning:"помогать",tenses:{praesens:"hilft",perfekt:"hat geholfen"}},{text:"Taxi",article:"das",meaning:"такси"}]}
     ]
    ]
   },
@@ -52,32 +52,32 @@
    id:"amt",title:"Beim Amt",icon:ICON_BUILDING,
    days:[
     [
-     {phrase:"Ich möchte einen Termin vereinbaren.",meaning:"Я хотел(а) бы договориться о встрече.",words:[{text:"Termin",article:"der",meaning:"встреча, приём"},{text:"vereinbaren",meaning:"договориться"}]},
-     {phrase:"Wo kann ich mich anmelden?",meaning:"Где я могу встать на учёт?",words:[{text:"sich anmelden",meaning:"регистрироваться, встать на учёт"}]},
+     {phrase:"Ich möchte einen Termin vereinbaren.",meaning:"Я хотел(а) бы договориться о встрече.",words:[{text:"Termin",article:"der",meaning:"встреча, приём"},{text:"vereinbaren",meaning:"договориться",tenses:{praesens:"vereinbart",perfekt:"hat vereinbart"}}]},
+     {phrase:"Wo kann ich mich anmelden?",meaning:"Где я могу встать на учёт?",words:[{text:"sich anmelden",meaning:"регистрироваться, встать на учёт",tenses:{praesens:"meldet sich an",perfekt:"hat sich angemeldet"}}]},
      {phrase:"Ich brauche eine Anmeldebescheinigung.",meaning:"Мне нужна справка о регистрации.",words:[{text:"Anmeldebescheinigung",article:"die",meaning:"справка о регистрации"}]},
-     {phrase:"Haben Sie meinen Termin bestätigt?",meaning:"Вы подтвердили мою встречу?",words:[{text:"bestätigen",meaning:"подтверждать"}]},
+     {phrase:"Haben Sie meinen Termin bestätigt?",meaning:"Вы подтвердили мою встречу?",words:[{text:"bestätigen",meaning:"подтверждать",tenses:{praesens:"bestätigt",perfekt:"hat bestätigt"}}]},
      {phrase:"Der nächste freie Termin ist erst im März.",meaning:"Следующая свободная встреча только в марте.",words:[{text:"frei",meaning:"свободный"}]}
     ],
     [
      {phrase:"Welche Unterlagen brauche ich?",meaning:"Какие документы мне нужны?",words:[{text:"Unterlagen",article:"die",meaning:"документы (мн.ч.)"}]},
      {phrase:"Ich habe meinen Ausweis nicht dabei.",meaning:"У меня нет с собой удостоверения.",words:[{text:"Ausweis",article:"der",meaning:"удостоверение"}]},
-     {phrase:"Können Sie das bitte kopieren?",meaning:"Можете это скопировать?",words:[{text:"kopieren",meaning:"копировать"}]},
+     {phrase:"Können Sie das bitte kopieren?",meaning:"Можете это скопировать?",words:[{text:"kopieren",meaning:"копировать",tenses:{praesens:"kopiert",perfekt:"hat kopiert"}}]},
      {phrase:"Ich brauche eine beglaubigte Übersetzung.",meaning:"Мне нужен нотариально заверенный перевод.",words:[{text:"Übersetzung",article:"die",meaning:"перевод"},{text:"beglaubigt",meaning:"заверенный"}]},
      {phrase:"Wo bekomme ich eine Geburtsurkunde?",meaning:"Где получить свидетельство о рождении?",words:[{text:"Geburtsurkunde",article:"die",meaning:"свидетельство о рождении"}]}
     ],
     [
-     {phrase:"Ich möchte meinen Aufenthaltstitel verlängern.",meaning:"Я хочу продлить вид на жительство.",words:[{text:"Aufenthaltstitel",article:"der",meaning:"вид на жительство"},{text:"verlängern",meaning:"продлевать"}]},
+     {phrase:"Ich möchte meinen Aufenthaltstitel verlängern.",meaning:"Я хочу продлить вид на жительство.",words:[{text:"Aufenthaltstitel",article:"der",meaning:"вид на жительство"},{text:"verlängern",meaning:"продлевать",tenses:{praesens:"verlängert",perfekt:"hat verlängert"}}]},
      {phrase:"Wie lange dauert die Bearbeitung?",meaning:"Сколько длится обработка?",words:[{text:"Bearbeitung",article:"die",meaning:"обработка заявления"}]},
-     {phrase:"Wann läuft meine Aufenthaltserlaubnis ab?",meaning:"Когда истекает моё разрешение на проживание?",words:[{text:"ablaufen",meaning:"истекать (о сроке)"}]},
+     {phrase:"Wann läuft meine Aufenthaltserlaubnis ab?",meaning:"Когда истекает моё разрешение на проживание?",words:[{text:"ablaufen",meaning:"истекать (о сроке)",tenses:{praesens:"läuft ab",perfekt:"ist abgelaufen"}}]},
      {phrase:"Ich warte auf eine Rückmeldung.",meaning:"Я жду ответа.",words:[{text:"Rückmeldung",article:"die",meaning:"ответ, обратная связь"}]},
      {phrase:"Brauche ich einen Nachweis über meine Arbeit?",meaning:"Нужна ли мне справка о работе?",words:[{text:"Nachweis",article:"der",meaning:"справка, подтверждение"}]}
     ],
     [
      {phrase:"Ich möchte mich arbeitslos melden.",meaning:"Я хочу встать на учёт по безработице.",words:[{text:"sich arbeitslos melden",meaning:"встать на учёт по безработице"}]},
      {phrase:"Wo finde ich das Antragsformular?",meaning:"Где найти бланк заявления?",words:[{text:"Antragsformular",article:"das",meaning:"бланк заявления"}]},
-     {phrase:"Ich habe meine Unterlagen schon eingereicht.",meaning:"Я уже подал(а) документы.",words:[{text:"einreichen",meaning:"подавать документы"}]},
+     {phrase:"Ich habe meine Unterlagen schon eingereicht.",meaning:"Я уже подал(а) документы.",words:[{text:"einreichen",meaning:"подавать документы",tenses:{praesens:"reicht ein",perfekt:"hat eingereicht"}}]},
      {phrase:"Wann bekomme ich eine Antwort?",meaning:"Когда я получу ответ?",words:[{text:"Antwort",article:"die",meaning:"ответ"}]},
-     {phrase:"Ich brauche Hilfe beim Ausfüllen.",meaning:"Мне нужна помощь с заполнением.",words:[{text:"ausfüllen",meaning:"заполнять бланк"}]}
+     {phrase:"Ich brauche Hilfe beim Ausfüllen.",meaning:"Мне нужна помощь с заполнением.",words:[{text:"ausfüllen",meaning:"заполнять бланк",tenses:{praesens:"füllt aus",perfekt:"hat ausgefüllt"}}]}
     ],
     [
      {phrase:"Ich habe eine Frage zu meinem Antrag.",meaning:"У меня вопрос по моему заявлению.",words:[{text:"Antrag",article:"der",meaning:"заявление"}]},
@@ -330,15 +330,20 @@
   renderList();
  }
 
- /* Vorderseite: nur die grammatische Form (Artikel/Infinitiv), keine Übersetzung.
-    Rückseite (nach "Übersetzung zeigen"): Bedeutung dazu. */
- function wordChipFront(w){
-  const label=w.article?`${w.article} ${esc(w.text)}`:esc(w.text);
-  return `<li class="thm-chip thm-chip-front"><span class="thm-chip-txt"><b>${label}</b></span></li>`;
- }
+ /* Rückseite: Bedeutung + Wörter, bei Verben zusätzlich Präsens/Perfekt. */
  function wordChip(w){
   const label=w.article?`${w.article} ${esc(w.text)}`:esc(w.text);
-  return `<li class="thm-chip"><span class="thm-chip-txt"><b>${label}</b> – ${esc(w.meaning)}</span></li>`;
+  const tenses=w.tenses?`<div class="thm-chip-tenses">Präsens: <b>${esc(w.tenses.praesens)}</b> · Perfekt: <b>${esc(w.tenses.perfekt)}</b></div>`:"";
+  return `<li class="thm-chip"><span class="thm-chip-txt"><b>${label}</b> – ${esc(w.meaning)}</span>${tenses}</li>`;
+ }
+ function cardFrontHtml(p){
+  return `<button type="button" class="thm-listen thm-flip-listen" id="thmFlipSay" aria-label="Anhören">${ICON_SPEAKER}</button>
+   <b class="thm-flip-phrase">${esc(p.phrase)}</b>
+   <span class="thm-flip-hint">Zum Übersetzen tippen</span>`;
+ }
+ function cardBackHtml(p){
+  return `<span class="thm-word-meaning">${esc(p.meaning)}</span>
+   ${(p.words||[]).length?`<ul class="thm-chips">${(p.words||[]).map(wordChip).join("")}</ul>`:""}`;
  }
  function renderKennenlernen(){
   knIndex=0;
@@ -348,27 +353,27 @@
   const topic=currentTopic(),phrases=topic.days[currentDay],p=phrases[knIndex],isLast=knIndex===phrases.length-1,isFirst=knIndex===0;
   app().innerHTML=`${stepsHtml(0)}<div class="thm-card">
     <div class="mine-head"><h2 class="mine-sec">Tag ${currentDay+1}: Kennenlernen</h2>
-    <p class="ddd-meta">Karte ${knIndex+1} von ${phrases.length} – hör zu, dann tippe für die Übersetzung.</p></div>
+    <p class="ddd-meta">Karte ${knIndex+1} von ${phrases.length} – hör zu, dann tippe auf die Karte für die Übersetzung.</p></div>
     <div class="thm-flip-wrap">
      <button type="button" class="thm-flip-arrow" id="thmFlipPrev" aria-label="Vorherige Karte" ${isFirst?"disabled":""}>‹</button>
-     <div class="thm-flip-card">
-      <button type="button" class="thm-listen thm-flip-listen" id="thmFlipSay" aria-label="Anhören">${ICON_SPEAKER}</button>
-      <b class="thm-flip-phrase">${esc(p.phrase)}</b>
-      ${(p.words||[]).length?`<ul class="thm-chips thm-chips-front">${(p.words||[]).map(wordChipFront).join("")}</ul>`:""}
-      <div id="thmFlipBack" hidden>
-       <span class="thm-word-meaning">${esc(p.meaning)}</span>
-       ${(p.words||[]).length?`<ul class="thm-chips">${(p.words||[]).map(wordChip).join("")}</ul>`:""}
-      </div>
-      <button type="button" class="thm-ghost-btn" id="thmFlipReveal">Übersetzung zeigen</button>
-     </div>
+     <div class="thm-flip-card" id="thmFlipCard" role="button" tabindex="0" aria-label="Zum Übersetzen tippen">${cardFrontHtml(p)}</div>
      <button type="button" class="thm-flip-arrow" id="thmFlipNext" aria-label="${isLast?"Weiter zu Abrufen":"Nächste Karte"}">›</button>
     </div>
    </div>`;
-  document.getElementById("thmFlipSay").addEventListener("click",()=>speak(p.phrase));
-  document.getElementById("thmFlipReveal").addEventListener("click",()=>{
-   document.getElementById("thmFlipBack").hidden=false;
-   document.getElementById("thmFlipReveal").hidden=true;
-  });
+  let flipped=false;
+  const card=document.getElementById("thmFlipCard");
+  document.getElementById("thmFlipSay").addEventListener("click",e=>{e.stopPropagation();speak(p.phrase)});
+  function doFlip(){
+   if(flipped)return;
+   flipped=true;
+   card.classList.add("thm-flip-mid");
+   setTimeout(()=>{
+    card.innerHTML=cardBackHtml(p);
+    card.classList.remove("thm-flip-mid");
+   },160);
+  }
+  card.addEventListener("click",doFlip);
+  card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();doFlip()}});
   document.getElementById("thmFlipNext").addEventListener("click",()=>{
    if(isLast){currentStep=1;renderStep();return}
    knIndex++;paintKennenlernenCard();
