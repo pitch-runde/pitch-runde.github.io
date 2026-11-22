@@ -4,8 +4,6 @@
  const THM_UNLOCKED=false;
 
  const ICON_SPEAKER='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9.5v5c0 .83.67 1.5 1.5 1.5H8l4.6 3.68c.63.5 1.4.02 1.4-.78V6.6c0-.8-.77-1.28-1.4-.78L8 9.5H5.5C4.67 9.5 4 10.17 4 9.5Z"/><path fill="currentColor" d="M16.2 8.3a1 1 0 0 1 1.4.1 6 6 0 0 1 0 7.2 1 1 0 1 1-1.5-1.3 4 4 0 0 0 0-4.6 1 1 0 0 1 .1-1.4Z"/></svg>';
- const ICON_PLUS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.5v9M7.5 12h9" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
- const ICON_CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12.5l2.5 2.5L16 9.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
  const ICON_PLANE='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 30 L34 10 L26 34 L20 26 Z" fill="#4a7fc9"/><path d="M8 30 L20 26 L14 36 Z" fill="#7fa0d6"/><path d="M6 14c6-2 10 2 8 7" stroke="#bcd3ee" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>';
  const ICON_BUILDING='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6 L40 16 H8 Z" fill="#c9742f"/><rect x="10" y="18" width="6" height="20" rx="2" fill="#c9742f"/><rect x="21" y="18" width="6" height="20" rx="2" fill="#e0a05c"/><rect x="32" y="18" width="6" height="20" rx="2" fill="#c9742f"/><rect x="8" y="40" width="32" height="4" rx="2" fill="#a85f22"/></svg>';
 
@@ -92,6 +90,7 @@
   }
  };
  const TOPIC_ORDER=["flughafen","amt"];
+ window.UEBEN_TOPIC_TITLES=Object.fromEntries(TOPIC_ORDER.map(id=>[id,TOPICS[id].title])); /* für srcTitle() in Mein Bereich (Lernliste) */
 
  /* ---------- Prüfungsgespräch: Platzhalter-Skript, bis ein echter LLM-API-Schlüssel da ist ----------
     Später: statt EXAM_SCRIPTS[topicId][i] einen Server-Call (Netlify Function) an ein LLM schicken,
@@ -121,16 +120,11 @@
  function loadPretest(topic){try{return JSON.parse(localStorage.getItem(pretestKey(topic.id))||"null")}catch(_){return null}}
  function savePretest(topic,data){try{localStorage.setItem(pretestKey(topic.id),JSON.stringify(data))}catch(_){/* kein localStorage */}}
 
- /* ---------- Mein Wörterbuch: einzelne Wörter aus den Sätzen, zum Sammeln ---------- */
- const DICT_KEY="pr_dict";
- function loadDict(){try{return JSON.parse(localStorage.getItem(DICT_KEY)||"[]")}catch(_){return[]}}
- function saveDict(list){try{localStorage.setItem(DICT_KEY,JSON.stringify(list))}catch(_){/* kein localStorage */}}
- function dictHas(text){return loadDict().some(w=>w.text===text)}
- function dictAdd(word,topicTitle){
-  const list=loadDict();
-  if(list.some(w=>w.text===word.text))return;
-  list.push({text:word.text,article:word.article||null,meaning:word.meaning,topic:topicTitle});
-  saveDict(list);
+ /* ---------- Wörter speichern: nutzt die bestehende "Meine Lernliste" aus Mein Bereich
+    (addItems/markBtn/slug sind globale Funktionen aus index.html, vor diesem Script geladen).
+    Kein eigener Üben-Wörterbuch-Speicher mehr - ein Ort für alles Gespeicherte. ---------- */
+ function llItemForWord(w,topic){
+  return {k:"w",a:w.article?`${w.article} ${w.text}`:w.text,b:"",c:w.meaning,src:slug(topic.title)};
  }
 
  function shuffleThm(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -326,11 +320,7 @@
 
  function wordChip(w){
   const label=w.article?`${w.article} ${esc(w.text)}`:esc(w.text);
-  const saved=dictHas(w.text);
-  return `<li class="thm-chip${saved?" is-saved":""}" data-word="${esc(w.text)}">
-    <span class="thm-chip-txt"><b>${label}</b> – ${esc(w.meaning)}</span>
-    <button type="button" class="thm-chip-add" data-add="${esc(w.text)}" ${saved?"disabled":""} aria-label="${saved?"Schon im Wörterbuch":"Zum Wörterbuch hinzufügen"}">${saved?ICON_CHECK:ICON_PLUS}</button>
-   </li>`;
+  return `<li class="thm-chip"><span class="thm-chip-txt"><b>${label}</b> – ${esc(w.meaning)}</span></li>`;
  }
  function renderKennenlernen(){
   const topic=currentTopic(),phrases=topic.days[currentDay];
@@ -341,17 +331,9 @@
     ${(p.words||[]).length?`<ul class="thm-chips">${(p.words||[]).map(wordChip).join("")}</ul>`:""}
    </div>`).join("");
   app().innerHTML=`${stepsHtml(0)}<div class="thm-card"><div class="mine-head"><h2 class="mine-sec">Tag ${currentDay+1}: Kennenlernen</h2>
-   <p class="ddd-meta">Einzelne Wörter kannst du in dein Wörterbuch aufnehmen (+).</p></div>${cards}
+   <p class="ddd-meta">Hör dir die Sätze an und lies die Bedeutung.</p></div>${cards}
    <button type="button" class="draw" id="thmNextStep">Weiter</button></div>`;
   app().querySelectorAll("[data-say]").forEach(b=>b.addEventListener("click",()=>speak(b.dataset.say)));
-  app().querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{
-   const text=b.dataset.add;
-   const word=phrases.flatMap(p=>p.words||[]).find(w=>w.text===text);
-   if(!word)return;
-   dictAdd(word,topic.title);
-   b.innerHTML=ICON_CHECK;b.disabled=true;b.setAttribute("aria-label","Schon im Wörterbuch");
-   b.closest(".thm-chip")?.classList.add("is-saved");
-  }));
   document.getElementById("thmNextStep").addEventListener("click",()=>{currentStep=1;renderStep()});
   setBack(`← ${topic.title}`,()=>renderList());
  }
@@ -442,10 +424,15 @@
   const g=gradeRecall(value,allPhrases);
   const pretest=loadPretest(topic);
   const compareLine=pretest&&!pretest.skipped?`<p class="qz-fb"><b>Vorher: ${pretest.count} von ${pretest.total} · Jetzt: ${g.count} von ${g.total}.</b></p>`:`<p class="qz-fb"><b>${g.count} von ${g.total} erinnert.</b></p>`;
-  const missedList=g.missed.length?`<ul class="thm-missed">${g.missed.map(p=>`<li><b>${esc(p.phrase)}</b> – ${esc(p.meaning)}</li>`).join("")}</ul>`:"";
+  const missedList=g.missed.length?`<ul class="thm-missed">${g.missed.map(p=>`<li><b>${esc(p.phrase)}</b> – ${esc(p.meaning)}
+     ${(p.words||[]).length?`<ul class="thm-chips">${p.words.map(w=>{
+      const label=w.article?`${w.article} ${esc(w.text)}`:esc(w.text);
+      return `<li class="thm-chip"><span class="thm-chip-txt"><b>${label}</b> – ${esc(w.meaning)}</span>${markBtn(llItemForWord(w,topic))}</li>`;
+     }).join("")}</ul>`:""}
+    </li>`).join("")}</ul>`:"";
   document.getElementById("thmFinalResult").innerHTML=`
    ${compareLine}
-   ${missedList?`<p class="ddd-meta">Nicht erinnert:</p>${missedList}`:""}
+   ${missedList?`<p class="ddd-meta">Nicht erinnert – zum Merken in deine Lernliste speichern:</p>${missedList}`:""}
    ${EXAM_SCRIPTS[topic.id]?`
    <div class="thm-word-card">
     <b>Prüfungsgespräch</b>
