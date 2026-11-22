@@ -336,10 +336,14 @@
   const tenses=w.tenses?`<div class="thm-chip-tenses">Präsens: <b>${esc(w.tenses.praesens)}</b> · Perfekt: <b>${esc(w.tenses.perfekt)}</b></div>`:"";
   return `<li class="thm-chip"><span class="thm-chip-txt"><b>${label}</b> – ${esc(w.meaning)}</span>${tenses}</li>`;
  }
+ function wordChipOutline(w){
+  const label=w.article?`${w.article} ${esc(w.text)}`:esc(w.text);
+  return `<li class="thm-chip-outline">${label}</li>`;
+ }
  function cardFrontHtml(p){
   return `<button type="button" class="thm-listen thm-flip-listen" id="thmFlipSay" aria-label="Anhören">${ICON_SPEAKER}</button>
    <b class="thm-flip-phrase">${esc(p.phrase)}</b>
-   <span class="thm-flip-hint">Zum Übersetzen tippen</span>`;
+   ${(p.words||[]).length?`<ul class="thm-chips-outline">${(p.words||[]).map(wordChipOutline).join("")}</ul>`:""}`;
  }
  function cardBackHtml(p){
   return `<span class="thm-word-meaning">${esc(p.meaning)}</span>
@@ -356,29 +360,34 @@
     <p class="ddd-meta">Karte ${knIndex+1} von ${phrases.length} – hör zu, dann tippe auf die Karte für die Übersetzung.</p></div>
     <div class="thm-flip-wrap">
      <button type="button" class="thm-flip-arrow" id="thmFlipPrev" aria-label="Vorherige Karte" ${isFirst?"disabled":""}>‹</button>
-     <div class="thm-flip-card" id="thmFlipCard" role="button" tabindex="0" aria-label="Zum Übersetzen tippen">${cardFrontHtml(p)}</div>
-     <button type="button" class="thm-flip-arrow" id="thmFlipNext" aria-label="${isLast?"Weiter zu Abrufen":"Nächste Karte"}">›</button>
+     <div class="thm-flip-card" id="thmFlipCard" role="button" tabindex="0" aria-label="Karte umdrehen">${cardFrontHtml(p)}</div>
+     <button type="button" class="thm-flip-arrow" id="thmFlipNext" aria-label="Nächste Karte" ${isLast?"disabled":""}>›</button>
+    </div>
+    <div class="thm-word-card thm-test-offer">
+     <span class="v-txt"><b>Wörter kennengelernt?</b><span class="v-src">Testet euch jetzt gleich ab.</span></span>
+     <button type="button" class="draw" id="thmGoAbrufen">Jetzt testen</button>
     </div>
    </div>`;
   let flipped=false;
   const card=document.getElementById("thmFlipCard");
   document.getElementById("thmFlipSay").addEventListener("click",e=>{e.stopPropagation();speak(p.phrase)});
   function doFlip(){
-   if(flipped)return;
-   flipped=true;
+   flipped=!flipped;
    card.classList.add("thm-flip-mid");
    setTimeout(()=>{
-    card.innerHTML=cardBackHtml(p);
+    card.innerHTML=flipped?cardBackHtml(p):cardFrontHtml(p);
+    if(!flipped)document.getElementById("thmFlipSay").addEventListener("click",e=>{e.stopPropagation();speak(p.phrase)});
     card.classList.remove("thm-flip-mid");
    },160);
   }
   card.addEventListener("click",doFlip);
   card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();doFlip()}});
   document.getElementById("thmFlipNext").addEventListener("click",()=>{
-   if(isLast){currentStep=1;renderStep();return}
+   if(isLast)return;
    knIndex++;paintKennenlernenCard();
   });
   if(!isFirst)document.getElementById("thmFlipPrev").addEventListener("click",()=>{knIndex--;paintKennenlernenCard()});
+  document.getElementById("thmGoAbrufen").addEventListener("click",()=>{currentStep=1;renderStep()});
   setBack(`← ${topic.title}`,()=>renderList());
  }
 
