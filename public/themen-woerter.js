@@ -400,10 +400,11 @@
  }
  function paintKennenlernenCard(){
   const topic=currentTopic(),phrases=topic.days[currentDay],p=phrases[knIndex],isLast=knIndex===phrases.length-1,isFirst=knIndex===0;
-  const allWords=phrases.flatMap(ph=>ph.words||[]);
-  const recap=isLast&&allWords.length?`<div class="thm-word-card">
-     <b>Alle Wörter von Tag ${currentDay+1}</b>
-     <ul class="thm-chips">${allWords.map(wordChip).join("")}</ul>
+  const recap=isLast?`<div class="thm-word-card">
+     <b>Alle Sätze und Wörter von Tag ${currentDay+1}</b>
+     <ul class="thm-missed">${phrases.map(ph=>`<li><b>${esc(ph.phrase)}</b> – ${esc(ph.meaning)}
+       ${(ph.words||[]).length?`<ul class="thm-chips">${ph.words.map(wordChip).join("")}</ul>`:""}
+      </li>`).join("")}</ul>
     </div>`:"";
   app().innerHTML=`${stepsHtml(0)}<div class="thm-card">
     <div class="mine-head"><h2 class="mine-sec">Tag ${currentDay+1}: Kennenlernen</h2>
