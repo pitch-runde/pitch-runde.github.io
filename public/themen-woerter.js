@@ -238,11 +238,12 @@
   const allPhrases=topic.days.flat();
   app().innerHTML=`<div class="thm-card">
     <div class="mine-head"><h2 class="mine-sec">${esc(topic.title)}: Vorab-Test</h2>
-    <p class="ddd-meta">Schreib oder sprich, was du zum Thema „${esc(topic.title)}" schon auf Deutsch sagen kannst. Wenn dir noch nichts einfällt, ist das völlig normal – du lernst es gleich.</p></div>
+    <p class="ddd-meta">Schreib einfach drauflos, was dir zum Thema „${esc(topic.title)}" einfällt – einzelne Wörter oder Wortgruppen, mit Komma getrennt. Es darf falsch oder unvollständig sein, Rechtschreibung zählt nicht. Fällt dir nichts ein, lass es leer.</p>
+    <p class="ddd-meta"><b>Warum das hilft:</b> Der Versuch, dich zu erinnern – auch ein falscher – bereitet dein Gehirn darauf vor, sich die richtigen Wörter gleich viel leichter zu merken. Am Ende des Themas siehst du dann schwarz auf weiß, wie viel du dazugelernt hast.</p></div>
     <div class="ddd-recall">
-     <form class="ddd-recall-row" id="thmPretestForm">
+     <form class="thm-pretest-form" id="thmPretestForm">
       <label for="thmPretestInput" class="sr">Was du schon weißt</label>
-      <input id="thmPretestInput" type="text" lang="de" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="1200" placeholder="z. B. Wo ist …? (oder leer lassen)">
+      <textarea id="thmPretestInput" class="thm-pretest-box" lang="de" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="1200" rows="5" placeholder="z. B. Flug, Koffer, Wo ist …? (oder leer lassen)"></textarea>
       <button type="submit" class="draw">Weiter</button>
      </form>
      ${speechSupported()?'<button type="button" class="ddd-mic" id="thmPretestMic" aria-pressed="false">🎤 Sprechen</button>':""}
