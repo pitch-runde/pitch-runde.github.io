@@ -1712,6 +1712,7 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
           <span class="v-txt"><span class="v-title">Hören</span><span class="v-src">Verstehen, was gesagt wird</span></span>
         </button></li>
       </ul>
+      <div id="uebenHomeworkSlot"></div>
 
       <section class="panel" id="catGrammatik" hidden>
         <button type="button" class="back-ueben-list" data-cat-back="1">← Üben</button>
@@ -2741,16 +2742,16 @@ paintWhere();paintAll();
 (function(){
  const CATS={vokabeln:"themenBlock",grammatik:"catGrammatik",aussprache:"catAussprache",hoeren:"catHoeren"};
  function init(){
-  const list=document.getElementById("uebenGroups");
+  const list=document.getElementById("uebenGroups"),homework=document.getElementById("uebenHomeworkSlot");
   if(!list)return;
   document.querySelectorAll(".ueben-cat").forEach(btn=>btn.addEventListener("click",()=>{
    const panelId=CATS[btn.dataset.cat];if(!panelId)return;
-   list.hidden=true;
+   list.hidden=true;if(homework)homework.hidden=true;
    const panel=document.getElementById(panelId);if(panel)panel.hidden=false;
   }));
   document.querySelectorAll("[data-cat-back]").forEach(btn=>btn.addEventListener("click",()=>{
    Object.values(CATS).forEach(id=>{const p=document.getElementById(id);if(p)p.hidden=true});
-   list.hidden=false;
+   list.hidden=false;if(homework)homework.hidden=false;
   }));
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();

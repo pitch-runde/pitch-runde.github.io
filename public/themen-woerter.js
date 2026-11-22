@@ -133,6 +133,7 @@
   rec.lastSeen=todayStr();
   data[id]=rec;
   saveSrs(data);
+  if(typeof paintUebenHomeworkSlot==="function")paintUebenHomeworkSlot();
  }
  function srsDueItems(){
   const today=todayStr(),data=loadSrs(),items=[];
@@ -400,21 +401,14 @@
  }
  function paintKennenlernenCard(){
   const topic=currentTopic(),phrases=topic.days[currentDay],p=phrases[knIndex],isLast=knIndex===phrases.length-1,isFirst=knIndex===0;
-  const recap=isLast?`<div class="mine-head"><b>Alle Sätze und Wörter von Tag ${currentDay+1}</b></div>
-    ${phrases.map(ph=>`<div class="thm-word-card">
-      <div class="thm-word-head"><b>${esc(ph.phrase)}</b><button type="button" class="thm-listen" data-say="${esc(ph.phrase)}" aria-label="Anhören">${ICON_SPEAKER}</button></div>
-      <span class="thm-word-meaning">${esc(ph.meaning)}</span>
-      ${(ph.words||[]).length?`<ul class="thm-chips">${ph.words.map(wordChip).join("")}</ul>`:""}
-     </div>`).join("")}`:"";
   app().innerHTML=`${stepsHtml(0)}<div class="thm-card">
     <div class="mine-head"><h2 class="mine-sec">Tag ${currentDay+1}: Kennenlernen</h2>
     <p class="ddd-meta">Karte ${knIndex+1} von ${phrases.length} – hör zu, dann tippe auf die Karte für die Übersetzung.</p></div>
     <div class="thm-flip-wrap">
      <button type="button" class="thm-flip-arrow" id="thmFlipPrev" aria-label="Vorherige Karte" ${isFirst?"disabled":""}>‹</button>
      <div class="thm-flip-card" id="thmFlipCard" role="button" tabindex="0" aria-label="Karte umdrehen">${cardFrontHtml(p)}</div>
-     <button type="button" class="thm-flip-arrow${isLast?" thm-flip-arrow-cta":""}" id="thmFlipNext" aria-label="${isLast?"Zum Test":"Nächste Karte"}">›</button>
+     <button type="button" class="thm-flip-arrow${isLast?" thm-flip-arrow-cta":""}" id="thmFlipNext" aria-label="${isLast?"Alle Sätze ansehen":"Nächste Karte"}">›</button>
     </div>
-    ${recap}
    </div>`;
   let flipped=false;
   const card=document.getElementById("thmFlipCard");
@@ -431,11 +425,32 @@
   card.addEventListener("click",doFlip);
   card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();doFlip()}});
   document.getElementById("thmFlipNext").addEventListener("click",()=>{
-   if(isLast){currentStep=1;renderStep();return}
+   if(isLast){renderKennenlernenSummary();return}
    knIndex++;paintKennenlernenCard();
   });
   if(!isFirst)document.getElementById("thmFlipPrev").addEventListener("click",()=>{knIndex--;paintKennenlernenCard()});
+  setBack(`← ${topic.title}`,()=>renderList());
+ }
+ /* Eigener Zwischenschritt nach der letzten Karte: erst die Zusammenfassung aller
+    Sätze (jeder als eigene Karte, siehe wordChip/thm-word-card), erst danach der
+    bewusste Schritt in den Test - statt die Liste unter der zuletzt angezeigten
+    Karte zu verstecken, wo sie neben dem auffälligen Test-Pfeil unterging. */
+ function renderKennenlernenSummary(){
+  const topic=currentTopic(),phrases=topic.days[currentDay];
+  app().innerHTML=`${stepsHtml(0)}<div class="thm-card">
+    <div class="mine-head"><h2 class="mine-sec">Tag ${currentDay+1}: Alle Sätze</h2>
+    <p class="ddd-meta">Noch einmal im Überblick, bevor's in den Test geht.</p></div>
+    ${phrases.map(ph=>`<div class="thm-word-card">
+      <div class="thm-word-head"><b>${esc(ph.phrase)}</b><button type="button" class="thm-listen" data-say="${esc(ph.phrase)}" aria-label="Anhören">${ICON_SPEAKER}</button></div>
+      <span class="thm-word-meaning">${esc(ph.meaning)}</span>
+      ${(ph.words||[]).length?`<ul class="thm-chips">${ph.words.map(wordChip).join("")}</ul>`:""}
+     </div>`).join("")}
+    <button type="button" class="draw" id="thmGoAbrufen">Jetzt testen</button>
+    <button type="button" class="thm-ghost-btn" id="thmBackToKennenlernen">← Zurück zu den Karten</button>
+   </div>`;
   app().querySelectorAll("[data-say]").forEach(b=>b.addEventListener("click",()=>speak(b.dataset.say)));
+  document.getElementById("thmGoAbrufen").addEventListener("click",()=>{currentStep=1;renderStep()});
+  document.getElementById("thmBackToKennenlernen").addEventListener("click",()=>paintKennenlernenCard());
   setBack(`← ${topic.title}`,()=>renderList());
  }
 
@@ -640,8 +655,27 @@
   wireSpeakingEnd();
  }
 
+ /* Homework-Karte auf dem Üben-Hauptbildschirm (unterhalb der 4 Kategorie-Karten),
+    damit Fälliges nicht erst in "Vokabeln" entdeckt werden muss. */
+ function paintUebenHomeworkSlot(){
+  const slot=document.getElementById("uebenHomeworkSlot");
+  if(!slot)return;
+  const due=srsDueItems();
+  slot.innerHTML=due.length?`<button type="button" class="thm-day thm-homework-card" id="uebenHomeworkBtn">
+     <span class="thm-day-dot">${due.length}</span>
+     <span class="v-txt"><span class="v-title">Meine Hausaufgabe</span><span class="v-src">${due.length} ${due.length===1?"Satz":"Sätze"} heute zu wiederholen</span></span>
+    </button>`:"";
+  const btn=document.getElementById("uebenHomeworkBtn");
+  if(btn)btn.addEventListener("click",()=>{
+   document.getElementById("uebenGroups").hidden=true;
+   slot.hidden=true;
+   document.getElementById("themenBlock").hidden=false;
+   currentTopicId=null;
+   renderHomework();
+  });
+ }
  function init(){
-  const catBtn=document.querySelector('.ueben-cat[data-cat="vokabeln"]'),back=document.getElementById("themenBack"),block=document.getElementById("themenBlock"),groups=document.getElementById("uebenGroups");
+  const catBtn=document.querySelector('.ueben-cat[data-cat="vokabeln"]'),back=document.getElementById("themenBack"),block=document.getElementById("themenBlock"),groups=document.getElementById("uebenGroups"),homework=document.getElementById("uebenHomeworkSlot");
   if(!catBtn||!block)return;
   if(!THM_UNLOCKED)return; // teilt sich den Lock-Status mit "Der, die oder das?" für jetzt
   catBtn.addEventListener("click",()=>{
@@ -650,8 +684,9 @@
   });
   back.addEventListener("click",()=>{
    if(currentTopicId){currentTopicId=null;renderTopicChooser();return}
-   block.hidden=true;if(groups)groups.hidden=false;
+   block.hidden=true;if(groups)groups.hidden=false;if(homework)homework.hidden=false;
   });
+  paintUebenHomeworkSlot();
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
