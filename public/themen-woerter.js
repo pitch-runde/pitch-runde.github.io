@@ -115,6 +115,12 @@
  function loadProgress(topic){try{return Math.max(0,Math.min(topic.days.length,parseInt(localStorage.getItem(progressKey(topic.id))||"0",10)||0))}catch(_){return 0}}
  function saveProgress(topic,n){try{localStorage.setItem(progressKey(topic.id),String(n))}catch(_){/* kein localStorage, bleibt nur für diese Sitzung */}}
 
+ /* ---------- Vorab-Test: "Wie viel kannst du schon?" vor dem ersten Tag eines Themas,
+    damit man am Ende (Alles erinnern) einen ehrlichen Vorher/Nachher-Vergleich sieht. ---------- */
+ function pretestKey(topicId){return "pr_thm_pretest_"+topicId}
+ function loadPretest(topic){try{return JSON.parse(localStorage.getItem(pretestKey(topic.id))||"null")}catch(_){return null}}
+ function savePretest(topic,data){try{localStorage.setItem(pretestKey(topic.id),JSON.stringify(data))}catch(_){/* kein localStorage */}}
+
  /* ---------- Mein Wörterbuch: einzelne Wörter aus den Sätzen, zum Sammeln ---------- */
  const DICT_KEY="pr_dict";
  function loadDict(){try{return JSON.parse(localStorage.getItem(DICT_KEY)||"[]")}catch(_){return[]}}
@@ -226,7 +232,52 @@
 
  function openTopic(id){
   currentTopicId=id;
+  const topic=currentTopic();
+  if(loadProgress(topic)===0&&!loadPretest(topic)){renderPretestGate(topic);return}
   renderList();
+ }
+
+ function renderPretestGate(topic){
+  app().innerHTML=`<div class="thm-card">
+    <div class="mine-head"><h2 class="mine-sec">${esc(topic.title)}</h2>
+    <p class="ddd-meta">Wie gut kennst du dich mit diesem Thema schon aus?</p></div>
+    <button type="button" class="draw" id="thmPretestStart">Ich will mich erst testen</button>
+    <button type="button" class="qz-next" id="thmPretestSkip">Ich fange neu an</button>
+   </div>`;
+  document.getElementById("thmPretestStart").addEventListener("click",()=>renderPretest(topic));
+  document.getElementById("thmPretestSkip").addEventListener("click",()=>{savePretest(topic,{skipped:true});renderList()});
+  setBack("← Alle Themen",()=>{currentTopicId=null;renderTopicChooser()});
+ }
+ function renderPretest(topic){
+  const allPhrases=topic.days.flat();
+  app().innerHTML=`<div class="thm-card">
+    <div class="mine-head"><h2 class="mine-sec">${esc(topic.title)}: Vorab-Test</h2>
+    <p class="ddd-meta">Schreib oder sprich, was du zum Thema „${esc(topic.title)}" schon auf Deutsch sagen kannst. Wenn dir noch nichts einfällt, ist das völlig normal – du lernst es gleich.</p></div>
+    <div class="ddd-recall">
+     <form class="ddd-recall-row" id="thmPretestForm">
+      <label for="thmPretestInput" class="sr">Was du schon weißt</label>
+      <input id="thmPretestInput" type="text" lang="de" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="1200" placeholder="z. B. Wo ist …? (oder leer lassen)">
+      <button type="submit" class="draw">Weiter</button>
+     </form>
+     ${speechSupported()?'<button type="button" class="ddd-mic" id="thmPretestMic" aria-pressed="false">🎤 Sprechen</button>':""}
+    </div>
+   </div>`;
+  const form=document.getElementById("thmPretestForm"),input=document.getElementById("thmPretestInput"),mic=document.getElementById("thmPretestMic");
+  form.addEventListener("submit",e=>{e.preventDefault();finishPretest(topic,input.value,allPhrases)});
+  if(mic)mic.addEventListener("click",()=>thmToggleMic(mic,input,null,text=>finishPretest(topic,text,allPhrases)));
+  input.focus();
+  setBack("← Alle Themen",()=>{currentTopicId=null;renderTopicChooser()});
+ }
+ function finishPretest(topic,value,allPhrases){
+  thmStopMic();
+  const g=gradeRecall(value,allPhrases);
+  savePretest(topic,{count:g.count,total:g.total});
+  app().innerHTML=`<div class="thm-card">
+    <div class="mine-head"><h2 class="mine-sec">${esc(topic.title)}</h2>
+    <p class="ddd-meta">Start: ${g.count} von ${g.total}. Am Ende des Themas siehst du den Vergleich.</p></div>
+    <button type="button" class="draw" id="thmPretestDone">Los geht's</button>
+   </div>`;
+  document.getElementById("thmPretestDone").addEventListener("click",()=>renderList());
  }
 
  function renderList(){
@@ -419,9 +470,11 @@
   thmStopMic();
   const topic=currentTopic();
   const g=gradeRecall(value,allPhrases);
+  const pretest=loadPretest(topic);
+  const compareLine=pretest&&!pretest.skipped?`<p class="qz-fb"><b>Vorher: ${pretest.count} von ${pretest.total} · Jetzt: ${g.count} von ${g.total}.</b></p>`:`<p class="qz-fb"><b>${g.count} von ${g.total} erinnert.</b></p>`;
   const missedList=g.missed.length?`<ul class="thm-missed">${g.missed.map(p=>`<li><b>${esc(p.phrase)}</b> – ${esc(p.meaning)}</li>`).join("")}</ul>`:"";
   document.getElementById("thmFinalResult").innerHTML=`
-   <p class="qz-fb"><b>${g.count} von ${g.total} erinnert.</b></p>
+   ${compareLine}
    ${missedList?`<p class="ddd-meta">Nicht erinnert:</p>${missedList}`:""}
    ${EXAM_SCRIPTS[topic.id]?`
    <div class="thm-word-card">
