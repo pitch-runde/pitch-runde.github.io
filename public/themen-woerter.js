@@ -217,20 +217,6 @@
   const rows=TOPIC_ORDER.map(id=>{
    const t=TOPICS[id],done=loadProgress(t),total=t.days.flat().length,finished=done>=t.days.length;
    const label=finished?`Abgeschlossen · ${total} Redewendungen`:`${done} von ${t.days.length} Tagen · ${total} Redewendungen`;
-   const notStartedYet=done===0&&!loadPretest(t);
-   if(notStartedYet){
-    return `<div class="thm-day thm-day-choice">
-      <div class="thm-choice-head">
-       <span class="thm-topic-thumb">${t.icon}</span>
-       <span class="v-txt"><span class="v-title">${esc(t.title)}</span><span class="v-src">${label}</span></span>
-      </div>
-      <div class="thm-choice-row">
-       <button type="button" class="draw" data-start="${id}">Jetzt starten</button>
-       <button type="button" class="thm-choice-secondary" data-test="${id}">Testen (1 Min.)</button>
-      </div>
-      <p class="ddd-meta thm-choice-hint">Mit Test siehst du am Ende des Themas, wie viel du in der Zeit gelernt hast.</p>
-     </div>`;
-   }
    return `<button type="button" class="thm-day" data-topic="${id}">
      <span class="thm-topic-thumb">${t.icon}</span>
      <span class="v-txt"><span class="v-title">${esc(t.title)}</span><span class="v-src">${label}</span></span>
@@ -238,8 +224,6 @@
   }).join("");
   app().innerHTML=`<h2 class="mine-sec">Wörter nach Themen</h2><div class="thm-days">${rows}</div>`;
   app().querySelectorAll("[data-topic]").forEach(b=>b.addEventListener("click",()=>openTopic(b.dataset.topic)));
-  app().querySelectorAll("[data-start]").forEach(b=>b.addEventListener("click",()=>{currentTopicId=b.dataset.start;renderList()}));
-  app().querySelectorAll("[data-test]").forEach(b=>b.addEventListener("click",()=>{currentTopicId=b.dataset.test;renderPretest(currentTopic())}));
   setBack("← Üben",()=>{
    document.getElementById("themenBlock").hidden=true;
    const groups=document.getElementById("uebenGroups");if(groups)groups.hidden=false;
@@ -300,10 +284,17 @@
     <p class="ddd-meta">Alle ${total} Redewendungen einmal von vorn erinnern, dann geht's ans Sprechen.</p>
     <button type="button" class="draw" id="thmFinalRecallBtn">Alles erinnern</button>
    </div>`:"";
-  app().innerHTML=`<h2 class="mine-sec"><span class="thm-heading-icon" aria-hidden="true">${topic.icon}</span> ${esc(topic.title)}</h2><div class="thm-days">${rows}</div>${capstone}`;
+  const testOffer=(completedDays===0&&!loadPretest(topic))?`
+   <div class="thm-word-card thm-test-offer">
+    <span class="v-txt"><b>Wie viel kannst du schon?</b><span class="v-src">Kurzer Test vorab – zeigt dir am Ende des Themas, wie viel du in der Zeit gelernt hast.</span></span>
+    <button type="button" class="thm-choice-secondary" id="thmTopicTestBtn">Testen (1 Min.)</button>
+   </div>`:"";
+  app().innerHTML=`<h2 class="mine-sec"><span class="thm-heading-icon" aria-hidden="true">${topic.icon}</span> ${esc(topic.title)}</h2>${testOffer}<div class="thm-days">${rows}</div>${capstone}`;
   app().querySelectorAll(".thm-day").forEach(b=>b.addEventListener("click",()=>openDay(+b.dataset.day)));
   const finalBtn=document.getElementById("thmFinalRecallBtn");
   if(finalBtn)finalBtn.addEventListener("click",()=>openFinalRecall());
+  const testBtn=document.getElementById("thmTopicTestBtn");
+  if(testBtn)testBtn.addEventListener("click",()=>renderPretest(topic));
   setBack("← Alle Themen",()=>{currentTopicId=null;renderTopicChooser()});
  }
 
