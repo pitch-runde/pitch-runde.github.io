@@ -613,6 +613,7 @@
     ${phrases.map((ph,i)=>`<div class="thm-word-card" data-slot="${i}">
       <div class="thm-word-head"><b>${esc(ph.phrase)}</b></div>
       <span class="thm-word-meaning">${esc(ph.meaning)}</span>
+      ${(ph.words||[]).length?`<ul class="thm-chips">${ph.words.map(wordChip).join("")}</ul>`:""}
       <button type="button" class="thm-ghost-btn" data-know="${i}">Schon bekannt?</button>
      </div>`).join("")}
     <button type="button" class="draw" id="thmPreviewGo">Weiter zu den Karten</button>
