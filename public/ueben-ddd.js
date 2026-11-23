@@ -506,6 +506,52 @@ const GOETHE_RULE_WORDS=[
   if(!existingWords.has(word)){DDD_WORDS.push([word,article,meaning]);existingWords.add(word)}
  });
  const TOTAL_NOUNS_A1_B1=1074,TOTAL_WITH_RULE=257,TOTAL_WITHOUT_RULE=TOTAL_NOUNS_A1_B1-TOTAL_WITH_RULE;
+
+ /* ---------- Gruppen nach Bedeutung statt Endung: Linguisten stufen das als
+    schwächeren, aber echten zweiten Hinweis ein (Endung > Aussprache > Bedeutung,
+    siehe Miami University/Cambridge-Forschung) - kein Ersatz für die Endungsregeln,
+    sondern eine zusätzliche Schicht. Eigene Wortlisten pro Kategorie (lässt sich
+    nicht wie die Endung aus der Zeichenkette ableiten), ergänzt um ein paar
+    typische Beispiele, die noch nicht im Wortfeld waren. ---------- */
+ const SEMANTIC_GROUPS_RAW=[
+  {label:"Getränke",gender:"der",hint:"(meist) der - Kaffee, Tee, Wein & Co.",words:[
+   ["Kaffee","der","кофе"],["Tee","der","чай"],["Saft","der","сок"],
+   ["Wein","der","вино"],["Sekt","der","шампанское, игристое"],["Whisky","der","виски"],
+   ["Wodka","der","водка"],["Rum","der","ром"],["Cognac","der","коньяк"],["Schnaps","der","шнапс"]
+  ]},
+  {label:"Jahreszeiten/Monate/Wochentage",gender:"der",hint:"immer der",words:[
+   ["Frühling","der","весна"],["Sommer","der","лето"],["Herbst","der","осень"],["Winter","der","зима"],
+   ["Januar","der","январь"],["Februar","der","февраль"],["März","der","март"],["April","der","апрель"],
+   ["Mai","der","май"],["Juni","der","июнь"],["Juli","der","июль"],["August","der","август"],
+   ["September","der","сентябрь"],["Oktober","der","октябрь"],["November","der","ноябрь"],["Dezember","der","декабрь"],
+   ["Montag","der","понедельник"],["Dienstag","der","вторник"],["Mittwoch","der","среда"],["Donnerstag","der","четверг"],
+   ["Freitag","der","пятница"],["Samstag","der","суббота"],["Sonntag","der","воскресенье"]
+  ]},
+  {label:"Wetter-Phänomene",gender:"der",hint:"(meist) der",words:[
+   ["Regen","der","дождь"],["Schnee","der","снег"],["Wind","der","ветер"],["Sturm","der","буря"],
+   ["Nebel","der","туман"],["Donner","der","гром"],["Blitz","der","молния"],["Frost","der","мороз"],["Tau","der","роса"]
+  ]},
+  {label:"Metalle/Elemente",gender:"das",hint:"(meist) das",words:[
+   ["Gold","das","золото"],["Silber","das","серебро"],["Eisen","das","железо"],["Kupfer","das","медь"],
+   ["Aluminium","das","алюминий"],["Blei","das","свинец"],["Zink","das","цинк"]
+  ]},
+  {label:"Bäume und Blumen",gender:"die",hint:"(meist) die",words:[
+   ["Eiche","die","дуб"],["Birke","die","берёза"],["Tanne","die","ель"],["Buche","die","бук"],
+   ["Rose","die","роза"],["Tulpe","die","тюльпан"],["Nelke","die","гвоздика"],["Lilie","die","лилия"]
+  ]},
+  {label:"Zahlen als Substantiv",gender:"die",hint:"immer die (die Eins, die Zwei …)",words:[
+   ["Eins","die","единица"],["Zwei","die","двойка"],["Drei","die","тройка"],["Vier","die","четвёрка"],
+   ["Fünf","die","пятёрка"],["Sechs","die","шестёрка"],["Sieben","die","семёрка"],["Acht","die","восьмёрка"],
+   ["Neun","die","девятка"],["Zehn","die","десятка"]
+  ]},
+  {label:"Automarken",gender:"der",hint:"immer der (das Auto selbst ist die Ausnahme)",words:[
+   ["Volkswagen","der","Фольксваген"],["Mercedes","der","Мерседес"],["BMW","der","БМВ"],
+   ["Audi","der","Ауди"],["Porsche","der","Порше"],["Toyota","der","Тойота"]
+  ]}
+ ];
+ SEMANTIC_GROUPS_RAW.forEach(g=>g.words.forEach(([word,article,meaning])=>{
+  if(!existingWords.has(word)){DDD_WORDS.push([word,article,meaning]);existingWords.add(word)}
+ }));
  function buildGroups(){
   const groups={},ungrouped=[];
   DDD_WORDS.forEach(entry=>{
@@ -692,9 +738,13 @@ const GOETHE_RULE_WORDS=[
     ${GENDER_GROUPS.groups.map(g=>chartRow(g.rule.label,g.words.length,false)).join("")}
    </div>
    <p class="ddd-meta">${TOTAL_WITHOUT_RULE} von ${TOTAL_NOUNS_A1_B1} Substantiven A1-B1 haben keine zuverlässige Regel - die bleiben vorerst "einfach lernen", nicht als eigene Gruppe spielbar.</p>`;
-  const groupRows=GENDER_GROUPS.groups.map(g=>`<button type="button" class="thm-day" data-pool="${esc(g.rule.label)}">
+  const groupRows=GENDER_GROUPS.groups.map(g=>`<button type="button" class="thm-day" data-pool="end:${esc(g.rule.label)}">
     <span class="thm-day-dot">${g.words.length}</span>
     <span class="v-txt"><span class="v-title">Wörter auf „${esc(g.rule.label)}"</span><span class="v-src">${esc(g.rule.gender)} – ${esc(g.rule.hint)}</span></span>
+   </button>`).join("");
+  const semanticRows=SEMANTIC_GROUPS_RAW.map(g=>`<button type="button" class="thm-day" data-pool="sem:${esc(g.label)}">
+    <span class="thm-day-dot">${g.words.length}</span>
+    <span class="v-txt"><span class="v-title">${esc(g.label)}</span><span class="v-src">${esc(g.gender)} – ${esc(g.hint)}</span></span>
    </button>`).join("");
   $("dddQuiz").innerHTML=`
    <button type="button" class="thm-day" data-pool="all">
@@ -703,14 +753,23 @@ const GOETHE_RULE_WORDS=[
    </button>
    <p class="ddd-meta" style="margin-top:16px"><b>Regel oder nicht?</b> So verteilen sich alle Substantive A1-B1:</p>
    ${chart}
-   <p class="ddd-meta" style="margin-top:8px">Nach Regel üben – nur Wörter, bei denen die Endung den Artikel verrät:</p>
+   <p class="ddd-meta" style="margin-top:8px">Nach Endung üben – die Endung verrät den Artikel:</p>
    ${groupRows}
+   <p class="ddd-meta" style="margin-top:16px">Nach Bedeutung üben – schwächerer Hinweis als die Endung, aber ein echter zweiter Anhaltspunkt:</p>
+   ${semanticRows}
   `;
   $("dddQuiz").querySelectorAll("[data-pool]").forEach(b=>b.addEventListener("click",()=>{
    const key=b.dataset.pool;
    if(key==="all"){startPool(DDD_WORDS,"");return}
-   const g=GENDER_GROUPS.groups.find(g=>g.rule.label===key);
-   if(g)startPool(g.words,`Regel: Wörter auf „${g.rule.label}" sind ${g.rule.hint}.`);
+   if(key.startsWith("end:")){
+    const label=key.slice(4),g=GENDER_GROUPS.groups.find(g=>g.rule.label===label);
+    if(g)startPool(g.words,`Regel: Wörter auf „${g.rule.label}" sind ${g.rule.hint}.`);
+    return;
+   }
+   if(key.startsWith("sem:")){
+    const label=key.slice(4),g=SEMANTIC_GROUPS_RAW.find(g=>g.label===label);
+    if(g)startPool(g.words,`${g.label}: ${g.hint}.`);
+   }
   }));
   $("dddQuizBlock").scrollIntoView({block:"nearest"});
  }
