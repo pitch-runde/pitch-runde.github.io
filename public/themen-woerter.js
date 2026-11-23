@@ -176,6 +176,38 @@
   ]
  };
 
+ /* ---------- Lückentext: kurze Geschichte mit den Sätzen des Tages, zwischen
+    Zusammenfassung und Abrufen. Lücken sind nur Wörter aus den HAUPT-Phrasen des
+    Tages (nicht aus dem Reserve-Pool) - die Karten haben nur die Haupt-Phrasen
+    gezeigt, ein Reserve-Wort abzufragen wäre reines Raten. Die Antwort ist genau
+    der Text zwischen {{...}}, keine separate Lösungsliste nötig. */
+ const CLOZE_TEXTS={
+  flughafen:[
+   {text:`Lena steht am {{Check-in-Schalter}}. Sie hat ihren Flug nach Berlin schon vor zwei Wochen {{gebucht}} und sogar online eingecheckt. Trotzdem fragt die Mitarbeiterin: „Haben Sie einen {{Fensterplatz}} gewählt?" Lena möchte lieber am Gang sitzen und fragt, ob sie ihren Sitzplatz wechseln kann. Dann stellt sie ihren Koffer auf die Waage. „Ihr Koffer ist leider zu {{schwer}}", sagt die Mitarbeiterin. Lena muss eine Tasche umpacken, bevor sie ihr {{Gepäck}} aufgeben darf.`,
+    ru:"Лена стоит у стойки регистрации. Она забронировала рейс в Берлин ещё две недели назад и даже зарегистрировалась онлайн. Тем не менее сотрудница спрашивает: «Вы выбрали место у окна?» Лена предпочла бы сидеть у прохода и спрашивает, может ли она поменять место. Затем она ставит чемодан на весы. «Ваш чемодан, к сожалению, слишком тяжёлый», — говорит сотрудница. Лене приходится переложить вещи в другую сумку, прежде чем сдать багаж."},
+   {text:`An der {{Sicherheitskontrolle}} muss Pawel seine Schuhe {{ausziehen}} und seine Flüssigkeiten im Klarsichtbeutel zeigen. „Bitte legen Sie Ihre Taschen auf das Band", sagt der Beamte. Danach zeigt Pawel seinen {{Reisepass}} bei der Passkontrolle. „Wie lange {{dauert}} das noch?", fragt er, weil die Schlange lang ist. Am Zoll sagt er: „Ich habe nichts zu {{verzollen}}." Zum Glück hat er seinen Pass nicht verloren.`,
+    ru:"На контроле безопасности Павлу нужно снять обувь и показать жидкости в прозрачном пакете. «Пожалуйста, положите сумки на ленту», — говорит сотрудник. Потом Павел показывает паспорт на паспортном контроле. «Сколько это ещё продлится?» — спрашивает он, потому что очередь длинная. На таможне он говорит: «Мне нечего декларировать». К счастью, он не потерял паспорт."},
+   {text:`Maria sucht ihr Gate. „Welche Gate-Nummer haben wir?", fragt sie ihren Mann. Sie finden {{Gate}} B12 und setzen sich in den Wartebereich. „Ist der Flug {{pünktlich}}?", fragt Maria. Eine Durchsage sagt: „Das {{Boarding}} beginnt in zehn Minuten." Später: „Die Passagiere werden gebeten einzusteigen." Am Gate zeigt Maria ihre {{Bordkarte}}. Zum Glück hat ihr Flug keine {{Verspätung}}.`,
+    ru:"Мария ищет свой выход. «Какой у нас номер выхода?» — спрашивает она мужа. Они находят Gate B12 и садятся в зоне ожидания. «Рейс по расписанию?» — спрашивает Мария. Объявление: «Посадка начинается через десять минут». Позже: «Пассажиров просят садиться в самолёт». У выхода Мария показывает посадочный талон. К счастью, её рейс не задерживается."},
+   {text:`„Entschuldigung, das ist mein {{Platz}}", sagt Tom höflich. Er setzt sich ans Fenster. „Könnten Sie mir eine Decke geben?", fragt er die Flugbegleiterin, und dann: „Könnte ich bitte etwas zu {{trinken}} haben?" Sein Nachbar fragt: „Wie lange dauert der Flug noch?" Tom: „Ich habe ein bisschen Angst vor dem Fliegen." Später: „Dürfte ich bitte {{vorbei}}?", weil er sich nicht gut {{fühlt}}. Der Pilot sagt: „Wir {{landen}} in fünf Minuten."`,
+    ru:"«Извините, это моё место», — вежливо говорит Том. Он садится у окна. «Не могли бы вы дать мне плед?» — спрашивает он стюардессу, а потом: «Можно мне что-нибудь попить?» Сосед спрашивает: «Сколько ещё лететь?» Том: «Я немного боюсь летать». Позже: «Можно пройти?», потому что чувствует себя нехорошо. Пилот говорит: «Мы приземляемся через пять минут»."},
+   {text:`An der {{Gepäckausgabe}} sucht Nina ihr Gepäck. „Welches Gepäckband ist für meinen Flug?" Sie wartet lange, aber ihr Koffer ist nicht {{angekommen}}. Als sie ihn findet: mein Koffer ist beschädigt. Nina ist müde, weil sie ihren Anschlussflug fast {{verpasst}} hat. Sie geht durch die Zollkontrolle und fragt: „Wo ist der {{Ausgang}}?" Draußen: „Können Sie mir {{helfen}}, ein Taxi zu finden?"`,
+    ru:"В зоне выдачи багажа Нина ищет вещи. «Какая лента для моего рейса?» Она долго ждёт, но её чемодан не прибыл. Когда находит: мой чемодан повреждён. Нина устала, потому что чуть не пропустила стыковочный рейс. Она проходит таможенный контроль и спрашивает: «Где выход?» На улице: «Можете помочь найти такси?»"}
+  ],
+  amt:[
+   {text:`Olga möchte einen Termin {{vereinbaren}}. Sie ruft an und fragt: „Gibt es eine Online-Terminbuchung?" Die Mitarbeiterin: „Der nächste {{freie}} Termin ist erst im März." Olga: „Muss ich persönlich vorbeikommen?" – „Ja, dort können Sie sich {{anmelden}}." Am Tag des Termins: „Haben Sie meinen Termin {{bestätigt}}?" Danach braucht sie noch eine {{Anmeldebescheinigung}}.`,
+    ru:"Ольга хочет записаться на приём. Она звонит и спрашивает: «Есть онлайн-запись?» Сотрудница: «Следующая свободная встреча только в марте». Ольга: «Мне нужно прийти лично?» — «Да, там вы сможете встать на учёт». В день встречи: «Вы подтвердили мою встречу?» Потом ей ещё нужна справка о регистрации."},
+   {text:`„Welche {{Unterlagen}} brauche ich?", fragt Igor. „Ihren Ausweis und eine Kopie Ihres Mietvertrags." Igor sucht: „Ich habe meinen {{Ausweis}} nicht dabei!" – „Können Sie das bitte {{kopieren}}?" Außerdem braucht Igor eine {{beglaubigte Übersetzung}} seiner {{Geburtsurkunde}} und ein biometrisches Foto. Am Ende muss er nur noch ein Formular unterschreiben.`,
+    ru:"«Какие документы мне нужны?» — спрашивает Игорь. «Ваше удостоверение и копию договора аренды». Игорь ищет: «У меня нет с собой удостоверения!» — «Можете это скопировать?» Кроме того, Игорю нужен нотариально заверенный перевод свидетельства о рождении и биометрическое фото. В конце — подписать бланк."},
+   {text:`„Ich möchte meinen {{Aufenthaltstitel}} verlängern", sagt Katja. „Wie lange ist er gültig?" – „Er läuft nächsten Monat ab." „Wie lange dauert die {{Bearbeitung}}?" – „Kann ich den Antrag online verfolgen?" Sie wartet auf eine {{Rückmeldung}}, hat aber noch keine Entscheidung bekommen. Außerdem braucht sie einen {{Nachweis}} über ihre Arbeit.`,
+    ru:"«Я хочу продлить вид на жительство», — говорит Катя. «Как долго он действителен?» — «Истекает в следующем месяце». «Сколько длится обработка?» — «Могу я отслеживать заявление онлайн?» Она ждёт ответа, но решения ещё не получила. Кроме того, ей нужна справка о работе."},
+   {text:`„Ich möchte mich {{arbeitslos}} melden", sagt Daniel. „Seit wann sind Sie arbeitslos?" – „Seit zwei Wochen. Wo finde ich das {{Antragsformular}}?" Daniel braucht Hilfe beim {{Ausfüllen}}. „Ich suche aktiv nach einer Stelle." Nachdem er die Unterlagen {{eingereicht}} hat: „Wann bekomme ich eine {{Antwort}}? Und bekomme ich Arbeitslosengeld?"`,
+    ru:"«Я хочу встать на учёт по безработице», — говорит Даниэль. «С какого момента вы без работы?» — «Две недели. Где найти бланк заявления?» Даниэлю нужна помощь с заполнением. «Я активно ищу работу». Подав документы: «Когда я получу ответ? И получу ли я пособие?»"},
+   {text:`„Ich habe eine {{Frage}} zu meinem Antrag", sagt Frau Wolf. „Mein {{Schreiben}} ist nicht angekommen. Ich möchte mich beschweren." Der Mitarbeiter: „Kann ich eine schriftliche Antwort bekommen?" Frau Wolf: „Kann ich mit {{jemandem anders}} sprechen? An wen kann ich mich sonst wenden?" Schließlich: „Wie kann ich {{Widerspruch einlegen}}? Und gibt es eine {{Wartenummer}}?"`,
+    ru:"«У меня вопрос по моему заявлению», — говорит фрау Вольф. «Моё письмо не дошло. Я хочу подать жалобу». Сотрудник: «Могу я получить письменный ответ?» Фрау Вольф: «Могу я поговорить с кем-то другим? К кому ещё обратиться?» Наконец: «Как подать возражение? И есть номер очереди?»"}
+  ]
+ };
+
  /* ---------- Prüfungsgespräch: Platzhalter-Skript, bis ein echter LLM-API-Schlüssel da ist ----------
     Später: statt EXAM_SCRIPTS[topicId][i] einen Server-Call (Netlify Function) an ein LLM schicken,
     das die vorherige Antwort liest und eine passende Rückfrage generiert. */
@@ -209,27 +241,59 @@
  function loadSrs(){try{return JSON.parse(localStorage.getItem(srsKey())||"{}")}catch(_){return{}}}
  function saveSrs(data){try{localStorage.setItem(srsKey(),JSON.stringify(data))}catch(_){/* kein localStorage */}}
  function todayStr(){return new Date().toISOString().slice(0,10)}
- function srsRecordResult(topicId,dayIdx,phraseIdx,correct){
-  const id=`${topicId}:${dayIdx}:${phraseIdx}`,data=loadSrs(),rec=data[id]||{box:0};
+ /* srsId ist jetzt eine einzige feste Kennung pro Phrase (siehe getDayPhrases) -
+    bei Haupt-Phrasen "topicId:dayIdx:index", bei getauschten Reserve-Phrasen deren
+    eigene id (z. B. "flughafen:0:x1"). So bleibt die Hausaufgabe korrekt, auch wenn
+    eine Phrase für einen Tag ausgetauscht wurde. */
+ function srsRecordResult(srsId,correct){
+  const data=loadSrs(),rec=data[srsId]||{box:0};
   rec.box=correct?Math.min(SRS_INTERVALS.length-1,rec.box+1):0;
   const due=new Date();due.setDate(due.getDate()+SRS_INTERVALS[rec.box]);
   rec.nextDue=due.toISOString().slice(0,10);
   rec.lastSeen=todayStr();
-  data[id]=rec;
+  data[srsId]=rec;
   saveSrs(data);
   if(typeof paintUebenHomeworkSlot==="function")paintUebenHomeworkSlot();
  }
  function srsDueItems(){
   const today=todayStr(),data=loadSrs(),items=[];
   TOPIC_ORDER.forEach(topicId=>{
-   TOPICS[topicId].days.forEach((phrases,dayIdx)=>{
-    phrases.forEach((phrase,idx)=>{
-     const rec=data[`${topicId}:${dayIdx}:${idx}`];
-     if(rec&&rec.nextDue&&rec.nextDue<=today)items.push({phrase,topicId,dayIdx,idx,attempts:0});
+   TOPICS[topicId].days.forEach((_,dayIdx)=>{
+    getDayPhrases(topicId,dayIdx).forEach(ph=>{
+     const rec=data[ph.srsId];
+     if(rec&&rec.nextDue&&rec.nextDue<=today)items.push({phrase:ph,srsId:ph.srsId,attempts:0});
     });
    });
   });
   return items;
+ }
+
+ /* ---------- "Schon bekannt?": pro Tag kann jede Haupt-Phrase gegen eine
+    thematisch passende Reserve-Phrase (EXTRA_PHRASES) getauscht oder ganz
+    weggelassen werden - für Leute, die einzelne Sätze schon können. ---------- */
+ function overridesKey(topicId,dayIdx){return `pr_thm_override_${topicId}_${dayIdx}`}
+ function loadOverrides(topicId,dayIdx){try{return JSON.parse(localStorage.getItem(overridesKey(topicId,dayIdx))||"{}")}catch(_){return{}}}
+ function saveOverrides(topicId,dayIdx,data){try{localStorage.setItem(overridesKey(topicId,dayIdx),JSON.stringify(data))}catch(_){/* kein localStorage */}}
+ /* Effektive Phrasenliste eines Tages: Original, außer wo "schon bekannt" einen
+    Tausch (Reserve-id) oder einen ersatzlosen Wegfall ("none") hinterlassen hat.
+    Jede zurückgegebene Phrase trägt ihre eigene srsId. */
+ function getDayPhrases(topicId,dayIdx){
+  const original=TOPICS[topicId].days[dayIdx],overrides=loadOverrides(topicId,dayIdx),extras=(EXTRA_PHRASES[topicId]||[])[dayIdx]||[];
+  const out=[];
+  original.forEach((ph,i)=>{
+   const ov=overrides[i];
+   if(ov==="none")return;
+   if(ov){
+    const extra=extras.find(e=>e.id===ov);
+    if(extra){out.push({...extra,srsId:extra.id});return}
+   }
+   out.push({...ph,srsId:`${topicId}:${dayIdx}:${i}`});
+  });
+  return out;
+ }
+ function usedExtraIds(topicId,dayIdx){
+  const overrides=loadOverrides(topicId,dayIdx);
+  return new Set(Object.values(overrides).filter(v=>v&&v!=="none"));
  }
 
  /* ---------- Vorab-Test: "Wie viel kannst du schon?" vor dem ersten Tag eines Themas,
@@ -443,7 +507,7 @@
  }
 
  function stepsHtml(active){
-  return `<div class="thm-steps" aria-hidden="true">${[0,1].map(i=>`<i class="${i<active?"is-done":i===active?"is-current":""}"></i>`).join("")}</div>`;
+  return `<div class="thm-steps" aria-hidden="true">${[0,1,2,3].map(i=>`<i class="${i<active?"is-done":i===active?"is-current":""}"></i>`).join("")}</div>`;
  }
 
  function openDay(i){
@@ -451,8 +515,50 @@
   renderStep();
  }
  function renderStep(){
-  if(currentStep===0)renderKennenlernen();
+  if(currentStep===0)renderDayPreview();
+  else if(currentStep===1)renderKennenlernen();
+  else if(currentStep===2)renderClozeText();
   else renderAbrufen();
+ }
+ /* Schritt 0: Vorschau der Tagesphrasen, bevor überhaupt eine Karte gezeigt wird.
+    "Schon bekannt?" tauscht eine Phrase gegen eine thematisch passende aus dem
+    Reserve-Pool (EXTRA_PHRASES) oder lässt sie ganz weg - Agentur statt starrem
+    Pflichtprogramm. */
+ function renderDayPreview(){
+  const topic=currentTopic(),phrases=getDayPhrases(topic.id,currentDay);
+  app().innerHTML=`${stepsHtml(0)}<div class="thm-card">
+    <div class="mine-head"><h2 class="mine-sec">Tag ${currentDay+1}: Vorschau</h2>
+    <p class="ddd-meta">${esc(dayTheme(topic.id,currentDay))} · Schon mal drüberschauen. Kennst du eine Phrase schon? Dann tauschen.</p></div>
+    ${phrases.map((ph,i)=>`<div class="thm-word-card" data-slot="${i}">
+      <div class="thm-word-head"><b>${esc(ph.phrase)}</b></div>
+      <span class="thm-word-meaning">${esc(ph.meaning)}</span>
+      <button type="button" class="thm-ghost-btn" data-know="${i}">Schon bekannt?</button>
+     </div>`).join("")}
+    <button type="button" class="draw" id="thmPreviewGo">Weiter zu den Karten</button>
+   </div>`;
+  app().querySelectorAll("[data-know]").forEach(b=>b.addEventListener("click",()=>offerSwap(+b.dataset.know)));
+  document.getElementById("thmPreviewGo").addEventListener("click",()=>{currentStep=1;renderStep()});
+  setBack(`← ${topic.title}`,()=>renderList());
+ }
+ function offerSwap(slotIdx){
+  const topic=currentTopic(),overrides=loadOverrides(topic.id,currentDay),extras=(EXTRA_PHRASES[topic.id]||[])[currentDay]||[];
+  const used=usedExtraIds(topic.id,currentDay),available=shuffleThm(extras.filter(e=>!used.has(e.id))).slice(0,3);
+  const card=document.querySelector(`[data-slot="${slotIdx}"]`);
+  if(!card)return;
+  card.innerHTML=`<p class="ddd-meta"><b>Womit ersetzen?</b></p>
+   ${available.map(e=>`<button type="button" class="thm-day" data-pick="${esc(e.id)}" style="padding:10px 14px">
+     <span class="v-txt"><span class="v-title">${esc(e.phrase)}</span><span class="v-src">${esc(e.meaning)}</span></span>
+    </button>`).join("")}
+   <button type="button" class="thm-ghost-btn" data-pick="none">Einfach weglassen</button>
+   <button type="button" class="thm-ghost-btn" data-pick="cancel">Doch behalten</button>`;
+  card.querySelectorAll("[data-pick]").forEach(b=>b.addEventListener("click",()=>{
+   const pick=b.dataset.pick;
+   if(pick!=="cancel"){
+    overrides[slotIdx]=pick;
+    saveOverrides(topic.id,currentDay,overrides);
+   }
+   renderDayPreview();
+  }));
  }
  function completeDay(){
   const topic=currentTopic(),completedDays=loadProgress(topic);
@@ -484,9 +590,9 @@
   paintKennenlernenCard();
  }
  function paintKennenlernenCard(){
-  const topic=currentTopic(),phrases=topic.days[currentDay],p=phrases[knIndex],isLast=knIndex===phrases.length-1,isFirst=knIndex===0;
+  const topic=currentTopic(),phrases=getDayPhrases(topic.id,currentDay),p=phrases[knIndex],isLast=knIndex===phrases.length-1,isFirst=knIndex===0;
   const dir=loadCardDir(),frontIsGerman=dir==="de";
-  app().innerHTML=`${stepsHtml(0)}<div class="thm-card">
+  app().innerHTML=`${stepsHtml(1)}<div class="thm-card">
     <div class="mine-head"><h2 class="mine-sec">Tag ${currentDay+1}: Kennenlernen</h2>
     <p class="ddd-meta">${esc(dayTheme(topic.id,currentDay))} · Karte ${knIndex+1} von ${phrases.length} – hör zu, dann tippe auf die Karte für die Übersetzung.</p></div>
     <div class="thm-dir-switch" role="group" aria-label="Richtung">
@@ -530,27 +636,69 @@
     bewusste Schritt in den Test - statt die Liste unter der zuletzt angezeigten
     Karte zu verstecken, wo sie neben dem auffälligen Test-Pfeil unterging. */
  function renderKennenlernenSummary(){
-  const topic=currentTopic(),phrases=topic.days[currentDay];
-  app().innerHTML=`${stepsHtml(0)}<div class="thm-card">
+  const topic=currentTopic(),phrases=getDayPhrases(topic.id,currentDay);
+  app().innerHTML=`${stepsHtml(1)}<div class="thm-card">
     <div class="mine-head"><h2 class="mine-sec">Tag ${currentDay+1}: Alle Sätze</h2>
-    <p class="ddd-meta">${esc(dayTheme(topic.id,currentDay))} · Noch einmal im Überblick, bevor's in den Test geht.</p></div>
+    <p class="ddd-meta">${esc(dayTheme(topic.id,currentDay))} · Noch einmal im Überblick, bevor's weitergeht.</p></div>
     ${phrases.map(ph=>`<div class="thm-word-card">
       <div class="thm-word-head"><b>${esc(ph.phrase)}</b><button type="button" class="thm-listen" data-say="${esc(ph.phrase)}" aria-label="Anhören">${ICON_SPEAKER}</button></div>
       <span class="thm-word-meaning">${esc(ph.meaning)}</span>
       ${(ph.words||[]).length?`<ul class="thm-chips">${ph.words.map(wordChip).join("")}</ul>`:""}
      </div>`).join("")}
-    <button type="button" class="draw" id="thmGoAbrufen">Jetzt testen</button>
+    <button type="button" class="draw" id="thmGoCloze">Weiter zum Text</button>
     <button type="button" class="thm-ghost-btn" id="thmBackToKennenlernen">← Zurück zu den Karten</button>
    </div>`;
   app().querySelectorAll("[data-say]").forEach(b=>b.addEventListener("click",()=>speak(b.dataset.say)));
-  document.getElementById("thmGoAbrufen").addEventListener("click",()=>{currentStep=1;renderStep()});
+  document.getElementById("thmGoCloze").addEventListener("click",()=>{currentStep=2;renderStep()});
   document.getElementById("thmBackToKennenlernen").addEventListener("click",()=>paintKennenlernenCard());
+  setBack(`← ${topic.title}`,()=>renderList());
+ }
+
+ /* Schritt 2: kurzer Lückentext mit den Sätzen des Tages - erste aktive Erinnerung
+    im Kontext, bevor Abrufen ohne jeden Kontext abfragt. Ungraded im Sinn von "muss
+    bestehen" - zeigt nur, was schon sitzt, blockiert nichts. */
+ function clozeBlankNorm(s){return (s||"").toLocaleLowerCase("de-DE").replace(/[.!?,;:„""]+/g," ").replace(/\s+/g," ").trim()}
+ function renderClozeText(){
+  const topic=currentTopic(),entry=(CLOZE_TEXTS[topic.id]||[])[currentDay];
+  if(!entry){currentStep=3;renderStep();return}
+  const parts=entry.text.split(/\{\{([^}]+)\}\}/g);
+  let blankI=0;
+  const html=parts.map((part,i)=>{
+   if(i%2===0)return esc(part);
+   const idx=blankI++;
+   return `<input type="text" class="thm-cloze-input" id="thmCloze${idx}" data-answer="${esc(part)}" autocomplete="off" autocapitalize="none" spellcheck="false" size="${Math.max(4,part.length)}">`;
+  }).join("");
+  const blankCount=blankI;
+  app().innerHTML=`${stepsHtml(2)}<div class="thm-card">
+    <div class="mine-head"><h2 class="mine-sec">Tag ${currentDay+1}: Text</h2>
+    <p class="ddd-meta">${esc(dayTheme(topic.id,currentDay))} · Füll die Lücken mit den Sätzen von heute.</p></div>
+    <p class="thm-cloze-text">${html}</p>
+    <p class="ddd-meta" id="thmClozeTranslation" hidden>${esc(entry.ru)}</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+     <button type="button" class="draw" id="thmClozeCheck">Prüfen</button>
+     <button type="button" class="thm-ghost-btn" id="thmClozeShowRu">Übersetzung anzeigen</button>
+    </div>
+    <button type="button" class="draw" id="thmClozeNext" hidden>Weiter zu Abrufen</button>
+   </div>`;
+  document.getElementById("thmClozeShowRu").addEventListener("click",()=>{document.getElementById("thmClozeTranslation").hidden=false});
+  document.getElementById("thmClozeCheck").addEventListener("click",()=>{
+   for(let i=0;i<blankCount;i++){
+    const input=document.getElementById(`thmCloze${i}`),ok=clozeBlankNorm(input.value)===clozeBlankNorm(input.dataset.answer);
+    input.classList.remove("is-right","is-wrong");
+    input.classList.add(ok?"is-right":"is-wrong");
+    input.disabled=true;
+    if(!ok)input.value=input.dataset.answer;
+   }
+   document.getElementById("thmClozeCheck").hidden=true;
+   document.getElementById("thmClozeNext").hidden=false;
+  });
+  document.getElementById("thmClozeNext").addEventListener("click",()=>{currentStep=3;renderStep()});
   setBack(`← ${topic.title}`,()=>renderList());
  }
 
  function renderAbrufen(){
   isHomeworkMode=false;
-  abrufenQueue=shuffleThm(currentTopic().days[currentDay].map((phrase,idx)=>({phrase,topicId:currentTopicId,dayIdx:currentDay,idx,attempts:0})));
+  abrufenQueue=shuffleThm(getDayPhrases(currentTopicId,currentDay).map(phrase=>({phrase,srsId:phrase.srsId,attempts:0})));
   abrufenTotal=abrufenQueue.length;abrufenAnswered=false;
   paintAbrufen();
  }
@@ -559,7 +707,7 @@
   const item=abrufenQueue[0],p=item.phrase,done=abrufenTotal-abrufenQueue.length;
   const heading=isHomeworkMode?"Meine Hausaufgabe":`Tag ${currentDay+1}: Abrufen`;
   const themePrefix=isHomeworkMode?"":`${esc(dayTheme(currentTopicId,currentDay))} · `;
-  app().innerHTML=`${isHomeworkMode?"":stepsHtml(1)}<div class="thm-card">
+  app().innerHTML=`${isHomeworkMode?"":stepsHtml(3)}<div class="thm-card">
     <div class="mine-head"><h2 class="mine-sec">${heading}</h2>
     <p class="ddd-meta">${themePrefix}${done} von ${abrufenTotal} geschafft – schreib oder sprich den deutschen Satz.</p></div>
     <div class="ddd-stage"><span class="ddd-tile" aria-hidden="true">${esc(p.meaning)}</span></div>
@@ -578,7 +726,7 @@
   form.addEventListener("submit",e=>{e.preventDefault();submitAbrufen(input.value)});
   if(mic)mic.addEventListener("click",()=>thmToggleMic(mic,input,hint,text=>submitAbrufen(text)));
   const backToCards=document.getElementById("thmBackToCards");
-  if(backToCards)backToCards.addEventListener("click",()=>{currentStep=0;renderStep()});
+  if(backToCards)backToCards.addEventListener("click",()=>{currentStep=1;renderStep()});
   input.focus();
   if(isHomeworkMode)setBack("← Alle Themen",()=>{currentTopicId=null;renderTopicChooser()});
   else setBack(`← ${currentTopic().title}`,()=>renderList());
@@ -591,7 +739,7 @@
   document.getElementById("thmInput").disabled=true;
   const mic=document.getElementById("thmMic");if(mic)mic.disabled=true;
   document.querySelector('#thmForm button[type="submit"]').disabled=true;
-  srsRecordResult(item.topicId,item.dayIdx,item.idx,ok);
+  srsRecordResult(item.srsId,ok);
   if(ok){
    abrufenQueue.shift();
    const doneAll=abrufenQueue.length===0,nextLabel=doneAll?(isHomeworkMode?"Hausaufgabe abschließen":`Tag ${currentDay+1} abschließen`):"Nächster Satz";
