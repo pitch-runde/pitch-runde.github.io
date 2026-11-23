@@ -202,9 +202,52 @@ const DDD_WORDS=[
  const ROUND_SIZE=10;
  const ROOMS=["der","die","das"];
  function shuffleDdd(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
- let deck=[],k=0,ok=0,answered=false,mode="drag";
+
+ /* ---------- Gruppen nach Endungs-Regel: nicht jedes Wort hat eine zuverlässige
+    Regel (bei diesen 195 Alltagswörtern sind es nur ~44 von 195 - der Rest ist
+    "einfach auswendig lernen", und das bleibt ehrlich auch so im UI). Reihenfolge
+    ist bewusst: spezifischere Endungen vor der generischen "-er". ---------- */
+ const GENDER_RULES=[
+  {suffix:"chen",gender:"das",label:"-chen",hint:"Verkleinerungsform, fast immer das"},
+  {suffix:"lein",gender:"das",label:"-lein",hint:"Verkleinerungsform, fast immer das"},
+  {suffix:"ment",gender:"das",label:"-ment",hint:"meist das"},
+  {suffix:"um",gender:"das",label:"-um",hint:"meist das"},
+  {suffix:"schaft",gender:"die",label:"-schaft",hint:"immer die"},
+  {suffix:"ung",gender:"die",label:"-ung",hint:"immer die"},
+  {suffix:"heit",gender:"die",label:"-heit",hint:"immer die"},
+  {suffix:"keit",gender:"die",label:"-keit",hint:"immer die"},
+  {suffix:"tion",gender:"die",label:"-tion",hint:"immer die"},
+  {suffix:"sion",gender:"die",label:"-sion",hint:"immer die"},
+  {suffix:"ie",gender:"die",label:"-ie",hint:"meist die"},
+  {suffix:"ei",gender:"die",label:"-ei",hint:"meist die"},
+  {suffix:"in",gender:"die",label:"-in",hint:"weibliche Person, immer die"},
+  {suffix:"ismus",gender:"der",label:"-ismus",hint:"immer der"},
+  {suffix:"ling",gender:"der",label:"-ling",hint:"fast immer der"},
+  {suffix:"or",gender:"der",label:"-or",hint:"meist der"},
+  {suffix:"er",gender:"der",label:"-er",hint:"Person oder Gerät, meist der"}
+ ];
+ function classifyGender(word,article){
+  const w=word.toLowerCase();
+  for(const r of GENDER_RULES)if(w.endsWith(r.suffix)&&article===r.gender)return r;
+  return null;
+ }
+ function buildGroups(){
+  const groups={},ungrouped=[];
+  DDD_WORDS.forEach(entry=>{
+   const rule=classifyGender(entry[0],entry[1]);
+   if(rule){(groups[rule.label]=groups[rule.label]||{rule,words:[]}).words.push(entry)}
+   else ungrouped.push(entry);
+  });
+  return{groups:Object.values(groups).sort((a,b)=>b.words.length-a.words.length),ungrouped};
+ }
+ const GENDER_GROUPS=buildGroups();
+
+ let deck=[],k=0,ok=0,answered=false,mode="drag",currentPool=DDD_WORDS,currentPoolLabel="";
  let pointerId=null,ghost=null,recognition=null;
- function buildDeck(){deck=shuffleDdd(DDD_WORDS).slice(0,ROUND_SIZE);k=0;ok=0}
+ function buildDeck(pool){
+  currentPool=pool||currentPool;
+  deck=shuffleDdd(currentPool).slice(0,Math.min(ROUND_SIZE,currentPool.length));k=0;ok=0;
+ }
  function speechSupported(){return typeof window!=="undefined"&&!!(window.SpeechRecognition||window.webkitSpeechRecognition)}
  function setModesDisabled(v){const a=$("dddModeDrag"),b=$("dddModeRecall");if(a)a.disabled=v;if(b)b.disabled=v}
  function paint(){
@@ -217,7 +260,8 @@ const DDD_WORDS=[
    return;
   }
   const [word]=deck[k];
-  const top=`<div class="qz-top"><span class="qz-n">Frage ${k+1} von ${deck.length}</span><span class="qz-bar"><i style="width:${k/deck.length*100}%"></i></span></div>`;
+  const top=`<div class="qz-top"><span class="qz-n">Frage ${k+1} von ${deck.length}</span><span class="qz-bar"><i style="width:${k/deck.length*100}%"></i></span></div>`
+   +(currentPoolLabel?`<p class="ddd-meta">${esc(currentPoolLabel)}</p>`:"");
   if(mode==="recall"){
    $("dddQuiz").innerHTML=top+`
     <div class="ddd-stage"><span class="ddd-tile" aria-hidden="true">${esc(word)}</span></div>
@@ -350,15 +394,46 @@ const DDD_WORDS=[
   $("dddModeRecall").setAttribute("aria-pressed",mode==="recall"?"true":"false");
   if(deck.length)paint();
  }
- function start(){buildDeck();$("dddQuizBlock").hidden=false;paint();$("dddQuizBlock").scrollIntoView({block:"nearest"})}
+ function startPool(pool,label){
+  currentPoolLabel=label||"";
+  buildDeck(pool);
+  $("dddQuizBlock").hidden=false;
+  paint();
+  $("dddQuizBlock").scrollIntoView({block:"nearest"});
+ }
+ /* Erster Schritt: nach Regel üben (die ~44 Wörter mit zuverlässiger Endungs-Regel,
+    gruppiert und mit der Regel erklärt) oder einfach alle 195 Wörter zufällig -
+    ehrlich getrennt, weil die meisten Alltagswörter keine Regel haben. */
+ function renderGroupChooser(){
+  $("dddQuizBlock").hidden=false;
+  const groupRows=GENDER_GROUPS.groups.map(g=>`<button type="button" class="thm-day" data-pool="${esc(g.rule.label)}">
+    <span class="thm-day-dot">${g.words.length}</span>
+    <span class="v-txt"><span class="v-title">Wörter auf „${esc(g.rule.label)}"</span><span class="v-src">${esc(g.rule.gender)} – ${esc(g.rule.hint)}</span></span>
+   </button>`).join("");
+  $("dddQuiz").innerHTML=`
+   <button type="button" class="thm-day" data-pool="all">
+    <span class="thm-day-dot">${DDD_WORDS.length}</span>
+    <span class="v-txt"><span class="v-title">Alle Wörter (zufällig)</span><span class="v-src">Gemischt, ohne Gruppen</span></span>
+   </button>
+   <p class="ddd-meta" style="margin-top:16px">Nach Regel üben – nur Wörter, bei denen die Endung den Artikel verrät:</p>
+   ${groupRows}
+  `;
+  $("dddQuiz").querySelectorAll("[data-pool]").forEach(b=>b.addEventListener("click",()=>{
+   const key=b.dataset.pool;
+   if(key==="all"){startPool(DDD_WORDS,"");return}
+   const g=GENDER_GROUPS.groups.find(g=>g.rule.label===key);
+   if(g)startPool(g.words,`Regel: Wörter auf „${g.rule.label}" sind ${g.rule.hint}.`);
+  }));
+  $("dddQuizBlock").scrollIntoView({block:"nearest"});
+ }
  function init(){
   if(!UEBEN_UNLOCKED)return;
-  $("dddStart").addEventListener("click",start);
+  $("dddStart").addEventListener("click",renderGroupChooser);
   $("dddModeDrag").addEventListener("click",()=>setMode("drag"));
   $("dddModeRecall").addEventListener("click",()=>setMode("recall"));
   $("dddQuiz").addEventListener("click",e=>{
    const b=e.target.closest("button[data-ddd]");if(!b)return;
-   if(b.dataset.ddd==="again"){start();return}
+   if(b.dataset.ddd==="again"){startPool(currentPool,currentPoolLabel);return}
    if(b.dataset.ddd==="next"){k++;paint();return}
   });
  }
