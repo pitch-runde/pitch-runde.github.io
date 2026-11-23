@@ -21,6 +21,7 @@
  const ICON_SPEAKER='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9.5v5c0 .83.67 1.5 1.5 1.5H8l4.6 3.68c.63.5 1.4.02 1.4-.78V6.6c0-.8-.77-1.28-1.4-.78L8 9.5H5.5C4.67 9.5 4 10.17 4 9.5Z"/><path fill="currentColor" d="M16.2 8.3a1 1 0 0 1 1.4.1 6 6 0 0 1 0 7.2 1 1 0 1 1-1.5-1.3 4 4 0 0 0 0-4.6 1 1 0 0 1 .1-1.4Z"/></svg>';
  const ICON_PLANE='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 30 L34 10 L26 34 L20 26 Z" fill="#4a7fc9"/><path d="M8 30 L20 26 L14 36 Z" fill="#7fa0d6"/><path d="M6 14c6-2 10 2 8 7" stroke="#bcd3ee" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>';
  const ICON_BUILDING='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6 L40 16 H8 Z" fill="#c9742f"/><rect x="10" y="18" width="6" height="20" rx="2" fill="#c9742f"/><rect x="21" y="18" width="6" height="20" rx="2" fill="#e0a05c"/><rect x="32" y="18" width="6" height="20" rx="2" fill="#c9742f"/><rect x="8" y="40" width="32" height="4" rx="2" fill="#a85f22"/></svg>';
+ const ICON_FILM='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="14" width="36" height="28" rx="3" fill="#6a5acd"/><path d="M6 14 L14 6 H20 L14 14 Z" fill="#8f7fe8"/><path d="M20 14 L28 6 H34 L28 14 Z" fill="#8f7fe8"/><rect x="6" y="14" width="36" height="6" fill="#3f3580"/></svg>';
 
  const TOPICS={
   flughafen:{
@@ -102,9 +103,49 @@
      {phrase:"Gibt es eine Wartenummer?",meaning:"Есть номер очереди?",words:[{text:"Wartenummer",article:"die",meaning:"номер очереди"}]}
     ]
    ]
+  },
+  kino:{
+   id:"kino",title:"Kino",icon:ICON_FILM,
+   days:[
+    [
+     {phrase:"Welchen Film wollen wir uns ansehen?",meaning:"Какой фильм посмотрим?",words:[{text:"ansehen",meaning:"смотреть (фильм)",tenses:{praesens:"sieht an",perfekt:"hat angesehen"}}]},
+     {phrase:"Läuft der Film mit Untertiteln oder synchronisiert?",meaning:"Фильм с субтитрами или дублированный?",words:[{text:"synchronisiert",meaning:"дублированный"}]},
+     {phrase:"Ich hole schnell Popcorn und was zu trinken.",meaning:"Я быстро куплю попкорн и что-нибудь попить.",words:[{text:"Popcorn",article:"das",meaning:"попкорн"}]},
+     {phrase:"Wo sind die besten Plätze im Saal?",meaning:"Где лучшие места в зале?",words:[{text:"Saal",article:"der",meaning:"зал"}]},
+     {phrase:"Die Vorstellung beginnt in zehn Minuten.",meaning:"Сеанс начинается через десять минут.",words:[{text:"Vorstellung",article:"die",meaning:"сеанс"}]}
+    ],
+    [
+     {phrase:"Könnten Sie bitte Ihr Handy leise stellen?",meaning:"Не могли бы вы сделать телефон потише?",words:[{text:"leise stellen",meaning:"сделать потише"}]},
+     {phrase:"Ich sehe von hier aus nichts.",meaning:"Отсюда мне ничего не видно.",words:[{text:"sehen",meaning:"видеть",tenses:{praesens:"sieht",perfekt:"hat gesehen"}}]},
+     {phrase:"Entschuldigung, ist der Platz neben Ihnen frei?",meaning:"Извините, место рядом с вами свободно?",words:[{text:"frei",meaning:"свободный"}]},
+     {phrase:"Der Film hat gerade erst angefangen.",meaning:"Фильм только что начался.",words:[{text:"anfangen",meaning:"начинаться",tenses:{praesens:"fängt an",perfekt:"hat angefangen"}}]},
+     {phrase:"Sei bitte leise, ich will nichts verpassen.",meaning:"Пожалуйста, тише, не хочу ничего пропустить.",words:[{text:"verpassen",meaning:"пропустить",tenses:{praesens:"verpasst",perfekt:"hat verpasst"}}]}
+    ],
+    [
+     {phrase:"Wie hat dir der Film gefallen?",meaning:"Как тебе фильм понравился?",words:[{text:"gefallen",meaning:"нравиться",tenses:{praesens:"gefällt",perfekt:"hat gefallen"}}]},
+     {phrase:"Das Ende hat mich total überrascht.",meaning:"Конец меня полностью удивил.",words:[{text:"überraschen",meaning:"удивлять",tenses:{praesens:"überrascht",perfekt:"hat überrascht"}}]},
+     {phrase:"Die Hauptfigur war mir unsympathisch.",meaning:"Главный герой был мне неприятен.",words:[{text:"Hauptfigur",article:"die",meaning:"главный герой"}]},
+     {phrase:"Ich fand die Story ziemlich vorhersehbar.",meaning:"Я нашёл(нашла) сюжет довольно предсказуемым.",words:[{text:"vorhersehbar",meaning:"предсказуемый"}]},
+     {phrase:"Der Film war viel zu lang.",meaning:"Фильм был слишком длинным.",words:[{text:"lang",meaning:"длинный"}]}
+    ],
+    [
+     {phrase:"Was für Filme magst du am liebsten?",meaning:"Какие фильмы тебе нравятся больше всего?",words:[{text:"mögen",meaning:"любить, нравиться",tenses:{praesens:"mag",perfekt:"hat gemocht"}}]},
+     {phrase:"Ich stehe eher auf Komödien als auf Horrorfilme.",meaning:"Я больше люблю комедии, чем ужасы.",words:[{text:"Komödie",article:"die",meaning:"комедия"}]},
+     {phrase:"Science-Fiction interessiert mich nicht besonders.",meaning:"Научная фантастика меня не особо интересует.",words:[{text:"interessieren",meaning:"интересовать",tenses:{praesens:"interessiert",perfekt:"hat interessiert"}}]},
+     {phrase:"Dokumentarfilme finde ich meistens langweilig.",meaning:"Документальные фильмы я обычно нахожу скучными.",words:[{text:"langweilig",meaning:"скучный"}]},
+     {phrase:"Ich schaue gern Filme mit einer wahren Geschichte.",meaning:"Я люблю смотреть фильмы по реальной истории.",words:[{text:"Geschichte",article:"die",meaning:"история"}]}
+    ],
+    [
+     {phrase:"Welche Serie schaust du gerade?",meaning:"Какой сериал ты сейчас смотришь?",words:[{text:"Serie",article:"die",meaning:"сериал"}]},
+     {phrase:"Ich habe die ganze Staffel an einem Abend gesehen.",meaning:"Я посмотрел(а) весь сезон за один вечер.",words:[{text:"Staffel",article:"die",meaning:"сезон (сериала)"}]},
+     {phrase:"Kannst du mir das Passwort für Netflix geben?",meaning:"Можешь дать мне пароль от Netflix?",words:[{text:"Passwort",article:"das",meaning:"пароль"}]},
+     {phrase:"Ich bin noch nicht bis zum Ende gekommen.",meaning:"Я ещё не дошёл(дошла) до конца.",words:[{text:"kommen",meaning:"приходить, добираться",tenses:{praesens:"kommt",perfekt:"ist gekommen"}}]},
+     {phrase:"Bitte keine Spoiler, ich hab's noch nicht gesehen!",meaning:"Пожалуйста, без спойлеров, я ещё не видел(а)!",words:[{text:"Spoiler",article:"der",meaning:"спойлер"}]}
+    ]
+   ]
   }
  };
- const TOPIC_ORDER=["flughafen","amt"];
+ const TOPIC_ORDER=["flughafen","amt","kino"];
  window.UEBEN_TOPIC_TITLES=Object.fromEntries(TOPIC_ORDER.map(id=>[id,TOPICS[id].title])); /* für srcTitle() in Mein Bereich (Lernliste) */
 
  /* Jeder Tag hat ein eigenes Unterthema (nicht nur "Tag 1", "Tag 2") - zeigt sich in
@@ -112,7 +153,8 @@
     thematisch passend zu, statt zufällig querbeet. */
  const DAY_THEMES={
   flughafen:["Registrierung / Check-in","Sicherheitskontrolle","Gate / Boarding","An Bord","Ankunft / Gepäckausgabe"],
-  amt:["Termin vereinbaren","Unterlagen / Dokumente","Aufenthaltstitel","Arbeitslosmeldung","Nachfrage / Beschwerde"]
+  amt:["Termin vereinbaren","Unterlagen / Dokumente","Aufenthaltstitel","Arbeitslosmeldung","Nachfrage / Beschwerde"],
+  kino:["Einen Film auswählen","Im Kino","Nach dem Film / Meinung sagen","Genres und Vorlieben","Streaming zuhause"]
  };
  function dayTheme(topicId,dayIdx){return (DAY_THEMES[topicId]||[])[dayIdx]||""}
 
@@ -173,6 +215,33 @@
     {id:"amt:4:x1",phrase:"Kann ich eine schriftliche Antwort bekommen?",meaning:"Могу я получить письменный ответ?",words:[{text:"schriftlich",meaning:"письменный"}]},
     {id:"amt:4:x2",phrase:"An wen kann ich mich wenden?",meaning:"К кому я могу обратиться?",words:[{text:"sich wenden an",meaning:"обращаться к кому-то",tenses:{praesens:"wendet sich",perfekt:"hat sich gewendet"}}]}
    ]
+  ],
+  kino:[
+   [
+    {id:"kino:0:x0",phrase:"Hast du schon den Trailer gesehen?",meaning:"Ты уже видел(а) трейлер?",words:[{text:"Trailer",article:"der",meaning:"трейлер"}]},
+    {id:"kino:0:x1",phrase:"Die Karten kann man online buchen.",meaning:"Билеты можно забронировать онлайн.",words:[{text:"buchen",meaning:"бронировать",tenses:{praesens:"bucht",perfekt:"hat gebucht"}}]},
+    {id:"kino:0:x2",phrase:"Der Film ist erst ab 16 freigegeben.",meaning:"Фильм разрешён только с 16 лет.",words:[{text:"freigegeben",meaning:"разрешённый (о возрасте)"}]}
+   ],
+   [
+    {id:"kino:1:x0",phrase:"Die Werbung vor dem Film ist ziemlich lang.",meaning:"Реклама перед фильмом довольно длинная.",words:[{text:"Werbung",article:"die",meaning:"реклама"}]},
+    {id:"kino:1:x1",phrase:"Können wir die Pause nutzen, um rauszugehen?",meaning:"Можем воспользоваться антрактом, чтобы выйти?",words:[{text:"Pause",article:"die",meaning:"антракт, перерыв"}]},
+    {id:"kino:1:x2",phrase:"Der Ton ist viel zu laut.",meaning:"Звук слишком громкий.",words:[{text:"laut",meaning:"громкий"}]}
+   ],
+   [
+    {id:"kino:2:x0",phrase:"Die Schauspieler haben wirklich gut gespielt.",meaning:"Актёры действительно хорошо сыграли.",words:[{text:"Schauspieler",article:"der",meaning:"актёр"}]},
+    {id:"kino:2:x1",phrase:"Die Musik hat super zur Stimmung gepasst.",meaning:"Музыка отлично подходила к настроению.",words:[{text:"passen",meaning:"подходить",tenses:{praesens:"passt",perfekt:"hat gepasst"}}]},
+    {id:"kino:2:x2",phrase:"Ich würde den Film weiterempfehlen.",meaning:"Я бы порекомендовал(а) этот фильм дальше.",words:[{text:"weiterempfehlen",meaning:"рекомендовать дальше"}]}
+   ],
+   [
+    {id:"kino:3:x0",phrase:"Liebesfilme sind nicht so mein Ding.",meaning:"Фильмы про любовь не совсем моё.",words:[{text:"nicht mein Ding sein",meaning:"быть не моим"}]},
+    {id:"kino:3:x1",phrase:"Ich habe einen Lieblingsregisseur.",meaning:"У меня есть любимый режиссёр.",words:[{text:"Regisseur",article:"der",meaning:"режиссёр"}]},
+    {id:"kino:3:x2",phrase:"Klassiker schaue ich mir immer wieder an.",meaning:"Классику я пересматриваю снова и снова.",words:[{text:"Klassiker",article:"der",meaning:"классика"}]}
+   ],
+   [
+    {id:"kino:4:x0",phrase:"Ich habe ein Abo bei zwei Streamingdiensten.",meaning:"У меня подписка на два стриминговых сервиса.",words:[{text:"Abo",article:"das",meaning:"подписка"}]},
+    {id:"kino:4:x1",phrase:"Die neue Staffel erscheint erst nächstes Jahr.",meaning:"Новый сезон выйдет только в следующем году.",words:[{text:"erscheinen",meaning:"выходить (о сериале/фильме)",tenses:{praesens:"erscheint",perfekt:"ist erschienen"}}]},
+    {id:"kino:4:x2",phrase:"Ich schaue meistens mit deutschen Untertiteln.",meaning:"Я обычно смотрю с немецкими субтитрами.",words:[{text:"Untertitel",article:"die",meaning:"субтитры"}]}
+   ]
   ]
  };
 
@@ -205,6 +274,18 @@
     ru:"«Я хочу встать на учёт по безработице», — говорит Даниэль. «С какого момента вы без работы?» — «Две недели. Где найти бланк заявления?» Даниэлю нужна помощь с заполнением. «Я активно ищу работу». Подав документы: «Когда я получу ответ? И получу ли я пособие?»"},
    {text:`„Ich habe eine {{Frage}} zu meinem Antrag", sagt Frau Wolf. „Mein {{Schreiben}} ist nicht angekommen. Ich möchte mich beschweren." Der Mitarbeiter: „Kann ich eine schriftliche Antwort bekommen?" Frau Wolf: „Kann ich mit {{jemandem anders}} sprechen? An wen kann ich mich sonst wenden?" Schließlich: „Wie kann ich {{Widerspruch einlegen}}? Und gibt es eine {{Wartenummer}}?"`,
     ru:"«У меня вопрос по моему заявлению», — говорит фрау Вольф. «Моё письмо не дошло. Я хочу подать жалобу». Сотрудник: «Могу я получить письменный ответ?» Фрау Вольф: «Могу я поговорить с кем-то другим? К кому ещё обратиться?» Наконец: «Как подать возражение? И есть номер очереди?»"}
+  ],
+  kino:[
+   {text:`Lisa und Paul stehen vor dem Kino. „Welchen {{Film}} wollen wir uns ansehen?", fragt Paul. Lisa schaut auf die Tafel: „Läuft er mit {{Untertiteln}} oder synchronisiert?" – „Synchronisiert, glaube ich." Paul sagt: „Ich hole schnell {{Popcorn}} und was zu trinken." Im {{Saal}} suchen sie ihre Plätze. Eine Durchsage sagt: „Die {{Vorstellung}} beginnt in zehn Minuten."`,
+    ru:"Лиза и Пауль стоят перед кинотеатром. «Какой фильм посмотрим?» — спрашивает Пауль. Лиза смотрит на табло: «С субтитрами или дублированный?» — «Дублированный, кажется». Пауль говорит: «Я быстро куплю попкорн и что-нибудь попить». В зале они ищут места. Объявление: «Сеанс начинается через десять минут»."},
+   {text:`Mitten im Film klingelt ein {{Handy}}. „Könnten Sie bitte Ihr Handy leise stellen?", flüstert eine Frau. Jemand steht auf. „Ich sehe von hier aus {{nichts}}", sagt ein Mann und setzt sich um. „Entschuldigung, ist der {{Platz}} neben Ihnen frei?", fragt er leise. „Der Film hat gerade erst {{angefangen}}", antwortet die Frau. „Sei bitte leise, ich will nichts {{verpassen}}!"`,
+    ru:"Посреди фильма звонит телефон. «Не могли бы вы сделать телефон потише?» — шепчет женщина. Кто-то встаёт. «Отсюда мне ничего не видно», — говорит мужчина и пересаживается. «Извините, место рядом с вами свободно?» — тихо спрашивает он. «Фильм только что начался», — отвечает женщина. «Пожалуйста, тише, не хочу ничего пропустить!»"},
+   {text:`Nach dem Film sitzen Lisa und Paul im Café. „Wie hat dir der Film {{gefallen}}?", fragt Lisa. „Das Ende hat mich total {{überrascht}}", sagt Paul. „Aber die {{Hauptfigur}} war mir unsympathisch." Lisa nickt: „Ich fand die Story ziemlich {{vorhersehbar}}. Und der Film war viel zu {{lang}}."`,
+    ru:"После фильма Лиза и Пауль сидят в кафе. «Как тебе фильм понравился?» — спрашивает Лиза. «Конец меня полностью удивил», — говорит Пауль. «Но главный герой был мне неприятен». Лиза кивает: «Я нашла сюжет довольно предсказуемым. И фильм был слишком длинным»."},
+   {text:`„Was für Filme {{magst}} du am liebsten?", fragt Tom. „Ich stehe eher auf {{Komödien}} als auf Horrorfilme", sagt Nina. „Science-Fiction {{interessiert}} mich nicht besonders. Und Dokumentarfilme finde ich meistens {{langweilig}}." – „Ich schaue gern Filme mit einer wahren {{Geschichte}}", sagt Tom.`,
+    ru:"«Какие фильмы тебе нравятся больше всего?» — спрашивает Том. «Я больше люблю комедии, чем ужасы», — говорит Нина. «Научная фантастика меня не особо интересует. А документальные фильмы я обычно нахожу скучными». — «Я люблю фильмы по реальной истории», — говорит Том."},
+   {text:`„Welche {{Serie}} schaust du gerade?", fragt Mia. „Ich habe die ganze {{Staffel}} an einem Abend gesehen", sagt Ben. „Kannst du mir das {{Passwort}} für Netflix geben?" – „Klar. Aber ich bin noch nicht bis zum Ende {{gekommen}} – bitte keine {{Spoiler}}!"`,
+    ru:"«Какой сериал ты сейчас смотришь?» — спрашивает Миа. «Я посмотрел весь сезон за один вечер», — говорит Бен. «Можешь дать мне пароль от Netflix?» — «Конечно. Но я ещё не дошёл до конца — пожалуйста, без спойлеров!»"}
   ]
  };
 

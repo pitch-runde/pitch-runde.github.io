@@ -45,6 +45,35 @@ Neue Übungen in "Üben" sind anklickbare Karten (`.ueben-card`, Bild/Illustrati
 kein separater Start-Knopf — reuses `.v-txt`/`.v-kicker`/`.v-title`/`.v-src`, die schon global
 existieren (von `.video`). So skaliert die Liste, wenn mehr Übungen dazukommen.
 
+## Neue Themen in "Wörter nach Themen" generieren
+
+Wortschatz ist themenspezifisch, nicht an das Sprachniveau gebunden — auch wer sonst
+fließend spricht (B2/C1), kennt oft die Hälfte der Wörter zu einem Thema nicht, über
+das er noch nie auf Deutsch geredet hat. Deshalb: neue Themen nach festem Muster, nicht
+nach allgemeinem Niveau raten.
+
+**Pro Thema:** 5 Tage, jeder Tag eine konkrete, situative Unterthema (nicht abstrakt —
+"was sagt/tut man in genau diesem Moment", siehe `DAY_THEMES` in themen-woerter.js).
+
+**Pro Tag:**
+- 5 Haupt-Phrasen in `TOPICS` — umgangssprachlich, A2-B1, "wie ein echter Deutscher es
+  in der Situation sagen würde", kein Buch-/Amtsdeutsch (außer das Thema ist selbst amtlich,
+  wie "Beim Amt").
+- 3 Reserve-Phrasen in `EXTRA_PHRASES` (gleiche id-Konvention: `topicId:dayIdx:xN`),
+  gleiche Unterthema, für den "Schon bekannt? → tauschen"-Schritt.
+- Wortaufschlüsselung je Phrase: Substantiv → Artikel + Übersetzung; Verb → Übersetzung +
+  Präsens/Perfekt (`tenses`); alles andere → nur Übersetzung.
+- Ein kurzer Text (60-90 Wörter) in `CLOZE_TEXTS`, Dialog oder kleine Geschichte mit dem
+  Wortschatz des Tages, 4-5 Lücken (`{{Wort}}`) - **nur aus den Haupt-Phrasen**, nie aus dem
+  Reserve-Pool (der war nicht in den Karten, eine Lücke daraus wäre reines Raten).
+
+**Auswahlkriterium für eine Phrase:** Würde man sie in genau dieser Situation wirklich so
+sagen oder hören? Keine abstrakte Fachvokabel-Liste zum Thema, sondern Gesprächsreplik.
+
+Beispielthema: `kino` (Kino) in themen-woerter.js - Tag 1 "Einen Film auswählen" bis
+Tag 5 "Streaming zuhause". Ein neues Thema braucht Einträge an 4 Stellen: `TOPICS`,
+`DAY_THEMES`, `EXTRA_PHRASES`, `CLOZE_TEXTS` (plus ein Icon wie `ICON_FILM`, falls neu).
+
 ## Farben: der/die/das
 
 Kräftige, gut sichtbare Farben (nicht die blassen Pastelltöne wie sonst auf der Seite):
