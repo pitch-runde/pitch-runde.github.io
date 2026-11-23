@@ -466,18 +466,18 @@
   const tenses=w.tenses?`<div class="thm-chip-tenses">Präsens: <b>${esc(w.tenses.praesens)}</b> · Perfekt: <b>${esc(w.tenses.perfekt)}</b></div>`:"";
   return `<li class="thm-chip"><span class="thm-chip-txt"><b>${label}</b> – ${esc(w.meaning)}</span>${tenses}</li>`;
  }
- function wordChipOutline(w){
-  const label=w.article?`${w.article} ${esc(w.text)}`:esc(w.text);
-  return `<li class="thm-chip-outline">${label}</li>`;
- }
- function cardFrontHtml(p){
-  return `<button type="button" class="thm-listen thm-flip-listen" id="thmFlipSay" aria-label="Anhören">${ICON_SPEAKER}</button>
-   <b class="thm-flip-phrase">${esc(p.phrase)}</b>
-   ${(p.words||[]).length?`<ul class="thm-chips-outline">${(p.words||[]).map(wordChipOutline).join("")}</ul>`:""}`;
- }
- function cardBackHtml(p){
-  return `<span class="thm-word-meaning">${esc(p.meaning)}</span>
-   ${(p.words||[]).length?`<ul class="thm-chips">${(p.words||[]).map(wordChip).join("")}</ul>`:""}`;
+ /* Karteikarte: eine Seite Deutsch (mit Anhören), die andere Russisch - ohne
+    Wortaufschlüsselung (die steht vollständig in der Zusammenfassung nach der
+    letzten Karte). Die Richtung (Deutsch zuerst/Russisch zuerst) ist wählbar und
+    wird gemerkt, damit man auch "rückwärts" üben kann (Erkennen vs. Produzieren
+    sind unterschiedliche Fähigkeiten). */
+ function cardDirKey(){return "pr_thm_card_dir"}
+ function loadCardDir(){try{return localStorage.getItem(cardDirKey())==="ru"?"ru":"de"}catch(_){return "de"}}
+ function saveCardDir(dir){try{localStorage.setItem(cardDirKey(),dir)}catch(_){/* kein localStorage */}}
+ function cardSideHtml(p,isGerman){
+  const text=isGerman?p.phrase:p.meaning;
+  return `${isGerman?`<button type="button" class="thm-listen thm-flip-listen" id="thmFlipSay" aria-label="Anhören">${ICON_SPEAKER}</button>`:""}
+   <b class="thm-flip-phrase">${esc(text)}</b>`;
  }
  function renderKennenlernen(){
   knIndex=0;
@@ -485,24 +485,32 @@
  }
  function paintKennenlernenCard(){
   const topic=currentTopic(),phrases=topic.days[currentDay],p=phrases[knIndex],isLast=knIndex===phrases.length-1,isFirst=knIndex===0;
+  const dir=loadCardDir(),frontIsGerman=dir==="de";
   app().innerHTML=`${stepsHtml(0)}<div class="thm-card">
     <div class="mine-head"><h2 class="mine-sec">Tag ${currentDay+1}: Kennenlernen</h2>
     <p class="ddd-meta">${esc(dayTheme(topic.id,currentDay))} · Karte ${knIndex+1} von ${phrases.length} – hör zu, dann tippe auf die Karte für die Übersetzung.</p></div>
+    <div class="thm-dir-switch" role="group" aria-label="Richtung">
+     <button type="button" class="thm-dir-btn${dir==="de"?" is-active":""}" id="thmDirDe">Deutsch zuerst</button>
+     <button type="button" class="thm-dir-btn${dir==="ru"?" is-active":""}" id="thmDirRu">Russisch zuerst</button>
+    </div>
     <div class="thm-flip-wrap">
      <button type="button" class="thm-flip-arrow" id="thmFlipPrev" aria-label="Vorherige Karte" ${isFirst?"disabled":""}>‹</button>
-     <div class="thm-flip-card" id="thmFlipCard" role="button" tabindex="0" aria-label="Karte umdrehen">${cardFrontHtml(p)}</div>
+     <div class="thm-flip-card" id="thmFlipCard" role="button" tabindex="0" aria-label="Karte umdrehen">${cardSideHtml(p,frontIsGerman)}</div>
      <button type="button" class="thm-flip-arrow${isLast?" thm-flip-arrow-cta":""}" id="thmFlipNext" aria-label="${isLast?"Alle Sätze ansehen":"Nächste Karte"}">›</button>
     </div>
    </div>`;
   let flipped=false;
   const card=document.getElementById("thmFlipCard");
-  document.getElementById("thmFlipSay").addEventListener("click",e=>{e.stopPropagation();speak(p.phrase)});
+  const sayBtn=document.getElementById("thmFlipSay");
+  if(sayBtn)sayBtn.addEventListener("click",e=>{e.stopPropagation();speak(p.phrase)});
   function doFlip(){
    flipped=!flipped;
    card.classList.add("thm-flip-mid");
    setTimeout(()=>{
-    card.innerHTML=flipped?cardBackHtml(p):cardFrontHtml(p);
-    if(!flipped)document.getElementById("thmFlipSay").addEventListener("click",e=>{e.stopPropagation();speak(p.phrase)});
+    const showGerman=flipped?!frontIsGerman:frontIsGerman;
+    card.innerHTML=cardSideHtml(p,showGerman);
+    const say=document.getElementById("thmFlipSay");
+    if(say)say.addEventListener("click",e=>{e.stopPropagation();speak(p.phrase)});
     card.classList.remove("thm-flip-mid");
    },160);
   }
@@ -513,6 +521,8 @@
    knIndex++;paintKennenlernenCard();
   });
   if(!isFirst)document.getElementById("thmFlipPrev").addEventListener("click",()=>{knIndex--;paintKennenlernenCard()});
+  document.getElementById("thmDirDe").addEventListener("click",()=>{saveCardDir("de");paintKennenlernenCard()});
+  document.getElementById("thmDirRu").addEventListener("click",()=>{saveCardDir("ru");paintKennenlernenCard()});
   setBack(`← ${topic.title}`,()=>renderList());
  }
  /* Eigener Zwischenschritt nach der letzten Karte: erst die Zusammenfassung aller
