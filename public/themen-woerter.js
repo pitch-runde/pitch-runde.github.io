@@ -606,7 +606,7 @@
     Reserve-Pool (EXTRA_PHRASES) oder lässt sie ganz weg - Agentur statt starrem
     Pflichtprogramm. */
  function renderDayPreview(){
-  const topic=currentTopic(),phrases=getDayPhrases(topic.id,currentDay);
+  const topic=currentTopic(),phrases=getDayPhrases(topic.id,currentDay),overrides=loadOverrides(topic.id,currentDay);
   app().innerHTML=`${stepsHtml(0)}<div class="thm-card">
     <div class="mine-head"><h2 class="mine-sec">Tag ${currentDay+1}: Vorschau</h2>
     <p class="ddd-meta">${esc(dayTheme(topic.id,currentDay))} · Schon mal drüberschauen. Kennst du eine Phrase schon? Dann tauschen.</p></div>
@@ -614,33 +614,28 @@
       <div class="thm-word-head"><b>${esc(ph.phrase)}</b></div>
       <span class="thm-word-meaning">${esc(ph.meaning)}</span>
       ${(ph.words||[]).length?`<ul class="thm-chips">${ph.words.map(wordChip).join("")}</ul>`:""}
-      <button type="button" class="thm-ghost-btn" data-know="${i}">Schon bekannt?</button>
+      <button type="button" class="thm-ghost-btn" data-know="${i}">${overrides[i]?"↺ Zurücktauschen":"Schon bekannt? Tauschen"}</button>
      </div>`).join("")}
     <button type="button" class="draw" id="thmPreviewGo">Weiter zu den Karten</button>
    </div>`;
-  app().querySelectorAll("[data-know]").forEach(b=>b.addEventListener("click",()=>offerSwap(+b.dataset.know)));
+  app().querySelectorAll("[data-know]").forEach(b=>b.addEventListener("click",()=>toggleSwap(+b.dataset.know)));
   document.getElementById("thmPreviewGo").addEventListener("click",()=>{currentStep=1;renderStep()});
   setBack(`← ${topic.title}`,()=>renderList());
  }
- function offerSwap(slotIdx){
-  const topic=currentTopic(),overrides=loadOverrides(topic.id,currentDay),extras=(EXTRA_PHRASES[topic.id]||[])[currentDay]||[];
-  const used=usedExtraIds(topic.id,currentDay),available=shuffleThm(extras.filter(e=>!used.has(e.id))).slice(0,3);
-  const card=document.querySelector(`[data-slot="${slotIdx}"]`);
-  if(!card)return;
-  card.innerHTML=`<p class="ddd-meta"><b>Womit ersetzen?</b></p>
-   ${available.map(e=>`<button type="button" class="thm-day" data-pick="${esc(e.id)}" style="padding:10px 14px">
-     <span class="v-txt"><span class="v-title">${esc(e.phrase)}</span><span class="v-src">${esc(e.meaning)}</span></span>
-    </button>`).join("")}
-   <button type="button" class="thm-ghost-btn" data-pick="none">Einfach weglassen</button>
-   <button type="button" class="thm-ghost-btn" data-pick="cancel">Doch behalten</button>`;
-  card.querySelectorAll("[data-pick]").forEach(b=>b.addEventListener("click",()=>{
-   const pick=b.dataset.pick;
-   if(pick!=="cancel"){
-    overrides[slotIdx]=pick;
-    saveOverrides(topic.id,currentDay,overrides);
-   }
-   renderDayPreview();
-  }));
+ /* Ein Klick tauscht sofort gegen eine zufällige, noch nicht verwendete Reserve-Phrase
+    aus - kein Auswahlmenü. Nochmal klicken tauscht zurück zum Original. */
+ function toggleSwap(slotIdx){
+  const topic=currentTopic(),overrides=loadOverrides(topic.id,currentDay);
+  if(overrides[slotIdx]){
+   delete overrides[slotIdx];
+  }else{
+   const extras=(EXTRA_PHRASES[topic.id]||[])[currentDay]||[],used=usedExtraIds(topic.id,currentDay);
+   const available=extras.filter(e=>!used.has(e.id));
+   if(!available.length)return;
+   overrides[slotIdx]=available[Math.floor(Math.random()*available.length)].id;
+  }
+  saveOverrides(topic.id,currentDay,overrides);
+  renderDayPreview();
  }
  function completeDay(){
   const topic=currentTopic(),completedDays=loadProgress(topic);
