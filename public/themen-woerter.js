@@ -22,6 +22,7 @@
  const ICON_PLANE='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 30 L34 10 L26 34 L20 26 Z" fill="#4a7fc9"/><path d="M8 30 L20 26 L14 36 Z" fill="#7fa0d6"/><path d="M6 14c6-2 10 2 8 7" stroke="#bcd3ee" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>';
  const ICON_BUILDING='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6 L40 16 H8 Z" fill="#c9742f"/><rect x="10" y="18" width="6" height="20" rx="2" fill="#c9742f"/><rect x="21" y="18" width="6" height="20" rx="2" fill="#e0a05c"/><rect x="32" y="18" width="6" height="20" rx="2" fill="#c9742f"/><rect x="8" y="40" width="32" height="4" rx="2" fill="#a85f22"/></svg>';
  const ICON_FILM='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="14" width="36" height="28" rx="3" fill="#6a5acd"/><path d="M6 14 L14 6 H20 L14 14 Z" fill="#8f7fe8"/><path d="M20 14 L28 6 H34 L28 14 Z" fill="#8f7fe8"/><rect x="6" y="14" width="36" height="6" fill="#3f3580"/></svg>';
+ const ICON_OWL='<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="26" rx="16" ry="18" fill="#7a6a53"/><circle cx="17" cy="22" r="6" fill="#fff"/><circle cx="31" cy="22" r="6" fill="#fff"/><circle cx="17" cy="22" r="3" fill="#2c2c2a"/><circle cx="31" cy="22" r="3" fill="#2c2c2a"/><path d="M24 26 L20 32 H28 Z" fill="#d79a2c"/></svg>';
 
  const TOPICS={
   flughafen:{
@@ -143,9 +144,49 @@
      {phrase:"Bitte keine Spoiler, ich hab's noch nicht gesehen!",meaning:"Пожалуйста, без спойлеров, я ещё не видел(а)!",words:[{text:"Spoiler",article:"der",meaning:"спойлер"}]}
     ]
    ]
+  },
+  philosophie:{
+   id:"philosophie",title:"Philosophie",icon:ICON_OWL,
+   days:[
+    [
+     {phrase:"Ich habe mir letztens eine interessante Frage gestellt.",meaning:"Я недавно задал(а) себе интересный вопрос.",words:[{text:"Frage",article:"die",meaning:"вопрос"}]},
+     {phrase:"Hast du schon mal darüber nachgedacht?",meaning:"Ты когда-нибудь думал(а) об этом?",words:[{text:"nachdenken",meaning:"задумываться",tenses:{praesens:"denkt nach",perfekt:"hat nachgedacht"}}]},
+     {phrase:"Darf ich dich was Philosophisches fragen?",meaning:"Можно спросить тебя кое-что философское?",words:[{text:"philosophisch",meaning:"философский"}]},
+     {phrase:"Das beschäftigt mich schon eine Weile.",meaning:"Это занимает меня уже какое-то время.",words:[{text:"beschäftigen",meaning:"занимать (мысли)",tenses:{praesens:"beschäftigt",perfekt:"hat beschäftigt"}}]},
+     {phrase:"Lass uns mal richtig tief darüber reden.",meaning:"Давай серьёзно об этом поговорим.",words:[{text:"tief",meaning:"глубоко"}]}
+    ],
+    [
+     {phrase:"Meiner Meinung nach ist das gar nicht so einfach.",meaning:"На мой взгляд, это не так просто.",words:[{text:"Meinung",article:"die",meaning:"мнение"}]},
+     {phrase:"Ich sehe das etwas anders.",meaning:"Я смотрю на это немного иначе.",words:[{text:"anders",meaning:"иначе"}]},
+     {phrase:"Für mich persönlich bedeutet das vor allem Freiheit.",meaning:"Для меня лично это значит прежде всего свободу.",words:[{text:"bedeuten",meaning:"значить",tenses:{praesens:"bedeutet",perfekt:"hat bedeutet"}}]},
+     {phrase:"Ich bin mir da nicht so sicher.",meaning:"Я в этом не так уверен(а).",words:[{text:"sicher",meaning:"уверенный"}]},
+     {phrase:"Ehrlich gesagt, habe ich keine klare Antwort darauf.",meaning:"Честно говоря, у меня нет чёткого ответа на это.",words:[{text:"klar",meaning:"чёткий, ясный"}]}
+    ],
+    [
+     {phrase:"Da muss ich dir widersprechen.",meaning:"Тут я должен(должна) тебе возразить.",words:[{text:"widersprechen",meaning:"возражать",tenses:{praesens:"widerspricht",perfekt:"hat widersprochen"}}]},
+     {phrase:"Das sehe ich genauso.",meaning:"Я вижу это точно так же.",words:[{text:"genauso",meaning:"точно так же"}]},
+     {phrase:"Irgendwie überzeugt mich das nicht.",meaning:"Меня это как-то не убеждает.",words:[{text:"überzeugen",meaning:"убеждать",tenses:{praesens:"überzeugt",perfekt:"hat überzeugt"}}]},
+     {phrase:"Da ist was Wahres dran.",meaning:"В этом есть доля правды.",words:[{text:"wahr",meaning:"правдивый"}]},
+     {phrase:"Lass es mich anders erklären.",meaning:"Дай объясню по-другому.",words:[{text:"erklären",meaning:"объяснять",tenses:{praesens:"erklärt",perfekt:"hat erklärt"}}]}
+    ],
+    [
+     {phrase:"Was gibt deinem Leben eigentlich einen Sinn?",meaning:"Что на самом деле придаёт смысл твоей жизни?",words:[{text:"Sinn",article:"der",meaning:"смысл"}]},
+     {phrase:"Glaubst du an das Schicksal?",meaning:"Ты веришь в судьбу?",words:[{text:"Schicksal",article:"das",meaning:"судьба"}]},
+     {phrase:"Ich frage mich manchmal, was nach dem Tod kommt.",meaning:"Я иногда задумываюсь, что будет после смерти.",words:[{text:"Tod",article:"der",meaning:"смерть"}]},
+     {phrase:"Freiheit bedeutet für mich, Entscheidungen treffen zu können.",meaning:"Свобода для меня значит возможность принимать решения.",words:[{text:"Freiheit",article:"die",meaning:"свобода"}]},
+     {phrase:"Manche Dinge versteht man erst später im Leben.",meaning:"Некоторые вещи понимаешь только позже в жизни.",words:[{text:"verstehen",meaning:"понимать",tenses:{praesens:"versteht",perfekt:"hat verstanden"}}]}
+    ],
+    [
+     {phrase:"Kannst du das genauer erklären?",meaning:"Можешь объяснить это подробнее?",words:[{text:"genauer",meaning:"подробнее"}]},
+     {phrase:"Was meinst du damit genau?",meaning:"Что именно ты имеешь в виду?",words:[{text:"meinen",meaning:"иметь в виду",tenses:{praesens:"meint",perfekt:"hat gemeint"}}]},
+     {phrase:"Das ist ein guter Punkt.",meaning:"Это хорошая мысль/довод.",words:[{text:"Punkt",article:"der",meaning:"мысль, довод"}]},
+     {phrase:"Worauf willst du eigentlich hinaus?",meaning:"К чему ты вообще клонишь?",words:[{text:"hinauswollen",meaning:"клонить к чему-то"}]},
+     {phrase:"Jetzt wird's richtig spannend.",meaning:"Вот теперь становится по-настоящему интересно.",words:[{text:"spannend",meaning:"интересный, захватывающий"}]}
+    ]
+   ]
   }
  };
- const TOPIC_ORDER=["flughafen","amt","kino"];
+ const TOPIC_ORDER=["flughafen","amt","kino","philosophie"];
  window.UEBEN_TOPIC_TITLES=Object.fromEntries(TOPIC_ORDER.map(id=>[id,TOPICS[id].title])); /* für srcTitle() in Mein Bereich (Lernliste) */
 
  /* Jeder Tag hat ein eigenes Unterthema (nicht nur "Tag 1", "Tag 2") - zeigt sich in
@@ -154,7 +195,8 @@
  const DAY_THEMES={
   flughafen:["Registrierung / Check-in","Sicherheitskontrolle","Gate / Boarding","An Bord","Ankunft / Gepäckausgabe"],
   amt:["Termin vereinbaren","Unterlagen / Dokumente","Aufenthaltstitel","Arbeitslosmeldung","Nachfrage / Beschwerde"],
-  kino:["Einen Film auswählen","Im Kino","Nach dem Film / Meinung sagen","Genres und Vorlieben","Streaming zuhause"]
+  kino:["Einen Film auswählen","Im Kino","Nach dem Film / Meinung sagen","Genres und Vorlieben","Streaming zuhause"],
+  philosophie:["Ein Gespräch beginnen","Eigene Meinung ausdrücken","Widersprechen / zustimmen","Sinn des Lebens / große Fragen","Nachfragen und vertiefen"]
  };
  function dayTheme(topicId,dayIdx){return (DAY_THEMES[topicId]||[])[dayIdx]||""}
 
@@ -242,6 +284,33 @@
     {id:"kino:4:x1",phrase:"Die neue Staffel erscheint erst nächstes Jahr.",meaning:"Новый сезон выйдет только в следующем году.",words:[{text:"erscheinen",meaning:"выходить (о сериале/фильме)",tenses:{praesens:"erscheint",perfekt:"ist erschienen"}}]},
     {id:"kino:4:x2",phrase:"Ich schaue meistens mit deutschen Untertiteln.",meaning:"Я обычно смотрю с немецкими субтитрами.",words:[{text:"Untertitel",article:"die",meaning:"субтитры"}]}
    ]
+  ],
+  philosophie:[
+   [
+    {id:"philosophie:0:x0",phrase:"Ich lese gerade ein Buch über Philosophie.",meaning:"Я сейчас читаю книгу по философии.",words:[{text:"Buch",article:"das",meaning:"книга"}]},
+    {id:"philosophie:0:x1",phrase:"Manche Fragen haben keine eindeutige Antwort.",meaning:"На некоторые вопросы нет однозначного ответа.",words:[{text:"eindeutig",meaning:"однозначный"}]},
+    {id:"philosophie:0:x2",phrase:"Lass uns das mal von einer anderen Seite betrachten.",meaning:"Давай посмотрим на это с другой стороны.",words:[{text:"betrachten",meaning:"рассматривать",tenses:{praesens:"betrachtet",perfekt:"hat betrachtet"}}]}
+   ],
+   [
+    {id:"philosophie:1:x0",phrase:"Ich kann das nicht so pauschal sagen.",meaning:"Я не могу сказать это так обобщённо.",words:[{text:"pauschal",meaning:"обобщённо"}]},
+    {id:"philosophie:1:x1",phrase:"Jeder sieht das wohl anders.",meaning:"Каждый, наверное, видит это по-своему.",words:[{text:"jeder",meaning:"каждый"}]},
+    {id:"philosophie:1:x2",phrase:"Das hängt stark vom Kontext ab.",meaning:"Это сильно зависит от контекста.",words:[{text:"abhängen",meaning:"зависеть",tenses:{praesens:"hängt ab",perfekt:"hat abgehangen"}}]}
+   ],
+   [
+    {id:"philosophie:2:x0",phrase:"Das kommt drauf an, wie man es betrachtet.",meaning:"Это зависит от того, как на это смотреть.",words:[{text:"ankommen auf",meaning:"зависеть от"}]},
+    {id:"philosophie:2:x1",phrase:"Ich stimme dir nur teilweise zu.",meaning:"Я согласен(на) с тобой лишь частично.",words:[{text:"zustimmen",meaning:"соглашаться",tenses:{praesens:"stimmt zu",perfekt:"hat zugestimmt"}}]},
+    {id:"philosophie:2:x2",phrase:"Lass uns beim Thema bleiben.",meaning:"Давай останемся в рамках темы.",words:[{text:"Thema",article:"das",meaning:"тема"}]}
+   ],
+   [
+    {id:"philosophie:3:x0",phrase:"Ich glaube nicht an Zufälle.",meaning:"Я не верю в случайности.",words:[{text:"Zufall",article:"der",meaning:"случайность"}]},
+    {id:"philosophie:3:x1",phrase:"Für mich zählt vor allem die Gegenwart.",meaning:"Для меня важнее всего настоящее.",words:[{text:"Gegenwart",article:"die",meaning:"настоящее (время)"}]},
+    {id:"philosophie:3:x2",phrase:"Manche Dinge versteht man erst später im Leben.",meaning:"Некоторые вещи понимаешь только позже в жизни.",words:[{text:"später",meaning:"позже"}]}
+   ],
+   [
+    {id:"philosophie:4:x0",phrase:"Erzähl mir mehr darüber.",meaning:"Расскажи мне об этом больше.",words:[{text:"erzählen",meaning:"рассказывать",tenses:{praesens:"erzählt",perfekt:"hat erzählt"}}]},
+    {id:"philosophie:4:x1",phrase:"Ich hätte dazu noch eine Frage.",meaning:"У меня есть ещё один вопрос по этому поводу.",words:[{text:"Frage",article:"die",meaning:"вопрос"}]},
+    {id:"philosophie:4:x2",phrase:"Das gibt mir echt zu denken.",meaning:"Это действительно заставляет меня задуматься.",words:[{text:"zu denken geben",meaning:"заставлять задуматься"}]}
+   ]
   ]
  };
 
@@ -286,6 +355,18 @@
     ru:"«Какие фильмы тебе нравятся больше всего?» — спрашивает Том. «Я больше люблю комедии, чем ужасы», — говорит Нина. «Научная фантастика меня не особо интересует. А документальные фильмы я обычно нахожу скучными». — «Я люблю фильмы по реальной истории», — говорит Том."},
    {text:`„Welche {{Serie}} schaust du gerade?", fragt Mia. „Ich habe die ganze {{Staffel}} an einem Abend gesehen", sagt Ben. „Kannst du mir das {{Passwort}} für Netflix geben?" – „Klar. Aber ich bin noch nicht bis zum Ende {{gekommen}} – bitte keine {{Spoiler}}!"`,
     ru:"«Какой сериал ты сейчас смотришь?» — спрашивает Миа. «Я посмотрел весь сезон за один вечер», — говорит Бен. «Можешь дать мне пароль от Netflix?» — «Конечно. Но я ещё не дошёл до конца — пожалуйста, без спойлеров!»"}
+  ],
+  philosophie:[
+   {text:`Jonas trifft seinen Freund im Café. „Ich habe mir letztens eine interessante {{Frage}} gestellt", sagt er. „Hast du schon mal darüber {{nachgedacht}}, was Glück eigentlich bedeutet?" Sein Freund lacht: „Darf ich dich was {{Philosophisches}} fragen?" – „Klar, das {{beschäftigt}} mich schon eine Weile." – „Dann lass uns mal richtig {{tief}} darüber reden."`,
+    ru:"Йонас встречает друга в кафе. «Я недавно задал себе интересный вопрос», — говорит он. «Ты когда-нибудь думал о том, что такое счастье?» Друг смеётся: «Можно спросить тебя кое-что философское?» — «Конечно, это занимает меня уже какое-то время». — «Тогда давай серьёзно об этом поговорим»."},
+   {text:`„Meiner {{Meinung}} nach ist das gar nicht so einfach", sagt Lena. Tom nickt: „Ich sehe das etwas {{anders}}." – „Für mich persönlich {{bedeutet}} das vor allem Freiheit." Tom überlegt: „Ich bin mir da nicht so {{sicher}}. Ehrlich gesagt, habe ich keine {{klare}} Antwort darauf."`,
+    ru:"«На мой взгляд, это не так просто», — говорит Лена. Том кивает: «Я смотрю на это немного иначе». — «Для меня лично это значит прежде всего свободу». Том размышляет: «Я в этом не так уверен. Честно говоря, у меня нет чёткого ответа на это»."},
+   {text:`„Da muss ich dir {{widersprechen}}", sagt Anna. „Das sehe ich {{genauso}}", antwortet Ben überraschend. „Irgendwie {{überzeugt}} mich das trotzdem nicht ganz." – „Na gut, da ist was {{Wahres}} dran. Lass es mich anders {{erklären}}."`,
+    ru:"«Тут я должна тебе возразить», — говорит Анна. «Я вижу это точно так же», — неожиданно отвечает Бен. «Но меня это всё равно как-то не убеждает». — «Ну хорошо, в этом есть доля правды. Дай объясню по-другому»."},
+   {text:`„Was gibt deinem Leben eigentlich einen {{Sinn}}?", fragt Mara. „Gute Frage. Glaubst du an das {{Schicksal}}?" – „Ich frage mich manchmal, was nach dem {{Tod}} kommt", sagt Paul leise. „Für mich bedeutet {{Freiheit}} vor allem, Entscheidungen treffen zu können."`,
+    ru:"«Что на самом деле придаёт смысл твоей жизни?» — спрашивает Мара. «Хороший вопрос. Ты веришь в судьбу?» — «Я иногда задумываюсь, что будет после смерти», — тихо говорит Пауль. «Для меня свобода значит прежде всего возможность принимать решения»."},
+   {text:`„Kannst du das {{genauer}} erklären?", fragt Nina. „Was {{meinst}} du damit genau?" – „Das ist ein guter {{Punkt}}", sagt Felix. „Aber worauf willst du eigentlich {{hinaus}}?" – „Jetzt wird's richtig spannend!"`,
+    ru:"«Можешь объяснить это подробнее?» — спрашивает Нина. «Что именно ты имеешь в виду?» — «Это хорошая мысль», — говорит Феликс. «Но к чему ты вообще клонишь?» — «Вот теперь становится по-настоящему интересно!»"}
   ]
  };
 
