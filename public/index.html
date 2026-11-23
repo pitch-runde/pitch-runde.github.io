@@ -1590,6 +1590,8 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
     .thm-day{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--soft,#f5f6fb);border:0;border-radius:12px;padding:14px;font:inherit;cursor:pointer}
     .thm-homework-card{background:var(--blue,#d6def2);margin-bottom:16px}
     .thm-homework-card .thm-day-dot{background:var(--ink,#1c2340);color:#fff}
+    .thm-day-ghost{background:transparent;border:2px dashed #d4d2cc}
+    .thm-day-ghost .thm-topic-thumb{display:grid;place-items:center;font-size:22px;color:var(--muted,#5c6172);background:var(--soft,#f5f6fb);border-radius:12px}
     .thm-day-choice{flex-direction:column;align-items:stretch;gap:12px;cursor:default}
     .thm-choice-head{display:flex;align-items:center;gap:14px}
     .thm-choice-row{display:flex;gap:8px}
@@ -2765,7 +2767,7 @@ paintWhere();paintAll();
 })();
 </script>
 <script src="ueben-ddd.js"></script>
-<script src="themen-woerter.js?v=2026-11-23e"></script>
+<script src="themen-woerter.js?v=2026-11-23h"></script>
 <script>document.querySelector(".fan").addEventListener("click",()=>{const b=document.getElementById("drawBtn");if(!b.disabled)b.click()});</script>
 
 

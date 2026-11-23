@@ -496,14 +496,43 @@
      <span class="v-txt"><span class="v-title">${esc(t.title)}</span><span class="v-src">${label}</span></span>
     </button>`;
   }).join("");
-  app().innerHTML=`<h2 class="mine-sec">Wörter nach Themen</h2>${homeworkCard}<div class="thm-days">${rows}</div>`;
+  app().innerHTML=`<h2 class="mine-sec">Wörter nach Themen</h2>${homeworkCard}<div class="thm-days">${rows}
+    <button type="button" class="thm-day thm-day-ghost" id="thmCustomTopicBtn">
+     <span class="thm-topic-thumb">+</span>
+     <span class="v-txt"><span class="v-title">Eigenes Thema</span><span class="v-src">Schreib ein Thema, das dich interessiert</span></span>
+    </button>
+   </div>`;
   app().querySelectorAll("[data-topic]").forEach(b=>b.addEventListener("click",()=>openTopic(b.dataset.topic)));
   const homeworkBtn=document.getElementById("thmHomeworkBtn");
   if(homeworkBtn)homeworkBtn.addEventListener("click",()=>renderHomework());
+  document.getElementById("thmCustomTopicBtn").addEventListener("click",()=>renderCustomTopicForm());
   setBack("← Üben",()=>{
    document.getElementById("themenBlock").hidden=true;
    const groups=document.getElementById("uebenGroups");if(groups)groups.hidden=false;
   });
+ }
+ /* UI-Platzhalter: Formular ist schon da, generiert aber noch nichts - braucht
+    einen echten LLM-API-Zugang (wie das KI-Prüfungsgespräch, siehe EXAM_SCRIPTS). */
+ function renderCustomTopicForm(){
+  app().innerHTML=`<div class="thm-card">
+    <div class="mine-head"><h2 class="mine-sec">Eigenes Thema</h2>
+    <p class="ddd-meta">Schreib ein Thema, über das du gern auf Deutsch sprechen können möchtest - z. B. Kino, Philosophie, Sport.</p></div>
+    <form class="ddd-recall-row" id="thmCustomForm">
+     <label for="thmCustomInput" class="sr">Thema</label>
+     <input id="thmCustomInput" type="text" autocomplete="off" maxlength="60" placeholder="z. B. Philosophie">
+     <button type="submit" class="draw">Generieren</button>
+    </form>
+    <div class="thm-word-card" id="thmCustomResult" hidden></div>
+   </div>`;
+  const form=document.getElementById("thmCustomForm"),input=document.getElementById("thmCustomInput"),result=document.getElementById("thmCustomResult");
+  form.addEventListener("submit",e=>{
+   e.preventDefault();
+   const topic=(input.value||"").trim();
+   result.hidden=false;
+   result.innerHTML=`<b>„${esc(topic||"Dein Thema")}" – bald verfügbar</b>
+    <p class="ddd-meta">Platzhalter: eigene Themen live zu generieren braucht eine KI-Anbindung, die hier noch fehlt (wie beim KI-Prüfungsgespräch). Bis dahin werden neue Themen von Hand nach festem Muster gebaut.</p>`;
+  });
+  setBack("← Alle Themen",()=>{currentTopicId=null;renderTopicChooser()});
  }
  function renderHomework(){
   isHomeworkMode=true;
