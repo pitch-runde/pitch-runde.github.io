@@ -195,6 +195,267 @@ const DDD_WORDS=[
 ['Würstchen','das','сосиска'],
 ['Plätzchen','das','печенье']
 ];
+
+const GOETHE_RULE_WORDS=[
+['Absender','der','отправитель','a1','er'],
+['Ahnung','die','понятие, предчувствие','a2','ung'],
+['Anmeldung','die','регистрация','a1','ung'],
+['Anrufbeantworter','der','автоответчик','a1','er'],
+['Apartment','das','апартаменты','a1','ment'],
+['Ausbildung','die','профобучение','a2','ung'],
+['Ausländer','der','иностранец','a1','er'],
+['Ausstellung','die','выставка','a2','ung'],
+['Babysitter','der','няня','a2','er'],
+['Bewerbung','die','заявка на работу','a2','ung'],
+['Bruder','der','брат','a1','er'],
+['Brötchen','das','булочка','a1','chen'],
+['Bäckerei','die','пекарня','a1','ei'],
+['Computer','der','компьютер','a1','er'],
+['Datei','die','файл','a2','ei'],
+['Datum','das','дата','a1','um'],
+['Doktor','der','доктор','a1','or'],
+['Drucker','der','принтер','a1','er'],
+['Einkaufszentrum','das','торговый центр','a2','um'],
+['Einladung','die','приглашение','a1','ung'],
+['Empfänger','der','получатель','a1','er'],
+['Entschuldigung','die','извинение','a1','ung'],
+['Erfahrung','die','опыт','a2','ung'],
+['Ermäßigung','die','скидка','a2','ung'],
+['Fahrer','der','водитель','a1','er'],
+['Familie','die','семья','a1','ie'],
+['Fehler','der','ошибка','a1','er'],
+['Fernseher','der','телевизор','a2','er'],
+['Freundin','die','подруга','a2','in'],
+['Führung','die','экскурсия, руководство','a1','ung'],
+['Großvater','der','дедушка','a1','er'],
+['Halbpension','die','полупансион','a1','sion'],
+['Hamburger','der','гамбургер','a2','er'],
+['Heizung','die','отопление','a2','ung'],
+['Hunger','der','голод','a1','er'],
+['Hähnchen','das','курица (жареная)','a1','chen'],
+['Information','die','информация','a1','tion'],
+['Instrument','das','инструмент','a2','ment'],
+['Journalistin','die','журналистка','b1','in'],
+['Kalender','der','календарь','a2','er'],
+['Keller','der','подвал','a2','er'],
+['Kellner','der','официант','b1','er'],
+['Kellnerin','die','официантка','b1','in'],
+['Kennzeichen','das','номерной знак','b1','chen'],
+['Kleidung','die','одежда','a1','ung'],
+['Koffer','der','чемодан','a1','er'],
+['Kollegin','die','коллега','b1','in'],
+['Kopie','die','копия','b1','ie'],
+['Kopierer','der','копир','b1','er'],
+['Korridor','der','коридор','b1','or'],
+['Krankenpfleger','der','медбрат','b1','er'],
+['Krankheit','die','болезнь','a2','heit'],
+['Kreuzung','die','перекрёсток','a2','ung'],
+['Kugelschreiber','der','шариковая ручка','a1','er'],
+['Kundin','die','клиентка','b1','in'],
+['Kursleiter','der','руководитель курса','b1','er'],
+['Kursleiterin','die','руководительница курса','b1','in'],
+['Käufer','der','покупатель','b1','er'],
+['Käuferin','die','покупательница','b1','in'],
+['Köchin','die','повариха','b1','in'],
+['Körper','der','тело','a2','er'],
+['Kündigung','die','увольнение','b1','ung'],
+['Künstler','der','художник','b1','er'],
+['Künstlerin','die','художница','b1','in'],
+['Landschaft','die','пейзаж','a2','schaft'],
+['Landung','die','посадка','b1','ung'],
+['Laster','der','грузовик','b1','er'],
+['Lautsprecher','der','динамик','b1','er'],
+['Lehrer','der','учитель','a1','er'],
+['Lehrling','der','ученик на производстве','b1','ling'],
+['Leistung','die','достижение, услуга','b1','ung'],
+['Leitung','die','руководство, линия','b1','ung'],
+['Lerner','der','учащийся','b1','er'],
+['Lernerin','die','учащаяся','b1','in'],
+['Leser','der','читатель','b1','er'],
+['Lieferung','die','доставка','b1','ung'],
+['Linie','die','линия','b1','ie'],
+['Lösung','die','решение','a1','ung'],
+['Mahnung','die','напоминание (о долге)','b1','ung'],
+['Maler','der','маляр, живописец','b1','er'],
+['Mannschaft','die','команда','a2','schaft'],
+['Mechaniker','der','механик','b1','er'],
+['Medikament','das','лекарство','a2','ment'],
+['Mehrheit','die','большинство','b1','heit'],
+['Meinung','die','мнение','a2','ung'],
+['Meister','der','мастер','b1','er'],
+['Meldung','die','сообщение','b1','ung'],
+['Metzger','der','мясник','b1','er'],
+['Mieter','der','арендатор','b1','er'],
+['Minderheit','die','меньшинство','b1','heit'],
+['Mitarbeiter','der','сотрудник','a2','er'],
+['Mitarbeiterin','die','сотрудница','b1','in'],
+['Monitor','der','монитор','b1','or'],
+['Motor','der','двигатель','a2','or'],
+['Motorroller','der','мопед','a2','er'],
+['Museum','das','музей','a2','um'],
+['Musiker','der','музыкант','b1','er'],
+['Musikerin','die','музыкантша','b1','in'],
+['Mädchen','das','девочка','a1','chen'],
+['Möglichkeit','die','возможность','b1','keit'],
+['Neuigkeit','die','новость','b1','keit'],
+['Nichtraucher','der','некурящий','b1','er'],
+['Operation','die','операция','b1','tion'],
+['Ordination','die','приёмная врача','b1','tion'],
+['Ordner','der','папка','b1','er'],
+['Ordnung','die','порядок','a1','ung'],
+['Paradeiser','der','помидор','b1','er'],
+['Partner','der','партнёр','a1','er'],
+['Partnerin','die','партнёрша','a2','in'],
+['Passagier','der','пассажир','b1','er'],
+['Passagierin','die','пассажирка','b1','in'],
+['Patientin','die','пациентка','b1','in'],
+['Pension','die','пансион, пенсия','b1','sion'],
+['Pensionistin','die','пенсионерка','b1','in'],
+['Pfleger','der','санитар','b1','er'],
+['Pflegerin','die','санитарка','b1','in'],
+['Planung','die','планирование','b1','ung'],
+['Politiker','der','политик','b1','er'],
+['Politikerin','die','политик','b1','in'],
+['Polizei','die','полиция','a1','ei'],
+['Polizistin','die','полицейская','b1','in'],
+['Portion','die','порция','a2','tion'],
+['Praktikantin','die','стажёрка','b1','in'],
+['Praktikum','das','стажировка','a1','um'],
+['Professor','der','профессор','b1','or'],
+['Profisportler','der','профессиональный спортсмен','b1','er'],
+['Präsentation','die','презентация','b1','tion'],
+['Prüfung','die','экзамен','a1','ung'],
+['Pullover','der','свитер','a2','er'],
+['Pöstler','der','почтальон','b1','er'],
+['Qualifikation','die','квалификация','b1','tion'],
+['Quittung','die','квитанция','b1','ung'],
+['Radfahrer','der','велосипедист','b1','er'],
+['Raucher','der','курильщик','b1','er'],
+['Reaktion','die','реакция','b1','tion'],
+['Rechner','der','калькулятор','b1','er'],
+['Rechnung','die','счёт','a1','ung'],
+['Reinigung','die','химчистка, уборка','a2','ung'],
+['Reiseführer','der','путеводитель','a2','er'],
+['Rentner','der','пенсионер','a2','er'],
+['Reporter','der','репортёр','b1','er'],
+['Reservierung','die','бронирование','b1','ung'],
+['Rezeption','die','ресепшн','a1','tion'],
+['Richter','der','судья','b1','er'],
+['Richtung','die','направление','b1','ung'],
+['Schalter','der','стойка, выключатель','a1','er'],
+['Schauspieler','der','актёр','b1','er'],
+['Schauspielerin','die','актриса','b1','in'],
+['Scheidung','die','развод','b1','ung'],
+['Schriftsteller','der','писатель','b1','er'],
+['Schwangerschaft','die','беременность','b1','schaft'],
+['Schwierigkeit','die','трудность','b1','keit'],
+['Schüler','der','ученик','a1','er'],
+['Sehenswürdigkeit','die','достопримечательность','a1','keit'],
+['Sender','der','передатчик, телеканал','b1','er'],
+['Sendung','die','передача','a2','ung'],
+['Serie','die','сериал','b1','ie'],
+['Sicherheit','die','безопасность','b1','heit'],
+['Sieger','der','победитель','b1','er'],
+['Siegerin','die','победительница','b1','in'],
+['Situation','die','ситуация','a2','tion'],
+['Sozialarbeiter','der','социальный работник','b1','er'],
+['Sozialarbeiterin','die','социальная работница','b1','in'],
+['Spezialistin','die','специалистка','b1','in'],
+['Spieler','der','игрок','b1','er'],
+['Spielerin','die','игрок','b1','in'],
+['Sportler','der','спортсмен','b1','er'],
+['Sportlerin','die','спортсменка','b1','in'],
+['Station','die','станция, отделение','b1','tion'],
+['Stecker','der','вилка (электр.)','b1','er'],
+['Stimmung','die','настроение','b1','ung'],
+['Stipendium','das','стипендия','a2','um'],
+['Studentin','die','студентка','b1','in'],
+['Studie','die','исследование','b1','ie'],
+['Studium','das','учёба (в вузе)','a1','um'],
+['Störung','die','помеха','b1','ung'],
+['Sänger','der','певец','b1','er'],
+['Sängerin','die','певица','b1','in'],
+['Technologie','die','технология','b1','ie'],
+['Teilnehmer','der','участник','b1','er'],
+['Teilnehmerin','die','участница','b1','in'],
+['Teller','der','тарелка','a2','er'],
+['Terminkalender','der','ежедневник','b1','er'],
+['Theorie','die','теория','b1','ie'],
+['Therapie','die','терапия','b1','ie'],
+['Touristin','die','туристка','b1','in'],
+['Tradition','die','традиция','b1','tion'],
+['Trainer','der','тренер','b1','er'],
+['Trainerin','die','тренер','b1','in'],
+['Trennung','die','расставание','b1','ung'],
+['Täter','der','преступник','b1','er'],
+['Täterin','die','преступница','b1','in'],
+['Tätigkeit','die','деятельность','b1','keit'],
+['Umgebung','die','окрестности','b1','ung'],
+['Umleitung','die','объезд','b1','ung'],
+['Umweltverschmutzung','die','загрязнение окружающей среды','b1','ung'],
+['Unterhaltung','die','развлечение','b1','ung'],
+['Unternehmer','der','предприниматель','b1','er'],
+['Unternehmerin','die','предпринимательница','b1','in'],
+['Unterstützung','die','поддержка','b1','ung'],
+['Untersuchung','die','обследование','b1','ung'],
+['Vater','der','отец','a1','er'],
+['Verabredung','die','договорённость, свидание','b1','ung'],
+['Veranstaltung','die','мероприятие','a2','ung'],
+['Verbindung','die','связь, соединение','b1','ung'],
+['Verbrecher','der','преступник','b1','er'],
+['Verbrecherin','die','преступница','b1','in'],
+['Verkehrszeichen','das','дорожный знак','b1','chen'],
+['Verkäufer','der','продавец','a1','er'],
+['Verletzung','die','травма','b1','ung'],
+['Verlierer','der','проигравший','b1','er'],
+['Verliererin','die','проигравшая','b1','in'],
+['Vermieter','der','арендодатель','a1','er'],
+['Vermieterin','die','арендодательница','b1','in'],
+['Vermietung','die','сдача в аренду','b1','ung'],
+['Vermittlung','die','посредничество','b1','ung'],
+['Versammlung','die','собрание','b1','ung'],
+['Versicherung','die','страховка','b1','ung'],
+['Verspätung','die','опоздание','a2','ung'],
+['Vertreter','der','представитель','b1','er'],
+['Vertreterin','die','представительница','b1','in'],
+['Vertretung','die','замена, представительство','b1','ung'],
+['Verwaltung','die','администрация','b1','ung'],
+['Visum','das','виза','b1','um'],
+['Voraussetzung','die','предпосылка','b1','ung'],
+['Vorbereitung','die','подготовка','b1','ung'],
+['Vorstellung','die','представление','b1','ung'],
+['Wahrheit','die','правда','b1','heit'],
+['Wanderung','die','поход','b1','ung'],
+['Wecker','der','будильник','b1','er'],
+['Weiterbildung','die','повышение квалификации','b1','ung'],
+['Werbung','die','реклама','b1','ung'],
+['Wiederholung','die','повторение','b1','ung'],
+['Wirkung','die','эффект','b1','ung'],
+['Wirtin','die','хозяйка','b1','in'],
+['Wissenschaft','die','наука','b1','schaft'],
+['Wissenschaftler','der','учёный','b1','er'],
+['Wissenschaftlerin','die','учёная','b1','in'],
+['Wohnung','die','квартира','a1','ung'],
+['Zahlung','die','оплата','b1','ung'],
+['Zeichen','das','знак','b1','chen'],
+['Zeichnung','die','рисунок','b1','ung'],
+['Zeitung','die','газета','a1','ung'],
+['Zentrum','das','центр','a2','um'],
+['Zeugin','die','свидетельница','b1','in'],
+['Zuhörer','der','слушатель','b1','er'],
+['Zuhörerin','die','слушательница','b1','in'],
+['Zuschauer','der','зритель','b1','er'],
+['Zustimmung','die','согласие','b1','ung'],
+['Übernachtung','die','ночёвка','b1','ung'],
+['Überraschung','die','сюрприз','b1','ung'],
+['Übersetzer','der','переводчик','b1','er'],
+['Übersetzerin','die','переводчица','b1','in'],
+['Übersetzung','die','перевод','a2','ung'],
+['Überweisung','die','денежный перевод','b1','ung'],
+['Überzeugung','die','убеждение','b1','ung'],
+['Übung','die','упражнение','b1','ung']
+];
+
 /* Üben: Der, die oder das? — eigenständiges Quiz, nutzt die .qz-*-Styles der Haupt-App mit.
    UEBEN_UNLOCKED ist der Platzhalter für den echten Bezahlstatus (noch nicht angebunden). */
 (function(){
@@ -203,10 +464,13 @@ const DDD_WORDS=[
  const ROOMS=["der","die","das"];
  function shuffleDdd(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
- /* ---------- Gruppen nach Endungs-Regel: nicht jedes Wort hat eine zuverlässige
-    Regel (bei diesen 195 Alltagswörtern sind es nur ~44 von 195 - der Rest ist
-    "einfach auswendig lernen", und das bleibt ehrlich auch so im UI). Reihenfolge
-    ist bewusst: spezifischere Endungen vor der generischen "-er". ---------- */
+ /* ---------- Gruppen nach Endungs-Regel, jetzt auf Basis der echten
+    Goethe-Institut-Wortlisten (A1/A2/B1, aus den offiziellen Prüfungs-Wortlisten
+    extrahiert - siehe GOETHE_RULE_WORDS oben). Von 1074 Substantiven A1-B1 haben
+    genau 257 eine zuverlässige Endungs-Regel, 817 nicht - das bleibt ehrlich im UI
+    sichtbar, auch wenn die 817 noch nicht einzeln als Übung spielbar sind (noch
+    nicht übersetzt). Reihenfolge der Regeln ist bewusst: spezifischere Endungen
+    vor der generischen "-er". ---------- */
  const GENDER_RULES=[
   {suffix:"chen",gender:"das",label:"-chen",hint:"Verkleinerungsform, fast immer das"},
   {suffix:"lein",gender:"das",label:"-lein",hint:"Verkleinerungsform, fast immer das"},
@@ -231,6 +495,17 @@ const DDD_WORDS=[
   for(const r of GENDER_RULES)if(w.endsWith(r.suffix)&&article===r.gender)return r;
   return null;
  }
+ /* GOETHE_RULE_WORDS in DDD_WORDS-Format überführen (ohne Level/Regel-Spalte,
+    die behalten wir separat in LEVEL_BY_WORD) und ins Haupt-Wortfeld mischen,
+    damit "Alle Wörter" auch davon profitiert - Duplikate (Wort schon in den
+    195 Alltagswörtern) werden übersprungen. */
+ const LEVEL_BY_WORD={};
+ GOETHE_RULE_WORDS.forEach(([word,,,level])=>{LEVEL_BY_WORD[word]=level});
+ const existingWords=new Set(DDD_WORDS.map(w=>w[0]));
+ GOETHE_RULE_WORDS.forEach(([word,article,meaning])=>{
+  if(!existingWords.has(word)){DDD_WORDS.push([word,article,meaning]);existingWords.add(word)}
+ });
+ const TOTAL_NOUNS_A1_B1=1074,TOTAL_WITH_RULE=257,TOTAL_WITHOUT_RULE=TOTAL_NOUNS_A1_B1-TOTAL_WITH_RULE;
  function buildGroups(){
   const groups={},ungrouped=[];
   DDD_WORDS.forEach(entry=>{
@@ -406,6 +681,17 @@ const DDD_WORDS=[
     ehrlich getrennt, weil die meisten Alltagswörter keine Regel haben. */
  function renderGroupChooser(){
   $("dddQuizBlock").hidden=false;
+  const maxN=TOTAL_WITHOUT_RULE;
+  const chartRow=(label,n,dim)=>`<div class="ddd-chart-row${dim?" is-dim":""}">
+    <span class="ddd-chart-label">${esc(label)}</span>
+    <span class="ddd-chart-track"><span class="ddd-chart-bar" style="width:${Math.max(2,n/maxN*100)}%"></span></span>
+    <span class="ddd-chart-n">${n}</span>
+   </div>`;
+  const chart=`<div class="ddd-chart">
+    ${chartRow("ohne Regel",TOTAL_WITHOUT_RULE,true)}
+    ${GENDER_GROUPS.groups.map(g=>chartRow(g.rule.label,g.words.length,false)).join("")}
+   </div>
+   <p class="ddd-meta">${TOTAL_WITHOUT_RULE} von ${TOTAL_NOUNS_A1_B1} Substantiven A1-B1 haben keine zuverlässige Regel - die bleiben vorerst "einfach lernen", nicht als eigene Gruppe spielbar.</p>`;
   const groupRows=GENDER_GROUPS.groups.map(g=>`<button type="button" class="thm-day" data-pool="${esc(g.rule.label)}">
     <span class="thm-day-dot">${g.words.length}</span>
     <span class="v-txt"><span class="v-title">Wörter auf „${esc(g.rule.label)}"</span><span class="v-src">${esc(g.rule.gender)} – ${esc(g.rule.hint)}</span></span>
@@ -415,7 +701,9 @@ const DDD_WORDS=[
     <span class="thm-day-dot">${DDD_WORDS.length}</span>
     <span class="v-txt"><span class="v-title">Alle Wörter (zufällig)</span><span class="v-src">Gemischt, ohne Gruppen</span></span>
    </button>
-   <p class="ddd-meta" style="margin-top:16px">Nach Regel üben – nur Wörter, bei denen die Endung den Artikel verrät:</p>
+   <p class="ddd-meta" style="margin-top:16px"><b>Regel oder nicht?</b> So verteilen sich alle Substantive A1-B1:</p>
+   ${chart}
+   <p class="ddd-meta" style="margin-top:8px">Nach Regel üben – nur Wörter, bei denen die Endung den Artikel verrät:</p>
    ${groupRows}
   `;
   $("dddQuiz").querySelectorAll("[data-pool]").forEach(b=>b.addEventListener("click",()=>{
