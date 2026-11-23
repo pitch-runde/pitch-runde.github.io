@@ -722,60 +722,113 @@ const GOETHE_RULE_WORDS=[
   paint();
   $("dddQuizBlock").scrollIntoView({block:"nearest"});
  }
- /* Erster Schritt: nach Regel üben (die ~44 Wörter mit zuverlässiger Endungs-Regel,
-    gruppiert und mit der Regel erklärt) oder einfach alle 195 Wörter zufällig -
-    ehrlich getrennt, weil die meisten Alltagswörter keine Regel haben. */
- function renderGroupChooser(){
-  $("dddQuizBlock").hidden=false;
-  const maxN=TOTAL_WITHOUT_RULE;
-  const chartRow=(label,n,dim)=>`<div class="ddd-chart-row${dim?" is-dim":""}">
+ /* Reale Zahlen je Niveau aus den Goethe-Wortlisten (A2/B1 jeweils nur die dort
+    NEU hinzukommenden Substantive, nicht kumulativ) - fürs Theorie-Diagramm. */
+ const LEVEL_STATS={a1:{total:305,withRule:46},a2:{total:255,withRule:41},b1:{total:514,withRule:170}};
+ const LEVEL_LABELS={a1:"A1",a2:"A2",b1:"B1"};
+ function wordLevel(word){return LEVEL_BY_WORD[word]||null}
+ let praxisLevel="alle",praxisMode="alle";
+ function chartRow(label,n,max,dim){
+  return `<div class="ddd-chart-row${dim?" is-dim":""}">
     <span class="ddd-chart-label">${esc(label)}</span>
-    <span class="ddd-chart-track"><span class="ddd-chart-bar" style="width:${Math.max(2,n/maxN*100)}%"></span></span>
+    <span class="ddd-chart-track"><span class="ddd-chart-bar" style="width:${Math.max(2,n/max*100)}%"></span></span>
     <span class="ddd-chart-n">${n}</span>
    </div>`;
-  const chart=`<div class="ddd-chart">
-    ${chartRow("ohne Regel",TOTAL_WITHOUT_RULE,true)}
-    ${GENDER_GROUPS.groups.map(g=>chartRow(g.rule.label,g.words.length,false)).join("")}
-   </div>
-   <p class="ddd-meta">${TOTAL_WITHOUT_RULE} von ${TOTAL_NOUNS_A1_B1} Substantiven A1-B1 haben keine zuverlässige Regel - die bleiben vorerst "einfach lernen", nicht als eigene Gruppe spielbar.</p>`;
-  const groupRows=GENDER_GROUPS.groups.map(g=>`<button type="button" class="thm-day" data-pool="end:${esc(g.rule.label)}">
-    <span class="thm-day-dot">${g.words.length}</span>
-    <span class="v-txt"><span class="v-title">Wörter auf „${esc(g.rule.label)}"</span><span class="v-src">${esc(g.rule.gender)} – ${esc(g.rule.hint)}</span></span>
-   </button>`).join("");
-  const semanticRows=SEMANTIC_GROUPS_RAW.map(g=>`<button type="button" class="thm-day" data-pool="sem:${esc(g.label)}">
-    <span class="thm-day-dot">${g.words.length}</span>
-    <span class="v-txt"><span class="v-title">${esc(g.label)}</span><span class="v-src">${esc(g.gender)} – ${esc(g.hint)}</span></span>
-   </button>`).join("");
+ }
+ /* Einstieg: Praxis (Training) oder Theorie (Zahlen/Regeln) - zwei getrennte Blöcke
+    statt alles auf einem Bildschirm. */
+ function renderModeChooser(){
+  $("dddQuizBlock").hidden=false;
   $("dddQuiz").innerHTML=`
-   <button type="button" class="thm-day" data-pool="all">
-    <span class="thm-day-dot">${DDD_WORDS.length}</span>
-    <span class="v-txt"><span class="v-title">Alle Wörter (zufällig)</span><span class="v-src">Gemischt, ohne Gruppen</span></span>
+   <button type="button" class="thm-day" data-mode="praxis">
+    <span class="thm-topic-thumb">🎯</span>
+    <span class="v-txt"><span class="v-title">Praxis</span><span class="v-src">Üben - alle Wörter, nach Endung oder nach Bedeutung, nach Niveau filterbar</span></span>
    </button>
-   <p class="ddd-meta" style="margin-top:16px"><b>Regel oder nicht?</b> So verteilen sich alle Substantive A1-B1:</p>
-   ${chart}
-   <p class="ddd-meta" style="margin-top:8px">Nach Endung üben – die Endung verrät den Artikel:</p>
-   ${groupRows}
-   <p class="ddd-meta" style="margin-top:16px">Nach Bedeutung üben – schwächerer Hinweis als die Endung, aber ein echter zweiter Anhaltspunkt:</p>
-   ${semanticRows}
+   <button type="button" class="thm-day" data-mode="theorie">
+    <span class="thm-topic-thumb">📊</span>
+    <span class="v-txt"><span class="v-title">Theorie</span><span class="v-src">Zahlen und Regeln je Niveau (A1/A2/B1)</span></span>
+   </button>
   `;
-  $("dddQuiz").querySelectorAll("[data-pool]").forEach(b=>b.addEventListener("click",()=>{
-   const key=b.dataset.pool;
-   if(key==="all"){startPool(DDD_WORDS,"");return}
-   if(key.startsWith("end:")){
-    const label=key.slice(4),g=GENDER_GROUPS.groups.find(g=>g.rule.label===label);
-    if(g)startPool(g.words,`Regel: Wörter auf „${g.rule.label}" sind ${g.rule.hint}.`);
-    return;
-   }
-   if(key.startsWith("sem:")){
-    const label=key.slice(4),g=SEMANTIC_GROUPS_RAW.find(g=>g.label===label);
-    if(g)startPool(g.words,`${g.label}: ${g.hint}.`);
-   }
+  $("dddQuiz").querySelector('[data-mode="praxis"]').addEventListener("click",()=>{praxisLevel="alle";praxisMode="alle";renderPraxis()});
+  $("dddQuiz").querySelector('[data-mode="theorie"]').addEventListener("click",renderTheorie);
+  $("dddQuizBlock").scrollIntoView({block:"nearest"});
+ }
+ /* Praxis: zwei Filter (Niveau, Gruppierung) - die alten 195 Alltagswörter und die
+    67 Bedeutungswörter haben kein Goethe-Niveau, zählen also nur bei "Alle". */
+ function renderPraxis(){
+  $("dddQuizBlock").hidden=false;
+  const levelBtn=(key,label)=>`<button type="button" class="thm-dir-btn${praxisLevel===key?" is-active":""}" data-level="${key}">${esc(label)}</button>`;
+  const modeBtn=(key,label)=>`<button type="button" class="thm-dir-btn${praxisMode===key?" is-active":""}" data-mode="${key}">${esc(label)}</button>`;
+  const inLevel=word=>praxisLevel==="alle"||wordLevel(word)===praxisLevel;
+  let body="";
+  if(praxisMode==="alle"){
+   const pool=DDD_WORDS.filter(w=>inLevel(w[0]));
+   body=`<button type="button" class="thm-day" data-pool="pool">
+     <span class="thm-day-dot">${pool.length}</span>
+     <span class="v-txt"><span class="v-title">Los geht's</span><span class="v-src">Zufällig gemischt</span></span>
+    </button>`;
+   window.__dddPool=pool;
+  } else {
+   const source=praxisMode==="endung"?GENDER_GROUPS.groups.map(g=>({key:`end:${g.rule.label}`,label:`Wörter auf „${g.rule.label}"`,sub:`${g.rule.gender} – ${g.rule.hint}`,words:g.words})):
+    SEMANTIC_GROUPS_RAW.map(g=>({key:`sem:${g.label}`,label:g.label,sub:`${g.gender} – ${g.hint}`,words:g.words}));
+   const rows=source.map(g=>{
+    const filtered=g.words.filter(w=>inLevel(w[0]));
+    if(!filtered.length)return"";
+    return `<button type="button" class="thm-day" data-pool="${esc(g.key)}">
+      <span class="thm-day-dot">${filtered.length}</span>
+      <span class="v-txt"><span class="v-title">${esc(g.label)}</span><span class="v-src">${esc(g.sub)}</span></span>
+     </button>`;
+   }).join("");
+   body=rows||`<p class="ddd-meta">Keine Wörter für diese Kombination - anderes Niveau wählen.</p>`;
+   window.__dddFilteredGroups=source.map(g=>({...g,words:g.words.filter(w=>inLevel(w[0]))}));
+  }
+  $("dddQuiz").innerHTML=`
+   <p class="ddd-meta"><b>Niveau</b></p>
+   <div class="thm-dir-switch">${levelBtn("alle","Alle")}${levelBtn("a1","A1")}${levelBtn("a2","A2")}${levelBtn("b1","B1")}</div>
+   <p class="ddd-meta" style="margin-top:12px"><b>Gruppierung</b></p>
+   <div class="thm-dir-switch">${modeBtn("alle","Alle Wörter")}${modeBtn("endung","Nach Endung")}${modeBtn("bedeutung","Nach Bedeutung")}</div>
+   <div style="margin-top:16px">${body}</div>
+  `;
+  $("dddQuiz").querySelectorAll("[data-level]").forEach(b=>b.addEventListener("click",()=>{praxisLevel=b.dataset.level;renderPraxis()}));
+  $("dddQuiz").querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{praxisMode=b.dataset.mode;renderPraxis()}));
+  const poolBtn=$("dddQuiz").querySelector('[data-pool="pool"]');
+  if(poolBtn)poolBtn.addEventListener("click",()=>startPool(window.__dddPool,praxisLevel==="alle"?"":`Niveau ${LEVEL_LABELS[praxisLevel]}`));
+  $("dddQuiz").querySelectorAll('[data-pool]:not([data-pool="pool"])').forEach(b=>b.addEventListener("click",()=>{
+   const g=(window.__dddFilteredGroups||[]).find(g=>g.key===b.dataset.pool);
+   if(g)startPool(g.words,`${g.label}: ${g.sub}.`);
   }));
+  $("dddQuizBlock").scrollIntoView({block:"nearest"});
+ }
+ /* Theorie: drei Diagramme (A1/A2/B1) statt eines gemeinsamen - zeigt, dass die
+    Regel-Quote je Niveau unterschiedlich ist (B1 z. B. doppelt so hoch wie A1/A2,
+    wegen vieler abstrakter -ung/-heit/-tion-Wörter dort). */
+ function renderTheorie(){
+  $("dddQuizBlock").hidden=false;
+  const levelCharts=["a1","a2","b1"].map(lvl=>{
+   const s=LEVEL_STATS[lvl],pct=Math.round(s.withRule/s.total*100);
+   return `<div class="ddd-word-card">
+     <b>${LEVEL_LABELS[lvl]}</b> – ${s.total} Substantive, ${s.withRule} mit Regel (${pct}%)
+     <div class="ddd-chart">
+      ${chartRow("mit Regel",s.withRule,s.total,false)}
+      ${chartRow("ohne Regel",s.total-s.withRule,s.total,true)}
+     </div>
+    </div>`;
+  }).join("");
+  const endungList=GENDER_GROUPS.groups.map(g=>`<li class="thm-chip"><span class="thm-chip-txt"><b>-${g.rule.label.replace('-','')}</b> – ${esc(g.rule.gender)}, ${esc(g.rule.hint)} (${g.words.length} Wörter)</span></li>`).join("");
+  const semList=SEMANTIC_GROUPS_RAW.map(g=>`<li class="thm-chip"><span class="thm-chip-txt"><b>${esc(g.label)}</b> – ${esc(g.gender)}, ${esc(g.hint)} (${g.words.length} Wörter)</span></li>`).join("");
+  $("dddQuiz").innerHTML=`
+   <p class="ddd-meta"><b>Regel-Quote je Niveau</b> (von den Substantiven, die Goethe-Institut für dieses Niveau listet):</p>
+   ${levelCharts}
+   <p class="ddd-meta" style="margin-top:16px"><b>Regeln nach Endung</b> (stärkster Hinweis):</p>
+   <ul class="thm-chips">${endungList}</ul>
+   <p class="ddd-meta" style="margin-top:16px"><b>Regeln nach Bedeutung</b> (schwächerer, aber echter zweiter Hinweis):</p>
+   <ul class="thm-chips">${semList}</ul>
+  `;
   $("dddQuizBlock").scrollIntoView({block:"nearest"});
  }
  function init(){
   if(!UEBEN_UNLOCKED)return;
-  $("dddStart").addEventListener("click",renderGroupChooser);
+  $("dddStart").addEventListener("click",renderModeChooser);
   $("dddModeDrag").addEventListener("click",()=>setMode("drag"));
   $("dddModeRecall").addEventListener("click",()=>setMode("recall"));
   $("dddQuiz").addEventListener("click",e=>{
