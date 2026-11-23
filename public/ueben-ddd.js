@@ -456,6 +456,183 @@ const GOETHE_RULE_WORDS=[
 ['Übung','die','упражнение','b1','ung']
 ];
 
+const E_ENDING_WORDS=[
+['Adresse','die','адрес','a1'],
+['Anrede','die','обращение (в письме)','a1'],
+['Ansage','die','объявление','a1'],
+['Anzeige','die','объявление (газетное)','a1'],
+['Apotheke','die','аптека','a2'],
+['Aussage','die','высказывание','a1'],
+['Banane','die','банан','a1'],
+['Baustelle','die','стройка','a2'],
+['Birne','die','груша','a1'],
+['Bitte','die','просьба','a1'],
+['Blume','die','цветок','a1'],
+['Bluse','die','блузка','a2'],
+['Bohne','die','фасоль','a2'],
+['Briefmarke','die','почтовая марка','a1'],
+['Brille','die','очки','a2'],
+['Brücke','die','мост','a2'],
+['Chipkarte','die','чип-карта','b1'],
+['Creme','die','крем','a2'],
+['Dame','die','дама','a1'],
+['Durchsage','die','объявление (по громкой связи)','a1'],
+['Dusche','die','душ','a1'],
+['Ecke','die','угол','a1'],
+['Fahrkarte','die','билет (на транспорт)','a1'],
+['Farbe','die','цвет','a1'],
+['Flasche','die','бутылка','a1'],
+['Frage','die','вопрос','a1'],
+['Fremdsprache','die','иностранный язык','b1'],
+['Garage','die','гараж','a2'],
+['Geldbörse','die','кошелёк','a2'],
+['Geschichte','die','история','a2'],
+['Gitarre','die','гитара','a2'],
+['Gruppe','die','группа','a1'],
+['Größe','die','размер','a1'],
+['Halle','die','зал','a1'],
+['Haltestelle','die','остановка','a1'],
+['Hausaufgabe','die','домашнее задание','a1'],
+['Homepage','die','домашняя страница (сайт)','a2'],
+['Hose','die','брюки','a2'],
+['Idee','die','идея','a2'],
+['Jacke','die','куртка','a1'],
+['Jugendherberge','die','молодёжное общежитие','a2'],
+['Kanne','die','кувшин, чайник','b1'],
+['Kantine','die','столовая','b1'],
+['Karotte','die','морковь','b1'],
+['Karriere','die','карьера','b1'],
+['Karte','die','карта, билет','a1'],
+['Kasse','die','касса','a1'],
+['Kassette','die','кассета','b1'],
+['Katastrophe','die','катастрофа','b1'],
+['Katze','die','кошка','a2'],
+['Kerze','die','свеча','b1'],
+['Kette','die','цепочка','a2'],
+['Kirche','die','церковь','a2'],
+['Kiste','die','ящик','b1'],
+['Klasse','die','класс','b1'],
+['Klimaanlage','die','кондиционер','b1'],
+['Kneipe','die','пивная, бар','b1'],
+['Konfitüre','die','джем','b1'],
+['Kontrolle','die','контроль','b1'],
+['Krankenkasse','die','больничная касса','a2'],
+['Kreditkarte','die','кредитная карта','b1'],
+['Krise','die','кризис','b1'],
+['Kurve','die','поворот, изгиб','b1'],
+['Küche','die','кухня','a1'],
+['Küste','die','побережье','b1'],
+['Lampe','die','лампа','a2'],
+['Laune','die','настроение','b1'],
+['Lehrstelle','die','место для обучения (профессии)','b1'],
+['Limonade','die','лимонад','b1'],
+['Lippe','die','губа','b1'],
+['Liste','die','список','b1'],
+['Lüge','die','ложь','a2'],
+['Marmelade','die','варенье','b1'],
+['Maschine','die','машина, механизм','a1'],
+['Menge','die','количество, толпа','a2'],
+['Messe','die','ярмарка','a2'],
+['Methode','die','метод','b1'],
+['Metropole','die','мегаполис','b1'],
+['Miete','die','аренда','a1'],
+['Mitte','die','середина','a1'],
+['Mode','die','мода','a2'],
+['Muttersprache','die','родной язык','b1'],
+['Möhre','die','морковь','b1'],
+['Mülltonne','die','мусорный бак','b1'],
+['Münze','die','монета','b1'],
+['Mütze','die','шапка','a2'],
+['Nachfrage','die','спрос','b1'],
+['Nachhilfe','die','репетиторство','b1'],
+['Nachspeise','die','десерт','b1'],
+['Nase','die','нос','b1'],
+['Nichte','die','племянница','b1'],
+['Note','die','оценка (в школе)','a2'],
+['Orange','die','апельсин','a2'],
+['Panne','die','поломка','b1'],
+['Pause','die','перерыв','a1'],
+['Pfanne','die','сковорода','b1'],
+['Pflanze','die','растение','a2'],
+['Pflaume','die','слива','b1'],
+['Pille','die','таблетка','b1'],
+['Postkarte','die','открытка','a2'],
+['Puppe','die','кукла','b1'],
+['Recherche','die','исследование, поиск информации','b1'],
+['Rede','die','речь','b1'],
+['Reihe','die','ряд','a2'],
+['Reihenfolge','die','порядок следования','b1'],
+['Reise','die','путешествие','a1'],
+['Reklame','die','реклама','b1'],
+['Rente','die','пенсия','b1'],
+['Reportage','die','репортаж','b1'],
+['Rolle','die','роль, рулон','b1'],
+['Rose','die','роза','a2'],
+['Runde','die','круг, раунд','b1'],
+['Sache','die','вещь, дело','a2'],
+['Salbe','die','мазь','b1'],
+['Scheibe','die','стекло, ломтик','b1'],
+['Schere','die','ножницы','a2'],
+['Schule','die','школа','a2'],
+['Seife','die','мыло','a2'],
+['Seite','die','страница, сторона','a2'],
+['Socke','die','носок','b1'],
+['Sonne','die','солнце','a1'],
+['Sorge','die','забота, тревога','b1'],
+['Speisekarte','die','меню','a1'],
+['Sprache','die','язык','a1'],
+['Sprechstunde','die','приём (у врача)','a2'],
+['Spritze','die','укол, шприц','b1'],
+['Steckdose','die','розетка','b1'],
+['Stelle','die','место, должность','a1'],
+['Stiege','die','лестница','b1'],
+['Stimme','die','голос','b1'],
+['Strafe','die','наказание, штраф','b1'],
+['Straße','die','улица','a1'],
+['Strecke','die','участок пути','b1'],
+['Stufe','die','ступень','b1'],
+['Stunde','die','час, урок','a1'],
+['Summe','die','сумма','b1'],
+['Suppe','die','суп','a2'],
+['Szene','die','сцена','b1'],
+['Tabelle','die','таблица','b1'],
+['Tablette','die','таблетка','a2'],
+['Tankstelle','die','заправка','b1'],
+['Tante','die','тётя','b1'],
+['Tasche','die','сумка','a1'],
+['Tasse','die','чашка','a2'],
+['Taste','die','клавиша','b1'],
+['Tatsache','die','факт','b1'],
+['Teilnahme','die','участие','b1'],
+['Terrasse','die','терраса','b1'],
+['Toilette','die','туалет','a1'],
+['Tomate','die','помидор','a1'],
+['Torte','die','торт','a2'],
+['Treppe','die','лестница','a1'],
+['Träne','die','слеза','b1'],
+['Tüte','die','пакет','b1'],
+['Umfrage','die','опрос','b1'],
+['Urkunde','die','документ, грамота','b1'],
+['Ursache','die','причина','b1'],
+['Vase','die','ваза','b1'],
+['Versichertenkarte','die','страховая карта','b1'],
+['Visitenkarte','die','визитка','b1'],
+['Ware','die','товар','b1'],
+['Webseite','die','веб-страница','a2'],
+['Wettervorhersage','die','прогноз погоды','b1'],
+['Wiese','die','луг','b1'],
+['Wolke','die','облако','a2'],
+['Wunde','die','рана','b1'],
+['Wäsche','die','бельё (стирка)','a2'],
+['Zange','die','щипцы, плоскогубцы','b1'],
+['Zeile','die','строка','b1'],
+['Zigarette','die','сигарета','a1'],
+['Zitrone','die','лимон','a2'],
+['Zone','die','зона','b1'],
+['Zweitsprache','die','второй язык','b1'],
+['Überstunde','die','сверхурочный час','b1']
+];
+
 /* Üben: Der, die oder das? — eigenständiges Quiz, nutzt die .qz-*-Styles der Haupt-App mit.
    UEBEN_UNLOCKED ist der Platzhalter für den echten Bezahlstatus (noch nicht angebunden). */
 (function(){
@@ -488,7 +665,8 @@ const GOETHE_RULE_WORDS=[
   {suffix:"ismus",gender:"der",label:"-ismus",hint:"immer der"},
   {suffix:"ling",gender:"der",label:"-ling",hint:"fast immer der"},
   {suffix:"or",gender:"der",label:"-or",hint:"meist der"},
-  {suffix:"er",gender:"der",label:"-er",hint:"Person oder Gerät, meist der"}
+  {suffix:"er",gender:"der",label:"-er",hint:"Person oder Gerät, meist der"},
+  {suffix:"e",gender:"die",label:"-e (unbetont)",hint:"meist die - trochäisch, unbetontes Schwa-e am Ende"}
  ];
  function classifyGender(word,article){
   const w=word.toLowerCase();
@@ -501,11 +679,18 @@ const GOETHE_RULE_WORDS=[
     195 Alltagswörtern) werden übersprungen. */
  const LEVEL_BY_WORD={};
  GOETHE_RULE_WORDS.forEach(([word,,,level])=>{LEVEL_BY_WORD[word]=level});
+ E_ENDING_WORDS.forEach(([word,,,level])=>{LEVEL_BY_WORD[word]=level});
  const existingWords=new Set(DDD_WORDS.map(w=>w[0]));
  GOETHE_RULE_WORDS.forEach(([word,article,meaning])=>{
   if(!existingWords.has(word)){DDD_WORDS.push([word,article,meaning]);existingWords.add(word)}
  });
- const TOTAL_NOUNS_A1_B1=1074,TOTAL_WITH_RULE=257,TOTAL_WITHOUT_RULE=TOTAL_NOUNS_A1_B1-TOTAL_WITH_RULE;
+ E_ENDING_WORDS.forEach(([word,article,meaning])=>{
+  if(!existingWords.has(word)){DDD_WORDS.push([word,article,meaning]);existingWords.add(word)}
+ });
+ /* 257 Endungsregel-Wörter (Goethe) + 174 "-e unbetont"-Wörter (dieselbe Quelle,
+    separat gefunden - siehe Cambridge-Forschung zur Phonologie) = 431 von 1074
+    Substantiven A1-B1 mit zuverlässiger Regel, 643 ohne. */
+ const TOTAL_NOUNS_A1_B1=1074,TOTAL_WITH_RULE=257+174,TOTAL_WITHOUT_RULE=TOTAL_NOUNS_A1_B1-TOTAL_WITH_RULE;
 
  /* ---------- Gruppen nach Bedeutung statt Endung: Linguisten stufen das als
     schwächeren, aber echten zweiten Hinweis ein (Endung > Aussprache > Bedeutung,
@@ -724,7 +909,7 @@ const GOETHE_RULE_WORDS=[
  }
  /* Reale Zahlen je Niveau aus den Goethe-Wortlisten (A2/B1 jeweils nur die dort
     NEU hinzukommenden Substantive, nicht kumulativ) - fürs Theorie-Diagramm. */
- const LEVEL_STATS={a1:{total:305,withRule:46},a2:{total:255,withRule:41},b1:{total:514,withRule:170}};
+ const LEVEL_STATS={a1:{total:305,withRule:46+43},a2:{total:255,withRule:41+45},b1:{total:514,withRule:170+86}};
  const LEVEL_LABELS={a1:"A1",a2:"A2",b1:"B1"};
  function wordLevel(word){return LEVEL_BY_WORD[word]||null}
  let praxisLevel="alle",praxisMode="alle";
@@ -823,6 +1008,13 @@ const GOETHE_RULE_WORDS=[
    <ul class="thm-chips">${endungList}</ul>
    <p class="ddd-meta" style="margin-top:16px"><b>Regeln nach Bedeutung</b> (schwächerer, aber echter zweiter Hinweis):</p>
    <ul class="thm-chips">${semList}</ul>
+   <p class="ddd-meta" style="margin-top:16px"><b>Aus der Forschung (Fedden, Guzmán Naranjo & Corbett 2025, Language):</b></p>
+   <ul class="thm-chips">
+    <li class="thm-chip"><span class="thm-chip-txt">Ein Boosting-Tree-Modell auf 30.576 Substantiven sagt den Artikel zu 96% richtig voraus - aus einer Kombination von Lautform, Morphologie und Bedeutung.</span></li>
+    <li class="thm-chip"><span class="thm-chip-txt">Von diesen drei schlägt die <b>Lautform (Phonologie)</b> allein am stärksten aus - wichtiger als Bedeutung oder Wortbildung.</span></li>
+    <li class="thm-chip"><span class="thm-chip-txt">Konkretes Beispiel: 93% der einsilbigen Wörter, die mit <b>kn-</b> beginnen, sind der (der Knopf, der Knochen) - einzige Ausnahme: das Knie.</span></li>
+    <li class="thm-chip"><span class="thm-chip-txt">Einsilbige Wörter sind insgesamt zu 64% der - eine schwache, aber echte Tendenz.</span></li>
+   </ul>
   `;
   $("dddQuizBlock").scrollIntoView({block:"nearest"});
  }
