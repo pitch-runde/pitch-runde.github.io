@@ -1,7 +1,22 @@
 /* Wörter nach Themen: tägliche Portionen mit Redewendungen fürs Sprechen (Kennenlernen → Abrufen → Erinnern),
-   wie bei Mimo/Brilliant. THM_UNLOCKED ist der Platzhalter für den echten Bezahlstatus (noch nicht angebunden). */
+   wie bei Mimo/Brilliant. In dieser Phase nur für den Admin-Account sichtbar (siehe THM_UNLOCKED unten) -
+   alle anderen sehen in "Vokabeln" nichts, bis das Thema fertig getestet ist. */
 (function(){
- const THM_UNLOCKED=false;
+ let THM_UNLOCKED=false;
+ /* Admin-Status kommt vom bestehenden /api/me (isAdmin, über ADMIN_TELEGRAM_IDS) -
+    derselbe Mechanismus, der schon die Treffen-Admin-Funktionen freischaltet. */
+ async function checkAdminUnlock(){
+  try{
+   /* Nur auf localhost: Freischalten zum Testen per localStorage, ohne Quellcode zu
+      ändern. Auf den echten Domains (siehe unten) greift das nie - dieser Zweig
+      läuft dort gar nicht erst an. */
+   if((location.hostname==="localhost"||location.hostname==="127.0.0.1")&&localStorage.getItem("pr_thm_dev_unlock")==="1")return true;
+   const u=window.claude?await window.claude.use("user"):null;
+   if(!u)return false;
+   const me=await u.me();
+   return !!(me&&me.isOwner);
+  }catch(_){return false}
+ }
 
  const ICON_SPEAKER='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9.5v5c0 .83.67 1.5 1.5 1.5H8l4.6 3.68c.63.5 1.4.02 1.4-.78V6.6c0-.8-.77-1.28-1.4-.78L8 9.5H5.5C4.67 9.5 4 10.17 4 9.5Z"/><path fill="currentColor" d="M16.2 8.3a1 1 0 0 1 1.4.1 6 6 0 0 1 0 7.2 1 1 0 1 1-1.5-1.3 4 4 0 0 0 0-4.6 1 1 0 0 1 .1-1.4Z"/></svg>';
  const ICON_PLANE='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 30 L34 10 L26 34 L20 26 Z" fill="#4a7fc9"/><path d="M8 30 L20 26 L14 36 Z" fill="#7fa0d6"/><path d="M6 14c6-2 10 2 8 7" stroke="#bcd3ee" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>';
@@ -91,6 +106,75 @@
  };
  const TOPIC_ORDER=["flughafen","amt"];
  window.UEBEN_TOPIC_TITLES=Object.fromEntries(TOPIC_ORDER.map(id=>[id,TOPICS[id].title])); /* für srcTitle() in Mein Bereich (Lernliste) */
+
+ /* Jeder Tag hat ein eigenes Unterthema (nicht nur "Tag 1", "Tag 2") - zeigt sich in
+    Tagesliste/Kennenlernen/Abrufen und ordnet später auch den Reserve-Pool (EXTRA_PHRASES)
+    thematisch passend zu, statt zufällig querbeet. */
+ const DAY_THEMES={
+  flughafen:["Registrierung / Check-in","Sicherheitskontrolle","Gate / Boarding","An Bord","Ankunft / Gepäckausgabe"],
+  amt:["Termin vereinbaren","Unterlagen / Dokumente","Aufenthaltstitel","Arbeitslosmeldung","Nachfrage / Beschwerde"]
+ };
+ function dayTheme(topicId,dayIdx){return (DAY_THEMES[topicId]||[])[dayIdx]||""}
+
+ /* Reserve-Pool pro Tag: wird angeboten, wenn man eine Phrase als "schon bekannt" markiert
+    und durch etwas anderes ersetzen will (UI dafür folgt als eigener Schritt) - deshalb schon
+    jetzt mit fester id pro Phrase, unabhängig vom Index im Haupt-Array. */
+ const EXTRA_PHRASES={
+  flughafen:[
+   [
+    {id:"flughafen:0:x0",phrase:"Ich habe online eingecheckt.",meaning:"Я зарегистрировалась онлайн.",words:[{text:"einchecken",meaning:"регистрироваться на рейс",tenses:{praesens:"checkt ein",perfekt:"hat eingecheckt"}}]},
+    {id:"flughafen:0:x1",phrase:"Kann ich meinen Sitzplatz wechseln?",meaning:"Можно поменять место?",words:[{text:"Sitzplatz",article:"der",meaning:"место (в самолёте)"},{text:"wechseln",meaning:"менять",tenses:{praesens:"wechselt",perfekt:"hat gewechselt"}}]},
+    {id:"flughafen:0:x2",phrase:"Wie viele Taschen darf ich aufgeben?",meaning:"Сколько сумок можно сдать в багаж?",words:[{text:"aufgeben",meaning:"сдавать в багаж",tenses:{praesens:"gibt auf",perfekt:"hat aufgegeben"}}]}
+   ],
+   [
+    {id:"flughafen:1:x0",phrase:"Ich habe meine Flüssigkeiten im Klarsichtbeutel.",meaning:"У меня жидкости в прозрачном пакете.",words:[{text:"Klarsichtbeutel",article:"der",meaning:"прозрачный пакет"}]},
+    {id:"flughafen:1:x1",phrase:"Bitte legen Sie Ihre Taschen auf das Band.",meaning:"Пожалуйста, положите сумки на ленту.",words:[{text:"Band",article:"das",meaning:"лента (конвейер)"},{text:"legen",meaning:"класть",tenses:{praesens:"legt",perfekt:"hat gelegt"}}]},
+    {id:"flughafen:1:x2",phrase:"Ich habe meinen Pass verloren.",meaning:"Я потерял(а) паспорт.",words:[{text:"verlieren",meaning:"терять",tenses:{praesens:"verliert",perfekt:"hat verloren"}}]}
+   ],
+   [
+    {id:"flughafen:2:x0",phrase:"Welche Gate-Nummer haben wir?",meaning:"Какой у нас номер выхода?",words:[{text:"Gate-Nummer",article:"die",meaning:"номер выхода"}]},
+    {id:"flughafen:2:x1",phrase:"Die Passagiere werden gebeten einzusteigen.",meaning:"Пассажиров просят садиться в самолёт.",words:[{text:"einsteigen",meaning:"садиться (в транспорт)",tenses:{praesens:"steigt ein",perfekt:"ist eingestiegen"}}]},
+    {id:"flughafen:2:x2",phrase:"Wo ist der Wartebereich?",meaning:"Где зона ожидания?",words:[{text:"Wartebereich",article:"der",meaning:"зона ожидания"}]}
+   ],
+   [
+    {id:"flughafen:3:x0",phrase:"Könnten Sie mir eine Decke geben?",meaning:"Не могли бы вы дать мне плед?",words:[{text:"Decke",article:"die",meaning:"плед, одеяло"},{text:"geben",meaning:"давать",tenses:{praesens:"gibt",perfekt:"hat gegeben"}}]},
+    {id:"flughafen:3:x1",phrase:"Wie lange dauert der Flug noch?",meaning:"Сколько ещё лететь?",words:[{text:"dauern",meaning:"длиться",tenses:{praesens:"dauert",perfekt:"hat gedauert"}}]},
+    {id:"flughafen:3:x2",phrase:"Ich habe Angst vor dem Fliegen.",meaning:"Я боюсь летать.",words:[{text:"Angst haben vor",meaning:"бояться чего-то"}]}
+   ],
+   [
+    {id:"flughafen:4:x0",phrase:"Welches Gepäckband ist für meinen Flug?",meaning:"Какая лента выдачи багажа для моего рейса?",words:[{text:"Gepäckband",article:"das",meaning:"лента выдачи багажа"}]},
+    {id:"flughafen:4:x1",phrase:"Mein Koffer ist beschädigt.",meaning:"Мой чемодан повреждён.",words:[{text:"beschädigt",meaning:"повреждённый"}]},
+    {id:"flughafen:4:x2",phrase:"Wo finde ich die Zollkontrolle?",meaning:"Где таможенный контроль?",words:[{text:"Zollkontrolle",article:"die",meaning:"таможенный контроль"}]}
+   ]
+  ],
+  amt:[
+   [
+    {id:"amt:0:x0",phrase:"Ich rufe wegen eines Termins an.",meaning:"Я звоню по поводу записи.",words:[{text:"anrufen",meaning:"звонить",tenses:{praesens:"ruft an",perfekt:"hat angerufen"}}]},
+    {id:"amt:0:x1",phrase:"Gibt es eine Online-Terminbuchung?",meaning:"Есть онлайн-запись?",words:[{text:"Online-Terminbuchung",article:"die",meaning:"онлайн-запись"}]},
+    {id:"amt:0:x2",phrase:"Muss ich persönlich vorbeikommen?",meaning:"Мне нужно прийти лично?",words:[{text:"vorbeikommen",meaning:"заходить лично",tenses:{praesens:"kommt vorbei",perfekt:"ist vorbeigekommen"}}]}
+   ],
+   [
+    {id:"amt:1:x0",phrase:"Brauche ich ein biometrisches Foto?",meaning:"Мне нужно биометрическое фото?",words:[{text:"Foto",article:"das",meaning:"фото"}]},
+    {id:"amt:1:x1",phrase:"Ich habe eine Kopie meines Mietvertrags.",meaning:"У меня есть копия договора аренды.",words:[{text:"Mietvertrag",article:"der",meaning:"договор аренды"}]},
+    {id:"amt:1:x2",phrase:"Muss ich das Formular unterschreiben?",meaning:"Мне нужно подписать бланк?",words:[{text:"unterschreiben",meaning:"подписывать",tenses:{praesens:"unterschreibt",perfekt:"hat unterschrieben"}}]}
+   ],
+   [
+    {id:"amt:2:x0",phrase:"Wie lange ist mein Aufenthaltstitel gültig?",meaning:"Как долго действителен мой вид на жительство?",words:[{text:"gültig",meaning:"действительный"}]},
+    {id:"amt:2:x1",phrase:"Ich habe noch keine Entscheidung bekommen.",meaning:"Я ещё не получил(а) решение.",words:[{text:"Entscheidung",article:"die",meaning:"решение"}]},
+    {id:"amt:2:x2",phrase:"Kann ich den Antrag online verfolgen?",meaning:"Могу я отслеживать заявление онлайн?",words:[{text:"verfolgen",meaning:"отслеживать",tenses:{praesens:"verfolgt",perfekt:"hat verfolgt"}}]}
+   ],
+   [
+    {id:"amt:3:x0",phrase:"Seit wann sind Sie arbeitslos?",meaning:"С какого момента вы без работы?",words:[{text:"arbeitslos",meaning:"безработный"}]},
+    {id:"amt:3:x1",phrase:"Ich suche aktiv nach einer Stelle.",meaning:"Я активно ищу работу.",words:[{text:"Stelle",article:"die",meaning:"рабочее место, вакансия"}]},
+    {id:"amt:3:x2",phrase:"Bekomme ich Arbeitslosengeld?",meaning:"Я получу пособие по безработице?",words:[{text:"Arbeitslosengeld",article:"das",meaning:"пособие по безработице"}]}
+   ],
+   [
+    {id:"amt:4:x0",phrase:"Ich möchte mich beschweren.",meaning:"Я хочу подать жалобу.",words:[{text:"sich beschweren",meaning:"жаловаться",tenses:{praesens:"beschwert sich",perfekt:"hat sich beschwert"}}]},
+    {id:"amt:4:x1",phrase:"Kann ich eine schriftliche Antwort bekommen?",meaning:"Могу я получить письменный ответ?",words:[{text:"schriftlich",meaning:"письменный"}]},
+    {id:"amt:4:x2",phrase:"An wen kann ich mich wenden?",meaning:"К кому я могу обратиться?",words:[{text:"sich wenden an",meaning:"обращаться к кому-то",tenses:{praesens:"wendet sich",perfekt:"hat sich gewendet"}}]}
+   ]
+  ]
+ };
 
  /* ---------- Prüfungsgespräch: Platzhalter-Skript, bis ein echter LLM-API-Schlüssel da ist ----------
     Später: statt EXAM_SCRIPTS[topicId][i] einen Server-Call (Netlify Function) an ein LLM schicken,
@@ -332,7 +416,7 @@
    const stateLabel=done?"Geschafft":current?"Weiter":"Noch gesperrt";
    return `<button type="button" class="thm-day ${stateClass}" data-day="${i}" ${locked?"disabled":""}>
      <span class="thm-day-dot">${dot}</span>
-     <span class="v-txt"><span class="v-title">Tag ${i+1}</span><span class="v-src">${phrases.length} Redewendungen · ${stateLabel}</span></span>
+     <span class="v-txt"><span class="v-title">Tag ${i+1}: ${esc(dayTheme(topic.id,i))}</span><span class="v-src">${phrases.length} Redewendungen · ${stateLabel}</span></span>
     </button>`;
   }).join("");
   const capstone=completedDays>=topic.days.length?`
@@ -403,7 +487,7 @@
   const topic=currentTopic(),phrases=topic.days[currentDay],p=phrases[knIndex],isLast=knIndex===phrases.length-1,isFirst=knIndex===0;
   app().innerHTML=`${stepsHtml(0)}<div class="thm-card">
     <div class="mine-head"><h2 class="mine-sec">Tag ${currentDay+1}: Kennenlernen</h2>
-    <p class="ddd-meta">Karte ${knIndex+1} von ${phrases.length} – hör zu, dann tippe auf die Karte für die Übersetzung.</p></div>
+    <p class="ddd-meta">${esc(dayTheme(topic.id,currentDay))} · Karte ${knIndex+1} von ${phrases.length} – hör zu, dann tippe auf die Karte für die Übersetzung.</p></div>
     <div class="thm-flip-wrap">
      <button type="button" class="thm-flip-arrow" id="thmFlipPrev" aria-label="Vorherige Karte" ${isFirst?"disabled":""}>‹</button>
      <div class="thm-flip-card" id="thmFlipCard" role="button" tabindex="0" aria-label="Karte umdrehen">${cardFrontHtml(p)}</div>
@@ -439,7 +523,7 @@
   const topic=currentTopic(),phrases=topic.days[currentDay];
   app().innerHTML=`${stepsHtml(0)}<div class="thm-card">
     <div class="mine-head"><h2 class="mine-sec">Tag ${currentDay+1}: Alle Sätze</h2>
-    <p class="ddd-meta">Noch einmal im Überblick, bevor's in den Test geht.</p></div>
+    <p class="ddd-meta">${esc(dayTheme(topic.id,currentDay))} · Noch einmal im Überblick, bevor's in den Test geht.</p></div>
     ${phrases.map(ph=>`<div class="thm-word-card">
       <div class="thm-word-head"><b>${esc(ph.phrase)}</b><button type="button" class="thm-listen" data-say="${esc(ph.phrase)}" aria-label="Anhören">${ICON_SPEAKER}</button></div>
       <span class="thm-word-meaning">${esc(ph.meaning)}</span>
@@ -464,9 +548,10 @@
   abrufenAnswered=false;
   const item=abrufenQueue[0],p=item.phrase,done=abrufenTotal-abrufenQueue.length;
   const heading=isHomeworkMode?"Meine Hausaufgabe":`Tag ${currentDay+1}: Abrufen`;
+  const themePrefix=isHomeworkMode?"":`${esc(dayTheme(currentTopicId,currentDay))} · `;
   app().innerHTML=`${isHomeworkMode?"":stepsHtml(1)}<div class="thm-card">
     <div class="mine-head"><h2 class="mine-sec">${heading}</h2>
-    <p class="ddd-meta">${done} von ${abrufenTotal} geschafft – schreib oder sprich den deutschen Satz.</p></div>
+    <p class="ddd-meta">${themePrefix}${done} von ${abrufenTotal} geschafft – schreib oder sprich den deutschen Satz.</p></div>
     <div class="ddd-stage"><span class="ddd-tile" aria-hidden="true">${esc(p.meaning)}</span></div>
     <div class="ddd-recall">
      <form class="ddd-recall-row" id="thmForm">
@@ -674,10 +759,11 @@
    renderHomework();
   });
  }
- function init(){
+ async function init(){
   const catBtn=document.querySelector('.ueben-cat[data-cat="vokabeln"]'),back=document.getElementById("themenBack"),block=document.getElementById("themenBlock"),groups=document.getElementById("uebenGroups"),homework=document.getElementById("uebenHomeworkSlot");
   if(!catBtn||!block)return;
-  if(!THM_UNLOCKED)return; // teilt sich den Lock-Status mit "Der, die oder das?" für jetzt
+  THM_UNLOCKED=await checkAdminUnlock();
+  if(!THM_UNLOCKED)return;
   catBtn.addEventListener("click",()=>{
    currentTopicId=null;
    renderTopicChooser();
