@@ -393,12 +393,16 @@
  function saveProgress(topic,n){try{localStorage.setItem(progressKey(topic.id),String(n))}catch(_){/* kein localStorage, bleibt nur für diese Sitzung */}}
 
  /* ---------- Intervallwiederholung: einfaches Leitner-System auf Satzebene.
-    Jeder Satz bekommt eine "Box" (0-4) und ein nextDue-Datum. Richtig beantwortet
+    Jeder Satz bekommt eine "Box" (0-5) und ein nextDue-Datum. Richtig beantwortet
     in Abrufen -> Box +1, nextDue weiter in der Zukunft. Falsch -> zurück auf Box 0,
     morgen wieder fällig. So entsteht "Hausaufgabe" quer durch alle Themen/Tage,
     ohne eigenes Übungsformat - dieselbe Abrufen-Eingabe wird nur mit einer anderen
-    Satz-Warteschlange gefüttert (siehe renderHomework). ---------- */
- const SRS_INTERVALS=[1,3,7,16,35];
+    Satz-Warteschlange gefüttert (siehe renderHomework).
+    6. Box (90 Tage) als finale Langzeit-Prüfung ergänzt: Forschung zu Vokabel-
+    Intervallen (Schulstudie mit 30-Tage-Abständen, nach 70 Tagen noch zuverlässig
+    erinnert) legt nahe, dass die Box 4 (35 Tage) allein nicht reicht, um wirklich
+    langfristige/aktive Beherrschung zu zeigen - vorher endete die Kette dort. ---------- */
+ const SRS_INTERVALS=[1,3,7,16,35,90];
  function srsKey(){return "pr_thm_srs"}
  function loadSrs(){try{return JSON.parse(localStorage.getItem(srsKey())||"{}")}catch(_){return{}}}
  function saveSrs(data){try{localStorage.setItem(srsKey(),JSON.stringify(data))}catch(_){/* kein localStorage */}}
