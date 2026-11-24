@@ -1585,7 +1585,14 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
 
     /* Wörter nach Themen: Tage mit Fortschritts-Punkten, wie bei Mimo/Brilliant */
     .back-ueben-list{display:inline-flex;align-items:center;min-height:44px;margin-bottom:16px;padding:0;border:0;background:none;font:inherit;font-size:14px;color:var(--muted,#5c6172);cursor:pointer}
-    .ueben-cat:focus,.thm-day:focus,.ueben-card:focus,.back-ueben-list:focus,.thm-listen:focus{outline:3px solid var(--orange,#fc6526);outline-offset:3px;border-radius:var(--radius,14px)}
+    .ueben-cat:focus,.thm-day:focus,.ueben-card:focus,.back-ueben-list:focus,.thm-listen:focus,.ddd-rule-card:focus{outline:3px solid var(--orange,#fc6526);outline-offset:3px;border-radius:var(--radius,14px)}
+    .ddd-rule-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media (max-width:480px){.ddd-rule-grid{grid-template-columns:1fr}}
+    .ddd-rule-card{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--white,#fff);border:1px solid var(--line,#eae5db);border-radius:14px;padding:16px;font:inherit;cursor:pointer}
+    .ddd-rule-card:hover{border-color:var(--orange,#fc6526)}
+    .ddd-rule-n{font-size:12px;color:var(--muted,#5c6172)}
+    .ddd-rule-suf{font-size:22px;font-weight:700;color:var(--ink,#1c2340)}
+    .ddd-rule-hint{font-size:12px;color:var(--muted,#5c6172)}
     .thm-days{display:flex;flex-direction:column;gap:12px}
     .thm-day{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--soft,#f5f6fb);border:0;border-radius:12px;padding:14px;font:inherit;cursor:pointer}
     .thm-homework-card{background:var(--blue,#d6def2);margin-bottom:16px}
@@ -2773,8 +2780,8 @@ paintWhere();paintAll();
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 </script>
-<script src="ueben-ddd.js?v=2026-11-23h"></script>
-<script src="themen-woerter.js?v=2026-11-23j"></script>
+<script src="ueben-ddd.js?v=2026-11-24a"></script>
+<script src="themen-woerter.js?v=2026-11-23k"></script>
 <script>document.querySelector(".fan").addEventListener("click",()=>{const b=document.getElementById("drawBtn");if(!b.disabled)b.click()});</script>
 
 

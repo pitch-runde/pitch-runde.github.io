@@ -634,9 +634,8 @@ const E_ENDING_WORDS=[
 ];
 
 /* Üben: Der, die oder das? — eigenständiges Quiz, nutzt die .qz-*-Styles der Haupt-App mit.
-   UEBEN_UNLOCKED ist der Platzhalter für den echten Bezahlstatus (noch nicht angebunden). */
+   Admin-Gate (nicht mehr öffentlich) - siehe init() unten. */
 (function(){
- const UEBEN_UNLOCKED=true;
  const ROUND_SIZE=10;
  const ROOMS=["der","die","das"];
  function shuffleDdd(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -761,6 +760,17 @@ const E_ENDING_WORDS=[
   return{groups:Object.values(groups).sort((a,b)=>b.words.length-a.words.length),ungrouped};
  }
  const GENDER_GROUPS=buildGroups();
+ const SEMANTIC_BY_WORD={};
+ SEMANTIC_GROUPS_RAW.forEach(g=>g.words.forEach(([word])=>{SEMANTIC_BY_WORD[word]={label:g.label,hint:g.hint}}));
+ /* Regel-Erklärung fürs Feedback nach einer Antwort: erst die stärkere
+    Endungs-Regel versuchen, sonst die schwächere Bedeutungs-Regel. */
+ function ruleExplanation(word,article){
+  const suf=classifyGender(word,article);
+  if(suf)return`Regel: Wörter auf „${suf.label}" – ${suf.hint}.`;
+  const sem=SEMANTIC_BY_WORD[word];
+  if(sem)return`Regel: ${sem.label} – ${sem.hint}.`;
+  return null;
+ }
 
  let deck=[],k=0,ok=0,answered=false,mode="drag",currentPool=DDD_WORDS,currentPoolLabel="";
  let pointerId=null,ghost=null,recognition=null;
@@ -908,8 +918,8 @@ const E_ENDING_WORDS=[
    if(submitBtn)submitBtn.disabled=true;
    if(mic)mic.disabled=true;
   }
-  const last=k===deck.length-1;
-  $("dddQuiz").insertAdjacentHTML("beforeend",`<p class="qz-fb"><b>${good?"Richtig!":"Nicht ganz."}</b> ${esc(right)} ${esc(word)} – ${esc(meaning)}</p><button type="button" class="qz-next" data-ddd="next">${last?"Ergebnis zeigen":"Weiter"}</button>`);
+  const last=k===deck.length-1,rule=ruleExplanation(word,right);
+  $("dddQuiz").insertAdjacentHTML("beforeend",`<p class="qz-fb"><b>${good?"Richtig!":"Nicht ganz."}</b> ${esc(right)} ${esc(word)} – ${esc(meaning)}</p>${rule?`<p class="ddd-meta">${esc(rule)}</p>`:""}<button type="button" class="qz-next" data-ddd="next">${last?"Ergebnis zeigen":"Weiter"}</button>`);
  }
  function setMode(next){
   if(mode===next||answered&&k<deck.length)return;
@@ -972,17 +982,18 @@ const E_ENDING_WORDS=[
     </button>`;
    window.__dddPool=pool;
   } else {
-   const source=praxisMode==="endung"?GENDER_GROUPS.groups.map(g=>({key:`end:${g.rule.label}`,label:`Wörter auf „${g.rule.label}"`,sub:`${g.rule.gender} – ${g.rule.hint}`,words:g.words})):
+   const source=praxisMode==="endung"?GENDER_GROUPS.groups.map(g=>({key:`end:${g.rule.label}`,label:g.rule.label,sub:`${g.rule.gender} – ${g.rule.hint}`,words:g.words})):
     SEMANTIC_GROUPS_RAW.map(g=>({key:`sem:${g.label}`,label:g.label,sub:`${g.gender} – ${g.hint}`,words:g.words}));
    const rows=source.map(g=>{
     const filtered=g.words.filter(w=>inLevel(w[0]));
     if(!filtered.length)return"";
-    return `<button type="button" class="thm-day" data-pool="${esc(g.key)}">
-      <span class="thm-day-dot">${filtered.length}</span>
-      <span class="v-txt"><span class="v-title">${esc(g.label)}</span><span class="v-src">${esc(g.sub)}</span></span>
+    return `<button type="button" class="ddd-rule-card" data-pool="${esc(g.key)}">
+      <span class="ddd-rule-n">${filtered.length} Wörter</span>
+      <span class="ddd-rule-suf">${esc(g.label)}</span>
+      <span class="ddd-rule-hint">${esc(g.sub)}</span>
      </button>`;
    }).join("");
-   body=rows||`<p class="ddd-meta">Keine Wörter für diese Kombination - anderes Niveau wählen.</p>`;
+   body=rows?`<div class="ddd-rule-grid">${rows}</div>`:`<p class="ddd-meta">Keine Wörter für diese Kombination - anderes Niveau wählen.</p>`;
    window.__dddFilteredGroups=source.map(g=>({...g,words:g.words.filter(w=>inLevel(w[0]))}));
   }
   $("dddQuiz").innerHTML=`
@@ -1036,8 +1047,12 @@ const E_ENDING_WORDS=[
   `;
   $("dddQuizBlock").scrollIntoView({block:"nearest"});
  }
- function init(){
-  if(!UEBEN_UNLOCKED)return;
+ async function init(){
+  /* Admin-Gate wie bei "Wörter nach Themen" (window.PR_SRS kommt aus
+     themen-woerter.js) - fail-closed: ohne diese Prüfung bleibt die Übung
+     gesperrt, statt standardmäßig offen zu sein. */
+  const unlocked=window.PR_SRS&&typeof window.PR_SRS.isAdminUnlocked==="function"?await window.PR_SRS.isAdminUnlocked():false;
+  if(!unlocked)return;
   $("dddStart").addEventListener("click",renderModeChooser);
   $("dddModeDrag").addEventListener("click",()=>setMode("drag"));
   $("dddModeRecall").addEventListener("click",()=>setMode("recall"));
