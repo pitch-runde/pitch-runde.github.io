@@ -17,6 +17,21 @@
    return !!(me&&me.isOwner);
   }catch(_){return false}
  }
+ /* Bug-/Nutzungs-Log: nur lokal im Browser der jeweiligen Person - es gibt (noch)
+    keinen Server-Endpunkt, der das über alle Nutzer zusammenführt. Zeigt also nur,
+    was im GERADE BENUTZTEN Browser passiert ist, nicht "wie Leute die App
+    benutzen" insgesamt. Admin-Ansicht dafür: renderAdminDebug() in index.html. */
+ const EVENTS_KEY="pr_events_log",EVENTS_MAX=300;
+ function loadEvents(){try{return JSON.parse(localStorage.getItem(EVENTS_KEY)||"[]")}catch(_){return[]}}
+ function saveEvents(list){try{localStorage.setItem(EVENTS_KEY,JSON.stringify(list))}catch(_){/* Speicher voll o. ä. - Logging ist nicht kritisch */}}
+ function logEvent(type,data){
+  const list=loadEvents();
+  list.push(Object.assign({t:Date.now(),type},data||{}));
+  if(list.length>EVENTS_MAX)list.splice(0,list.length-EVENTS_MAX);
+  saveEvents(list);
+ }
+ window.addEventListener("error",e=>{logEvent("js_error",{message:e.message,source:e.filename,line:e.lineno})});
+ window.addEventListener("unhandledrejection",e=>{logEvent("js_rejection",{message:String((e.reason&&e.reason.message)||e.reason||"")})});
 
  const ICON_SPEAKER='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9.5v5c0 .83.67 1.5 1.5 1.5H8l4.6 3.68c.63.5 1.4.02 1.4-.78V6.6c0-.8-.77-1.28-1.4-.78L8 9.5H5.5C4.67 9.5 4 10.17 4 9.5Z"/><path fill="currentColor" d="M16.2 8.3a1 1 0 0 1 1.4.1 6 6 0 0 1 0 7.2 1 1 0 1 1-1.5-1.3 4 4 0 0 0 0-4.6 1 1 0 0 1 .1-1.4Z"/></svg>';
  const ICON_PLANE='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 30 L34 10 L26 34 L20 26 Z" fill="#4a7fc9"/><path d="M8 30 L20 26 L14 36 Z" fill="#7fa0d6"/><path d="M6 14c6-2 10 2 8 7" stroke="#bcd3ee" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>';
@@ -454,7 +469,7 @@
  /* Nach außen freigeben, damit andere Wort-Übungen (z. B. "Der, die oder das?")
     sich an dieselbe Hausaufgabe anschließen können, statt eine eigene,
     unsichtbare Wiederholung zu erfinden (Regel 5 im Lernsystem-Regelwerk). */
- window.PR_SRS={recordResult:srsRecordResult,dueItems:srsDueItems,isAdminUnlocked:checkAdminUnlock,allRecords:loadSrs,activityLog:loadActivity,activityStreak:activityStreak};
+ window.PR_SRS={recordResult:srsRecordResult,dueItems:srsDueItems,isAdminUnlocked:checkAdminUnlock,allRecords:loadSrs,activityLog:loadActivity,activityStreak:activityStreak,logEvent:logEvent,events:loadEvents};
  /* Regel 1 aus dem Lernsystem-Regelwerk (DESIGN-NOTES.md): JEDES Wort aus JEDER
     Übung gehört in dieselbe Hausaufgabe, nicht nur die Themen-Phrasen. "Der, die
     oder das?" (ueben-ddd.js) legt DDD_WORDS als einfaches globales const an (kein

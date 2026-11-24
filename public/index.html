@@ -1826,6 +1826,8 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
     <h2 class="mine-sec">Meine Serie</h2>
     <div class="mine-cal" id="mineCal"></div>
 
+    <div id="mineDebug" hidden></div>
+
     <h2 class="mine-sec">Mein Thema</h2>
     <div id="myThema"></div>
     <ul class="saved" id="savedList"></ul>
@@ -2230,6 +2232,34 @@ function renderMineCal(){
   ${detail}`;
  box.querySelectorAll(".mine-cal-day").forEach(b=>b.addEventListener("click",()=>{mineCalDay=b.dataset.day;renderMineCal()}));
 }
+/* Fehler & Nutzung: nur für den Admin sichtbar (gleicher Check wie bei den
+   Wort-Übungen). Zeigt nur, was in DIESEM Browser passiert ist - es gibt
+   keinen Server, der das über alle Nutzer zusammenführt (siehe EVENTS_KEY
+   in themen-woerter.js). Für echte Nutzungszahlen über alle Nutzer bräuchte
+   es einen eigenen Endpunkt in netlify/functions - noch nicht gebaut. */
+async function renderAdminDebug(){
+ const box=$("mineDebug");if(!box)return;
+ box.hidden=true;box.innerHTML="";
+ const unlocked=window.PR_SRS&&typeof window.PR_SRS.isAdminUnlocked==="function"?await window.PR_SRS.isAdminUnlocked():false;
+ if(!unlocked||!window.PR_SRS.events)return;
+ const events=window.PR_SRS.events();
+ const errors=events.filter(e=>e.type==="js_error"||e.type==="js_rejection");
+ const views={};
+ events.filter(e=>e.type==="view").forEach(e=>{views[e.v]=(views[e.v]||0)+1});
+ const topViews=Object.entries(views).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ const dddStart=events.filter(e=>e.type==="ddd_round_start").length,dddDone=events.filter(e=>e.type==="ddd_round_done").length;
+ const fmtT=t=>new Date(t).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+ box.hidden=false;
+ box.innerHTML=`
+  <h2 class="mine-sec">Fehler &amp; Nutzung (nur für dich sichtbar)</h2>
+  <p class="ddd-meta">Nur aus diesem Browser - kein Server sammelt das bisher über alle Nutzer.</p>
+  <p class="ddd-meta" style="margin-top:12px"><b>${errors.length}</b> JS-Fehler protokolliert${errors.length?":":""}</p>
+  ${errors.length?`<ul class="mine-cal-detail">${errors.slice(-5).reverse().map(e=>`<li>${fmtT(e.t)} – ${esc(e.message||"")}</li>`).join("")}</ul>`:""}
+  <p class="ddd-meta" style="margin-top:12px"><b>Der, die oder das?:</b> ${dddDone} von ${dddStart} gestarteten Runden beendet${dddStart?` (${Math.round(dddDone/dddStart*100)}%)`:""}</p>
+  <p class="ddd-meta" style="margin-top:12px"><b>Meistgeöffnete Bereiche:</b></p>
+  <ul class="mine-cal-detail">${topViews.map(([v,n])=>`<li>${esc(v)}: ${n}×</li>`).join("")||"<li>Noch keine Daten.</li>"}</ul>
+ `;
+}
 function paintList(){
  const q=norm($("mineQ").value.trim());
  const ids=Object.keys(saved).filter(id=>BY.has(id)).filter(id=>!q||norm(T[BY.get(id)].t+" "+(saved[id].note||"")).includes(q)).sort((a,b)=>{
@@ -2353,7 +2383,8 @@ $("mineQ").addEventListener("input",()=>{paintList();paintLL()});
 /* ---------- Ansichten ---------- */
 function show(v){
  ["Draw","Club","Mine","Treffen","Faq","Ueben"].forEach(n=>{const on=n.toLowerCase()===v;$("view"+n).hidden=!on;$("tab"+n).setAttribute("aria-pressed",on?"true":"false")});
- confirmId=null;if(v==="treffen")paintTreffen();if(v==="mine"){paintList();paintLL();renderMineCal()}if(v==="club"){paintClub();setTimeout(()=>$("clubQ").focus(),50)}
+ confirmId=null;if(v==="treffen")paintTreffen();if(v==="mine"){paintList();paintLL();renderMineCal();renderAdminDebug()}if(v==="club"){paintClub();setTimeout(()=>$("clubQ").focus(),50)}
+ if(window.PR_SRS&&window.PR_SRS.logEvent)window.PR_SRS.logEvent("view",{v});
  window.scrollTo({top:0});
 }
 $("tabDraw").addEventListener("click",()=>show("draw"));
@@ -2812,8 +2843,8 @@ paintWhere();paintAll();
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 </script>
-<script src="ueben-ddd.js?v=2026-11-24b"></script>
-<script src="themen-woerter.js?v=2026-11-24a"></script>
+<script src="ueben-ddd.js?v=2026-11-24c"></script>
+<script src="themen-woerter.js?v=2026-11-24b"></script>
 <script>document.querySelector(".fan").addEventListener("click",()=>{const b=document.getElementById("drawBtn");if(!b.disabled)b.click()});</script>
 
 

@@ -1424,6 +1424,7 @@ const E_ENDING_WORDS=[
      Pools) ist das Fenster größer als die Gruppe, also wie vorher: ganze Gruppe mischen. */
   const windowSize=Math.max(ROUND_SIZE*3,ROUND_SIZE),pick=currentPool.slice(0,windowSize);
   deck=shuffleDdd(pick).slice(0,Math.min(ROUND_SIZE,pick.length));k=0;ok=0;
+  if(window.PR_SRS&&window.PR_SRS.logEvent)window.PR_SRS.logEvent("ddd_round_start",{pool:currentPoolLabel||"alle"});
  }
  function speechSupported(){return typeof window!=="undefined"&&!!(window.SpeechRecognition||window.webkitSpeechRecognition)}
  function setModesDisabled(v){const a=$("dddModeDrag"),b=$("dddModeRecall");if(a)a.disabled=v;if(b)b.disabled=v}
@@ -1434,6 +1435,7 @@ const E_ENDING_WORDS=[
    setModesDisabled(true);
    const n=deck.length,msg=ok===n?"Perfekt – die Artikel sitzen.":ok>=n*0.7?"Sehr gut. Schau dir die Fehler noch mal an.":"Übung macht den Meister. Noch eine Runde?";
    $("dddQuiz").innerHTML=`<p class="qz-end">${ok} von ${n} richtig</p><p class="qz-end-sub">${msg}</p><button type="button" class="qz-next" data-ddd="again">Nochmal</button>`;
+   if(window.PR_SRS&&window.PR_SRS.logEvent)window.PR_SRS.logEvent("ddd_round_done",{ok,n});
    return;
   }
   const [word]=deck[k];
