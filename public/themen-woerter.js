@@ -424,7 +424,7 @@
  /* Nach außen freigeben, damit andere Wort-Übungen (z. B. "Der, die oder das?")
     sich an dieselbe Hausaufgabe anschließen können, statt eine eigene,
     unsichtbare Wiederholung zu erfinden (Regel 5 im Lernsystem-Regelwerk). */
- window.PR_SRS={recordResult:srsRecordResult,dueItems:srsDueItems,isAdminUnlocked:checkAdminUnlock};
+ window.PR_SRS={recordResult:srsRecordResult,dueItems:srsDueItems,isAdminUnlocked:checkAdminUnlock,allRecords:loadSrs};
  /* Regel 1 aus dem Lernsystem-Regelwerk (DESIGN-NOTES.md): JEDES Wort aus JEDER
     Übung gehört in dieselbe Hausaufgabe, nicht nur die Themen-Phrasen. "Der, die
     oder das?" (ueben-ddd.js) legt DDD_WORDS als einfaches globales const an (kein
