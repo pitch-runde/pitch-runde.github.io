@@ -2258,6 +2258,12 @@ async function renderAdminDebug(){
  const topViews=Object.entries(views).sort((a,b)=>b[1]-a[1]).slice(0,5);
  const dddStart=events.filter(e=>e.type==="ddd_round_start").length,dddDone=events.filter(e=>e.type==="ddd_round_done").length;
  const fmtT=t=>new Date(t).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+ /* Begegnungs-Zähler (seen) je Phrase/Wort - Forschung (Nation; Waring & Takaki)
+    legt ~16 Kontakte in verschiedenen Kontexten für aktive Sprachbeherrschung
+    nahe. Hier nur als grober Fortschritts-Indikator, nicht als harte Grenze. */
+ const records=window.PR_SRS.allRecords?Object.values(window.PR_SRS.allRecords()):[],seenCounts=records.map(r=>r.seen||0).filter(n=>n>0);
+ const avgSeen=seenCounts.length?(seenCounts.reduce((a,b)=>a+b,0)/seenCounts.length).toFixed(1):null;
+ const reached16=seenCounts.filter(n=>n>=16).length;
  box.hidden=false;
  box.innerHTML=`
   <h2 class="mine-sec">Fehler &amp; Nutzung (nur für dich sichtbar)</h2>
@@ -2265,6 +2271,8 @@ async function renderAdminDebug(){
   <p class="ddd-meta" style="margin-top:12px"><b>${errors.length}</b> JS-Fehler protokolliert${errors.length?":":""}</p>
   ${errors.length?`<ul class="mine-cal-detail">${errors.slice(-5).reverse().map(e=>`<li>${fmtT(e.t)} – ${esc(e.message||"")}</li>`).join("")}</ul>`:""}
   <p class="ddd-meta" style="margin-top:12px"><b>Der, die oder das?:</b> ${dddDone} von ${dddStart} gestarteten Runden beendet${dddStart?` (${Math.round(dddDone/dddStart*100)}%)`:""}</p>
+  <p class="ddd-meta" style="margin-top:12px"><b>Begegnungen pro Phrase/Wort</b> (Ziel laut Forschung: ~16 für aktive Sprache):</p>
+  <ul class="mine-cal-detail">${seenCounts.length?`<li>Ø ${avgSeen} Begegnungen über ${seenCounts.length} Phrasen/Wörter</li><li>${reached16} von ${seenCounts.length} schon bei 16+ Begegnungen</li>`:"<li>Noch keine Daten.</li>"}</ul>
   <p class="ddd-meta" style="margin-top:12px"><b>Meistgeöffnete Bereiche:</b></p>
   <ul class="mine-cal-detail">${topViews.map(([v,n])=>`<li>${esc(v)}: ${n}×</li>`).join("")||"<li>Noch keine Daten.</li>"}</ul>
  `;
@@ -2853,7 +2861,7 @@ paintWhere();paintAll();
 })();
 </script>
 <script src="ueben-ddd.js?v=2026-11-24f"></script>
-<script src="themen-woerter.js?v=2026-11-24c"></script>
+<script src="themen-woerter.js?v=2026-11-24d"></script>
 <script>document.querySelector(".fan").addEventListener("click",()=>{const b=document.getElementById("drawBtn");if(!b.disabled)b.click()});</script>
 
 

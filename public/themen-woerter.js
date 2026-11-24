@@ -432,10 +432,23 @@
   const due=new Date();due.setDate(due.getDate()+SRS_INTERVALS[rec.box]);
   rec.nextDue=due.toISOString().slice(0,10);
   rec.lastSeen=todayStr();
+  rec.seen=(rec.seen||0)+1;
   data[srsId]=rec;
   saveSrs(data);
   logActivity(srsId,correct);
   if(typeof paintUebenHomeworkSlot==="function")paintUebenHomeworkSlot();
+ }
+ /* Zählt eine BLOSSE Begegnung mit der Phrase (Vorschau/Kennenlernen/Alle Sätze/
+    Text) - ohne Bewertung, ohne box/nextDue anzufassen. Grund: aktive
+    Sprachbeherrschung braucht laut Forschung (Nation; Waring & Takaki) bis zu
+    ~16 Kontakte in verschiedenen Kontexten, nicht nur die ~6 Abrufen-Antworten,
+    die bis Box 5 nötig sind - srsRecordResult allein unterzählt also, wie oft
+    die Person der Phrase wirklich begegnet ist. */
+ function logEncounter(srsId){
+  const data=loadSrs(),rec=data[srsId]||{box:0};
+  rec.seen=(rec.seen||0)+1;
+  data[srsId]=rec;
+  saveSrs(data);
  }
  /* Aktivitäts-Kalender: ein Eintrag pro Tag und Übung (nicht pro einzelner Antwort),
     damit "Mein Bereich" zeigen kann, was an welchem Tag geübt wurde, und eine
@@ -615,7 +628,7 @@
 
  /* ---------- Rendering ---------- */
  const app=()=>document.getElementById("themenApp");
- let currentTopicId=null,currentDay=0,currentStep=0,knIndex=0;
+ let currentTopicId=null,currentDay=0,currentStep=0,knIndex=0,knLoggedIndex=-1;
  function currentTopic(){return TOPICS[currentTopicId]}
 
  /* Eine einzige Zurück-Schaltfläche fürs ganze Modul (statt mehrerer gleichzeitig sichtbarer):
@@ -795,6 +808,7 @@
   app().querySelectorAll("[data-know]").forEach(b=>b.addEventListener("click",()=>toggleSwap(+b.dataset.know)));
   document.getElementById("thmPreviewGo").addEventListener("click",()=>{currentStep=1;renderStep()});
   setBack(`← ${topic.title}`,()=>renderList());
+  phrases.forEach(ph=>logEncounter(ph.srsId));
  }
  /* Ein Klick tauscht sofort gegen eine zufällige, noch nicht verwendete Reserve-Phrase
     aus - kein Auswahlmenü. Nochmal klicken tauscht zurück zum Original. */
@@ -837,11 +851,15 @@
    <b class="thm-flip-phrase">${esc(text)}</b>`;
  }
  function renderKennenlernen(){
-  knIndex=0;
+  knIndex=0;knLoggedIndex=-1;
   paintKennenlernenCard();
  }
  function paintKennenlernenCard(){
   const topic=currentTopic(),phrases=getDayPhrases(topic.id,currentDay),p=phrases[knIndex],isLast=knIndex===phrases.length-1,isFirst=knIndex===0;
+  /* Nur bei echtem Kartenwechsel zählen, nicht bei jedem Neuzeichnen durch
+     Richtungswechsel (Deutsch/Russisch zuerst) - sonst würde Hin-und-her-Klicken
+     künstlich viele Begegnungen erzeugen. */
+  if(knLoggedIndex!==knIndex){knLoggedIndex=knIndex;logEncounter(p.srsId)}
   const dir=loadCardDir(),frontIsGerman=dir==="de";
   app().innerHTML=`${stepsHtml(1)}<div class="thm-card">
     <div class="mine-head"><h2 class="mine-sec">Tag ${currentDay+1}: Kennenlernen</h2>
@@ -903,6 +921,7 @@
   document.getElementById("thmGoCloze").addEventListener("click",()=>{currentStep=2;renderStep()});
   document.getElementById("thmBackToKennenlernen").addEventListener("click",()=>paintKennenlernenCard());
   setBack(`← ${topic.title}`,()=>renderList());
+  phrases.forEach(ph=>logEncounter(ph.srsId));
  }
 
  /* Schritt 2: kurzer Lückentext mit den Sätzen des Tages - erste aktive Erinnerung
@@ -912,6 +931,10 @@
  function renderClozeText(){
   const topic=currentTopic(),entry=(CLOZE_TEXTS[topic.id]||[])[currentDay];
   if(!entry){currentStep=3;renderStep();return}
+  /* Der Text mischt Wörter aus allen Haupt-Phrasen des Tages - eine einzelne
+     Lücke lässt sich nicht sauber auf eine srsId zurückführen, darum zählt
+     dieser Schritt als Begegnung für alle Phrasen des Tages auf einmal. */
+  getDayPhrases(topic.id,currentDay).forEach(ph=>logEncounter(ph.srsId));
   const parts=entry.text.split(/\{\{([^}]+)\}\}/g);
   let blankI=0;
   const html=parts.map((part,i)=>{
