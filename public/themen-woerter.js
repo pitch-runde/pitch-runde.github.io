@@ -421,6 +421,15 @@
   saveSrs(data);
   if(typeof paintUebenHomeworkSlot==="function")paintUebenHomeworkSlot();
  }
+ /* Nach außen freigeben, damit andere Wort-Übungen (z. B. "Der, die oder das?")
+    sich an dieselbe Hausaufgabe anschließen können, statt eine eigene,
+    unsichtbare Wiederholung zu erfinden (Regel 5 im Lernsystem-Regelwerk). */
+ window.PR_SRS={recordResult:srsRecordResult,dueItems:srsDueItems};
+ /* Regel 1 aus dem Lernsystem-Regelwerk (DESIGN-NOTES.md): JEDES Wort aus JEDER
+    Übung gehört in dieselbe Hausaufgabe, nicht nur die Themen-Phrasen. "Der, die
+    oder das?" (ueben-ddd.js) legt DDD_WORDS als einfaches globales const an (kein
+    Modul, klassisches <script> - daher von hier aus direkt lesbar, ohne Umweg über
+    window). Jedes Wort bekommt die id "ddd:<Wort>". */
  function srsDueItems(){
   const today=todayStr(),data=loadSrs(),items=[];
   TOPIC_ORDER.forEach(topicId=>{
@@ -431,6 +440,12 @@
     });
    });
   });
+  if(typeof DDD_WORDS!=="undefined"){
+   DDD_WORDS.forEach(([word,article,meaning])=>{
+    const srsId=`ddd:${word}`,rec=data[srsId];
+    if(rec&&rec.nextDue&&rec.nextDue<=today)items.push({phrase:{phrase:`${article} ${word}`,meaning},srsId,attempts:0});
+   });
+  }
   return items;
  }
 

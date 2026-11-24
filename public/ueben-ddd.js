@@ -895,6 +895,10 @@ const E_ENDING_WORDS=[
   stopMic();
   const [word,right,meaning]=deck[k],good=room===right;
   if(good)ok++;
+  /* Regel 1 im Lernsystem-Regelwerk (DESIGN-NOTES.md): jede Antwort hier zählt
+     genauso für die gemeinsame Hausaufgabe wie eine Antwort in "Wörter nach
+     Themen" - window.PR_SRS kommt aus themen-woerter.js, falls vorhanden. */
+  if(window.PR_SRS)window.PR_SRS.recordResult(`ddd:${word}`,good);
   if(mode==="drag"){
    $("dddTile").disabled=true;
    $("dddQuiz").querySelectorAll(".ddd-room").forEach(r=>{r.disabled=true;if(r.dataset.room===right)r.classList.add("ok");else if(r.dataset.room===room)r.classList.add("no");else r.classList.add("dim")});
