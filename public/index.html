@@ -1595,6 +1595,12 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
     /* Wörter nach Themen: Tage mit Fortschritts-Punkten, wie bei Mimo/Brilliant */
     .back-ueben-list{display:inline-flex;align-items:center;min-height:44px;margin-bottom:16px;padding:0;border:0;background:none;font:inherit;font-size:14px;color:var(--muted,#5c6172);cursor:pointer}
     .ueben-cat:focus,.thm-day:focus,.ueben-card:focus,.back-ueben-list:focus,.thm-listen:focus,.ddd-rule-card:focus{outline:3px solid var(--orange,#fc6526);outline-offset:3px;border-radius:var(--radius,14px)}
+    .ddd-gender-head{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;margin:20px 0 12px;text-transform:lowercase}
+    .ddd-gender-head:first-child{margin-top:0}
+    .ddd-gender-dot{width:10px;height:10px;border-radius:50%;flex:none}
+    .ddd-gender-head[data-gender="der"] .ddd-gender-dot{background:#7fa0d6}
+    .ddd-gender-head[data-gender="die"] .ddd-gender-dot{background:#f0a868}
+    .ddd-gender-head[data-gender="das"] .ddd-gender-dot{background:#b98be8}
     .ddd-rule-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
     @media (max-width:480px){.ddd-rule-grid{grid-template-columns:1fr}}
     .ddd-rule-card{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--white,#fff);border:1px solid var(--line,#eae5db);border-radius:14px;padding:16px;font:inherit;cursor:pointer}
@@ -2843,7 +2849,7 @@ paintWhere();paintAll();
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 </script>
-<script src="ueben-ddd.js?v=2026-11-24c"></script>
+<script src="ueben-ddd.js?v=2026-11-24d"></script>
 <script src="themen-woerter.js?v=2026-11-24b"></script>
 <script>document.querySelector(".fan").addEventListener("click",()=>{const b=document.getElementById("drawBtn");if(!b.disabled)b.click()});</script>
 

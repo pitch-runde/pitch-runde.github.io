@@ -1631,18 +1631,27 @@ const E_ENDING_WORDS=[
     </button>`;
    window.__dddPool=prioritizedPool(pool);
   } else {
-   const source=praxisMode==="endung"?GENDER_GROUPS.groups.map(g=>({key:`end:${g.rule.label}`,label:g.rule.label,sub:`${g.rule.gender} – ${g.rule.hint}`,words:g.words})):
-    SEMANTIC_GROUPS_RAW.map(g=>({key:`sem:${g.label}`,label:g.label,sub:`${g.gender} – ${g.hint}`,words:g.words}));
-   const rows=source.map(g=>{
+   const source=praxisMode==="endung"?GENDER_GROUPS.groups.map(g=>({key:`end:${g.rule.label}`,label:g.rule.label,sub:`${g.rule.gender} – ${g.rule.hint}`,gender:g.rule.gender,words:g.words})):
+    SEMANTIC_GROUPS_RAW.map(g=>({key:`sem:${g.label}`,label:g.label,sub:`${g.gender} – ${g.hint}`,gender:g.gender,words:g.words}));
+   /* Erst nach Geschlecht sortieren (der/die/das als eigene Abschnitte), erst
+      innerhalb davon nach Wortanzahl - sonst sieht man das Muster nicht, dass
+      bestimmte Endungen/Bedeutungen fast immer zu einem Geschlecht gehören. */
+   const cardFor=g=>{
     const filtered=g.words.filter(w=>inLevel(w[0]));
-    if(!filtered.length)return"";
-    return `<button type="button" class="ddd-rule-card" data-pool="${esc(g.key)}">
+    if(!filtered.length)return null;
+    return{n:filtered.length,html:`<button type="button" class="ddd-rule-card" data-pool="${esc(g.key)}">
       <span class="ddd-rule-n">${filtered.length} Wörter</span>
       <span class="ddd-rule-suf">${esc(g.label)}</span>
       <span class="ddd-rule-hint">${esc(g.sub)}</span>
-     </button>`;
+     </button>`};
+   };
+   const sections=["der","die","das"].map(gender=>{
+    const cards=source.filter(g=>g.gender===gender).map(cardFor).filter(Boolean).sort((a,b)=>b.n-a.n);
+    if(!cards.length)return"";
+    return `<p class="ddd-gender-head" data-gender="${gender}"><span class="ddd-gender-dot"></span>${gender}</p>
+     <div class="ddd-rule-grid">${cards.map(c=>c.html).join("")}</div>`;
    }).join("");
-   body=rows?`<div class="ddd-rule-grid">${rows}</div>`:`<p class="ddd-meta">Keine Wörter für diese Kombination - anderes Niveau wählen.</p>`;
+   body=sections||`<p class="ddd-meta">Keine Wörter für diese Kombination - anderes Niveau wählen.</p>`;
    window.__dddFilteredGroups=source.map(g=>({...g,words:g.words.filter(w=>inLevel(w[0]))}));
   }
   $("dddQuiz").innerHTML=`
