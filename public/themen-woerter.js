@@ -419,12 +419,42 @@
   rec.lastSeen=todayStr();
   data[srsId]=rec;
   saveSrs(data);
+  logActivity(srsId,correct);
   if(typeof paintUebenHomeworkSlot==="function")paintUebenHomeworkSlot();
+ }
+ /* Aktivitäts-Kalender: ein Eintrag pro Tag und Übung (nicht pro einzelner Antwort),
+    damit "Mein Bereich" zeigen kann, was an welchem Tag geübt wurde, und eine
+    laufende Serie (Streak) berechnen kann. Hängt an srsRecordResult, dem einen
+    Ort, durch den laut Lernsystem-Regelwerk jede Wort-/Phrasen-Antwort läuft -
+    so muss keine einzelne Übung das Loggen selbst aufrufen. */
+ function activityKey(){return "pr_activity_log"}
+ function loadActivity(){try{return JSON.parse(localStorage.getItem(activityKey())||"{}")}catch(_){return{}}}
+ function saveActivity(data){try{localStorage.setItem(activityKey(),JSON.stringify(data))}catch(_){/* Speicher voll o. ä. - Kalender ist nicht kritisch */}}
+ function activityLabel(srsId){
+  if(srsId.indexOf("ddd:")===0)return"Der, die oder das?";
+  const topicId=srsId.split(":")[0];
+  return(TOPICS[topicId]&&TOPICS[topicId].title)||"Wörter nach Themen";
+ }
+ function logActivity(srsId,correct){
+  const day=todayStr(),data=loadActivity(),label=activityLabel(srsId);
+  const today=data[day]=data[day]||{};
+  const entry=today[label]=today[label]||{correct:0,total:0};
+  entry.total++;if(correct)entry.correct++;
+  saveActivity(data);
+ }
+ /* Laufende Serie: zählt rückwärts ab heute (oder ab gestern, falls heute noch
+    nichts geübt wurde - sonst würde die Serie direkt morgens auf 0 springen). */
+ function activityStreak(){
+  const data=loadActivity(),d=new Date();
+  if(!data[d.toISOString().slice(0,10)])d.setDate(d.getDate()-1);
+  let n=0;
+  while(data[d.toISOString().slice(0,10)]){n++;d.setDate(d.getDate()-1)}
+  return n;
  }
  /* Nach außen freigeben, damit andere Wort-Übungen (z. B. "Der, die oder das?")
     sich an dieselbe Hausaufgabe anschließen können, statt eine eigene,
     unsichtbare Wiederholung zu erfinden (Regel 5 im Lernsystem-Regelwerk). */
- window.PR_SRS={recordResult:srsRecordResult,dueItems:srsDueItems,isAdminUnlocked:checkAdminUnlock,allRecords:loadSrs};
+ window.PR_SRS={recordResult:srsRecordResult,dueItems:srsDueItems,isAdminUnlocked:checkAdminUnlock,allRecords:loadSrs,activityLog:loadActivity,activityStreak:activityStreak};
  /* Regel 1 aus dem Lernsystem-Regelwerk (DESIGN-NOTES.md): JEDES Wort aus JEDER
     Übung gehört in dieselbe Hausaufgabe, nicht nur die Themen-Phrasen. "Der, die
     oder das?" (ueben-ddd.js) legt DDD_WORDS als einfaches globales const an (kein

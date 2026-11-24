@@ -733,6 +733,15 @@ h1{font-size:34px}
 .stats:empty{display:none}
 .stats span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px}
 .stats b{font-variant-numeric:tabular-nums}
+.mine-cal{display:flex;flex-direction:column;gap:8px}
+.mine-cal-streak{font-size:15px;font-weight:700;margin:0}
+.mine-cal-grid{display:grid;grid-template-columns:repeat(14,1fr);gap:4px}
+.mine-cal-day{aspect-ratio:1;border:0;border-radius:4px;background:var(--soft,#f5f6fb);cursor:pointer;padding:0}
+.mine-cal-day.is-done{background:#3ea152}
+.mine-cal-day.is-sel{outline:2px solid var(--orange,#fc6526);outline-offset:1px}
+.mine-cal-date{font-size:13px;font-weight:700;margin:4px 0 0}
+.mine-cal-detail{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted,#5c6172)}
+.mine-cal-empty{font-size:13px;color:var(--muted,#5c6172);margin:0}
 .saved{display:grid;gap:12px}
 .saved .item.tap{cursor:pointer;transition:border-color .15s,transform .15s}
 .saved .item.tap:hover{border-color:var(--ink)}
@@ -1814,6 +1823,9 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
       <label for="mineQ" class="sr">In Mein Bereich suchen</label>
       <input id="mineQ" type="search" placeholder="In deinen Themen und deiner Lernliste suchen" autocomplete="off">
     </div>
+    <h2 class="mine-sec">Meine Serie</h2>
+    <div class="mine-cal" id="mineCal"></div>
+
     <h2 class="mine-sec">Mein Thema</h2>
     <div id="myThema"></div>
     <ul class="saved" id="savedList"></ul>
@@ -2198,6 +2210,26 @@ function paintCard(){
 const fmtDate=iso=>{try{return new Date(iso).toLocaleDateString("de-DE",{day:"numeric",month:"long"})}catch(_){return ""}};
 const norm=s=>(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ß/g,"ss");
 let confirmId=null,llFilter="alle";
+/* Meine Serie: letzte 28 Tage als Kalender-Gitter (Streak oben), Klick auf
+   einen Tag zeigt darunter, was an dem Tag geübt wurde (window.PR_SRS kommt
+   aus themen-woerter.js, siehe Lernsystem-Regelwerk). */
+let mineCalDay=null;
+function renderMineCal(){
+ const box=$("mineCal");if(!box)return;
+ if(!window.PR_SRS||typeof window.PR_SRS.activityLog!=="function"){box.innerHTML="";return}
+ const log=window.PR_SRS.activityLog(),streak=window.PR_SRS.activityStreak();
+ const days=[];
+ for(let i=27;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d.toISOString().slice(0,10))}
+ if(!mineCalDay||!days.includes(mineCalDay))mineCalDay=days[days.length-1];
+ const grid=days.map(day=>`<button type="button" class="mine-cal-day${log[day]?" is-done":""}${day===mineCalDay?" is-sel":""}" data-day="${day}" aria-label="${day}"></button>`).join("");
+ const picked=log[mineCalDay]||{};
+ const detail=Object.keys(picked).length?`<ul class="mine-cal-detail">${Object.entries(picked).map(([label,s])=>`<li>${esc(label)}: ${s.correct}/${s.total} richtig</li>`).join("")}</ul>`:`<p class="mine-cal-empty">An diesem Tag nichts geübt.</p>`;
+ box.innerHTML=`<p class="mine-cal-streak">${streak>0?`🔥 ${streak} Tag${streak===1?"":"e"} in Folge`:"Noch keine Serie - heute starten?"}</p>
+  <div class="mine-cal-grid">${grid}</div>
+  <p class="mine-cal-date">${new Date(mineCalDay+"T00:00:00").toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})}</p>
+  ${detail}`;
+ box.querySelectorAll(".mine-cal-day").forEach(b=>b.addEventListener("click",()=>{mineCalDay=b.dataset.day;renderMineCal()}));
+}
 function paintList(){
  const q=norm($("mineQ").value.trim());
  const ids=Object.keys(saved).filter(id=>BY.has(id)).filter(id=>!q||norm(T[BY.get(id)].t+" "+(saved[id].note||"")).includes(q)).sort((a,b)=>{
@@ -2321,7 +2353,7 @@ $("mineQ").addEventListener("input",()=>{paintList();paintLL()});
 /* ---------- Ansichten ---------- */
 function show(v){
  ["Draw","Club","Mine","Treffen","Faq","Ueben"].forEach(n=>{const on=n.toLowerCase()===v;$("view"+n).hidden=!on;$("tab"+n).setAttribute("aria-pressed",on?"true":"false")});
- confirmId=null;if(v==="treffen")paintTreffen();if(v==="mine"){paintList();paintLL()}if(v==="club"){paintClub();setTimeout(()=>$("clubQ").focus(),50)}
+ confirmId=null;if(v==="treffen")paintTreffen();if(v==="mine"){paintList();paintLL();renderMineCal()}if(v==="club"){paintClub();setTimeout(()=>$("clubQ").focus(),50)}
  window.scrollTo({top:0});
 }
 $("tabDraw").addEventListener("click",()=>show("draw"));
@@ -2781,7 +2813,7 @@ paintWhere();paintAll();
 })();
 </script>
 <script src="ueben-ddd.js?v=2026-11-24b"></script>
-<script src="themen-woerter.js?v=2026-11-23k"></script>
+<script src="themen-woerter.js?v=2026-11-24a"></script>
 <script>document.querySelector(".fan").addEventListener("click",()=>{const b=document.getElementById("drawBtn");if(!b.disabled)b.click()});</script>
 
 
