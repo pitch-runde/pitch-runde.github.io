@@ -2,6 +2,27 @@
 
 Kurze, wachsende Sammlung von Entscheidungen, die für neue UI auf dieser Seite gelten.
 
+## Lernsystem-Regelwerk
+
+Entstanden aus einer konkreten Lücke: "Wörter nach Themen" schrieb in die gemeinsame
+Hausaufgabe/SRS, aber "Der, die oder das?" hatte gar kein Gedächtnis - man konnte ein
+Wort beliebig oft üben, ohne dass es sich gemerkt hat. Gilt für jede Wort-/Phrasen-Übung
+auf der Seite, jetzt und in Zukunft:
+
+1. **Gemeinsames Gedächtnis.** Jedes Wort/jede Phrase aus JEDER Übung gehört in
+   dieselbe Intervallwiederholung - keine "Übung zweiter Klasse", deren Daten nirgendwo
+   landen.
+2. **Feste id pro Wort.** Jedes Wort/jede Phrase hat eine eigene, stabile id (nicht die
+   Position im Array), damit es sich modulübergreifend verfolgen lässt.
+3. **"Meine Hausaufgabe" ist der eine Eingang.** Die Karte sammelt fällige Wörter aus
+   ALLEN Quellen auf einmal, nicht nur aus einer.
+4. **Gleiche Bewertung überall.** Richtig -> Box +1, Intervall wächst. Falsch -> zurück
+   auf Box 0, morgen wieder fällig. Diese Logik existiert einmal, nicht pro Modul neu.
+5. **Neue Wort-Übungen schließen sich an, statt eigene zu erfinden.** Vor einer neuen
+   "Trainer für Wörter"-Idee zuerst fragen: wie kommt das in die gemeinsame Hausaufgabe -
+   nicht hinterher reparieren (siehe `window.PR_SRS` in themen-woerter.js, an das sich
+   ueben-ddd.js anschließt, statt eine zweite Wiederholung zu bauen).
+
 ## Abstands-Skala (Spacing)
 
 Alle Margins sind global auf `0` gesetzt (`p,h1,h2,h3,ul,ol{margin:0}`), damit nichts
