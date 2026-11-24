@@ -1835,6 +1835,8 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
     <h2 class="mine-sec">Meine Serie</h2>
     <div class="mine-cal" id="mineCal"></div>
 
+    <div id="mineWortschatz" hidden></div>
+
     <div id="mineDebug" hidden></div>
 
     <h2 class="mine-sec">Mein Thema</h2>
@@ -2241,6 +2243,44 @@ function renderMineCal(){
   ${detail}`;
  box.querySelectorAll(".mine-cal-day").forEach(b=>b.addEventListener("click",()=>{mineCalDay=b.dataset.day;renderMineCal()}));
 }
+/* Löst eine srsId auf Text+Übersetzung auf - "ddd:Wort" direkt über DDD_WORDS
+   (globale Variable aus ueben-ddd.js, das vor diesem Skript lädt), alles
+   andere über window.PR_SRS.resolveSrsId (Phrasen aus Wörter nach Themen). */
+function resolveVocabEntry(srsId){
+ if(srsId.indexOf("ddd:")===0){
+  const word=srsId.slice(4);
+  if(typeof DDD_WORDS==="undefined")return null;
+  const entry=DDD_WORDS.find(w=>w[0]===word);
+  return entry?{text:`${entry[1]} ${entry[0]}`,meaning:entry[2],topic:"Der, die oder das?"}:null;
+ }
+ return window.PR_SRS&&window.PR_SRS.resolveSrsId?window.PR_SRS.resolveSrsId(srsId):null;
+}
+/* Mein Wortschatz: jede je geübte Phrase/jedes Wort mit "wie oft gesehen" -
+   wie bei LingQ/Anki, wo genau diese Zahl Teil der Lernerfahrung ist, nicht
+   nur im Hintergrund mitläuft. Admin-gated wie die Wort-Übungen selbst
+   (deren Inhalt in Produktion ja noch gar nicht öffentlich ist). */
+let wortschatzSort="freq";
+async function renderWortschatz(){
+ const box=$("mineWortschatz");if(!box)return;
+ box.hidden=true;box.innerHTML="";
+ const unlocked=window.PR_SRS&&typeof window.PR_SRS.isAdminUnlocked==="function"?await window.PR_SRS.isAdminUnlocked():false;
+ if(!unlocked||!window.PR_SRS.allRecords)return;
+ const rows=Object.entries(window.PR_SRS.allRecords()).map(([srsId,rec])=>{
+  const info=resolveVocabEntry(srsId);
+  return info?{...info,seen:rec.seen||0,lastSeen:rec.lastSeen||""}:null;
+ }).filter(Boolean);
+ box.hidden=false;
+ if(!rows.length){box.innerHTML=`<h2 class="mine-sec">Mein Wortschatz</h2><p class="ddd-meta">Noch nichts geübt - taucht hier auf, sobald du anfängst.</p>`;return}
+ rows.sort(wortschatzSort==="freq"?(a,b)=>b.seen-a.seen:(a,b)=>b.lastSeen.localeCompare(a.lastSeen));
+ const sortBtn=(key,label)=>`<button type="button" class="thm-dir-btn${wortschatzSort===key?" is-active":""}" data-sort="${key}">${label}</button>`;
+ const shown=rows.slice(0,50);
+ box.innerHTML=`<h2 class="mine-sec">Mein Wortschatz</h2>
+  <p class="ddd-meta">${rows.length} Wörter/Sätze geübt. Ziel laut Forschung: ~16 Begegnungen für aktive Sprache.</p>
+  <div class="thm-dir-switch">${sortBtn("freq","Nach Häufigkeit")}${sortBtn("recent","Zuletzt geübt")}</div>
+  <ul class="mine-cal-detail" style="margin-top:12px">${shown.map(r=>`<li><b>${esc(r.text)}</b> – ${esc(r.meaning)} <span class="ddd-meta">· ${r.seen}× gesehen${r.seen>=16?" ✓":""}</span></li>`).join("")}</ul>
+  ${rows.length>50?`<p class="ddd-meta" style="margin-top:8px">+${rows.length-50} weitere.</p>`:""}`;
+ box.querySelectorAll("[data-sort]").forEach(b=>b.addEventListener("click",()=>{wortschatzSort=b.dataset.sort;renderWortschatz()}));
+}
 /* Fehler & Nutzung: nur für den Admin sichtbar (gleicher Check wie bei den
    Wort-Übungen). Zeigt nur, was in DIESEM Browser passiert ist - es gibt
    keinen Server, der das über alle Nutzer zusammenführt (siehe EVENTS_KEY
@@ -2400,7 +2440,7 @@ $("mineQ").addEventListener("input",()=>{paintList();paintLL()});
 /* ---------- Ansichten ---------- */
 function show(v){
  ["Draw","Club","Mine","Treffen","Faq","Ueben"].forEach(n=>{const on=n.toLowerCase()===v;$("view"+n).hidden=!on;$("tab"+n).setAttribute("aria-pressed",on?"true":"false")});
- confirmId=null;if(v==="treffen")paintTreffen();if(v==="mine"){paintList();paintLL();renderMineCal();renderAdminDebug()}if(v==="club"){paintClub();setTimeout(()=>$("clubQ").focus(),50)}
+ confirmId=null;if(v==="treffen")paintTreffen();if(v==="mine"){paintList();paintLL();renderMineCal();renderWortschatz();renderAdminDebug()}if(v==="club"){paintClub();setTimeout(()=>$("clubQ").focus(),50)}
  if(window.PR_SRS&&window.PR_SRS.logEvent)window.PR_SRS.logEvent("view",{v});
  window.scrollTo({top:0});
 }
@@ -2861,7 +2901,7 @@ paintWhere();paintAll();
 })();
 </script>
 <script src="ueben-ddd.js?v=2026-11-24f"></script>
-<script src="themen-woerter.js?v=2026-11-24d"></script>
+<script src="themen-woerter.js?v=2026-11-24e"></script>
 <script>document.querySelector(".fan").addEventListener("click",()=>{const b=document.getElementById("drawBtn");if(!b.disabled)b.click()});</script>
 
 

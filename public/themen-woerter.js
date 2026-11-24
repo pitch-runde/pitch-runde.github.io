@@ -482,7 +482,7 @@
  /* Nach außen freigeben, damit andere Wort-Übungen (z. B. "Der, die oder das?")
     sich an dieselbe Hausaufgabe anschließen können, statt eine eigene,
     unsichtbare Wiederholung zu erfinden (Regel 5 im Lernsystem-Regelwerk). */
- window.PR_SRS={recordResult:srsRecordResult,dueItems:srsDueItems,isAdminUnlocked:checkAdminUnlock,allRecords:loadSrs,activityLog:loadActivity,activityStreak:activityStreak,logEvent:logEvent,events:loadEvents};
+ window.PR_SRS={recordResult:srsRecordResult,dueItems:srsDueItems,isAdminUnlocked:checkAdminUnlock,allRecords:loadSrs,activityLog:loadActivity,activityStreak:activityStreak,logEvent:logEvent,events:loadEvents,resolveSrsId:resolveSrsId};
  /* Regel 1 aus dem Lernsystem-Regelwerk (DESIGN-NOTES.md): JEDES Wort aus JEDER
     Übung gehört in dieselbe Hausaufgabe, nicht nur die Themen-Phrasen. "Der, die
     oder das?" (ueben-ddd.js) legt DDD_WORDS als einfaches globales const an (kein
@@ -1172,6 +1172,21 @@
   wireSpeakingEnd();
  }
 
+ /* Löst eine srsId einer Phrase (nicht "ddd:..." - das liest die Wortschatz-
+    Seite direkt aus DDD_WORDS, siehe index.html) zu Text/Übersetzung auf -
+    für "Mein Wortschatz". Haupt-Phrasen behalten ihre ursprüngliche id auch
+    nach einem Tausch (siehe getDayPhrases), darum hier direkt über TOPICS
+    nachschlagen statt über den AKTUELLEN Tages-Stand. */
+ function resolveSrsId(srsId){
+  const parts=srsId.split(":"),topicId=parts[0],dayIdx=+parts[1],slot=parts[2],topic=TOPICS[topicId];
+  if(!topic||!topic.days[dayIdx])return null;
+  if(/^x/.test(slot)){
+   const extra=((EXTRA_PHRASES[topicId]||[])[dayIdx]||[]).find(e=>e.id===srsId);
+   return extra?{text:extra.phrase,meaning:extra.meaning,topic:topic.title}:null;
+  }
+  const ph=topic.days[dayIdx][+slot];
+  return ph?{text:ph.phrase,meaning:ph.meaning,topic:topic.title}:null;
+ }
  /* Homework-Karte auf dem Üben-Hauptbildschirm (unterhalb der 4 Kategorie-Karten),
     damit Fälliges nicht erst in "Vokabeln" entdeckt werden muss. */
  /* Frühestes zukünftiges nextDue über alle Wörter/Phrasen - für die "nichts
