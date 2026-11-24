@@ -1151,22 +1151,50 @@
 
  /* Homework-Karte auf dem Üben-Hauptbildschirm (unterhalb der 4 Kategorie-Karten),
     damit Fälliges nicht erst in "Vokabeln" entdeckt werden muss. */
+ /* Frühestes zukünftiges nextDue über alle Wörter/Phrasen - für die "nichts
+    fällig, aber ..."-Zeile unten, damit die Wiederholung nicht unsichtbar
+    bleibt, nur weil heute zufällig nichts ansteht. */
+ function nextUpcomingDue(){
+  const data=loadSrs(),today=todayStr();
+  let soonest=null;
+  Object.values(data).forEach(rec=>{
+   if(rec.nextDue&&rec.nextDue>today&&(!soonest||rec.nextDue<soonest))soonest=rec.nextDue;
+  });
+  return soonest;
+ }
+ function daysUntil(dateStr){
+  return Math.round((new Date(dateStr+"T00:00:00")-new Date(todayStr()+"T00:00:00"))/86400000);
+ }
+ /* Vorher war dieser Slot leer, sobald nichts fällig war - dadurch war für die
+    Person nie sichtbar, DASS es überhaupt eine Wiederholung nach Tagen gibt,
+    solange sie noch nie fällig war. Jetzt zeigt er auch den "erledigt"-Zustand
+    mit der nächsten Fälligkeit, sobald mindestens eine Phrase geübt wurde. */
  function paintUebenHomeworkSlot(){
   const slot=document.getElementById("uebenHomeworkSlot");
   if(!slot)return;
-  const due=srsDueItems();
-  slot.innerHTML=due.length?`<button type="button" class="thm-day thm-homework-card" id="uebenHomeworkBtn">
-     <span class="thm-day-dot">${due.length}</span>
-     <span class="v-txt"><span class="v-title">Meine Hausaufgabe</span><span class="v-src">${due.length} ${due.length===1?"Satz":"Sätze"} heute zu wiederholen</span></span>
-    </button>`:"";
-  const btn=document.getElementById("uebenHomeworkBtn");
-  if(btn)btn.addEventListener("click",()=>{
-   document.getElementById("uebenGroups").hidden=true;
-   slot.hidden=true;
-   document.getElementById("themenBlock").hidden=false;
-   currentTopicId=null;
-   renderHomework();
-  });
+  const due=srsDueItems(),hasAny=Object.keys(loadSrs()).length>0;
+  if(due.length){
+   slot.innerHTML=`<button type="button" class="thm-day thm-homework-card" id="uebenHomeworkBtn">
+      <span class="thm-day-dot">${due.length}</span>
+      <span class="v-txt"><span class="v-title">Meine Hausaufgabe</span><span class="v-src">${due.length} ${due.length===1?"Satz":"Sätze"} heute zu wiederholen</span></span>
+     </button>`;
+   const btn=document.getElementById("uebenHomeworkBtn");
+   if(btn)btn.addEventListener("click",()=>{
+    document.getElementById("uebenGroups").hidden=true;
+    slot.hidden=true;
+    document.getElementById("themenBlock").hidden=false;
+    currentTopicId=null;
+    renderHomework();
+   });
+  } else if(hasAny){
+   const soonest=nextUpcomingDue(),inDays=soonest?daysUntil(soonest):null;
+   slot.innerHTML=`<div class="thm-day thm-homework-card is-done">
+      <span class="thm-day-dot">✓</span>
+      <span class="v-txt"><span class="v-title">Meine Hausaufgabe</span><span class="v-src">Heute nichts fällig${inDays!=null?` – nächste Wiederholung in ${inDays} Tag${inDays===1?"":"en"}`:""}</span></span>
+     </div>`;
+  } else {
+   slot.innerHTML="";
+  }
  }
  async function init(){
   const catBtn=document.querySelector('.ueben-cat[data-cat="vokabeln"]'),back=document.getElementById("themenBack"),block=document.getElementById("themenBlock"),groups=document.getElementById("uebenGroups"),homework=document.getElementById("uebenHomeworkSlot");
