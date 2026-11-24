@@ -662,6 +662,7 @@ const E_ENDING_WORDS=[
   {suffix:"ie",gender:"die",label:"-ie",hint:"meist die"},
   {suffix:"ei",gender:"die",label:"-ei",hint:"meist die"},
   {suffix:"in",gender:"die",label:"-in",hint:"weibliche Person, immer die"},
+  {suffix:"ur",gender:"die",label:"-ur",hint:"immer die (Lehnwörter aus dem Französischen/Lateinischen)"},
   {suffix:"ismus",gender:"der",label:"-ismus",hint:"immer der"},
   {suffix:"ling",gender:"der",label:"-ling",hint:"fast immer der"},
   {suffix:"or",gender:"der",label:"-or",hint:"meist der"},
@@ -687,10 +688,23 @@ const E_ENDING_WORDS=[
  E_ENDING_WORDS.forEach(([word,article,meaning])=>{
   if(!existingWords.has(word)){DDD_WORDS.push([word,article,meaning]);existingWords.add(word)}
  });
+ /* -ur: in unseren 1074 Goethe-Wörtern nur 6 Treffer, aber zu 100% die (passt zur
+    bekannten Regel für franz./lat. Lehnwörter auf -ur) - ergänzt um bekannte
+    Alltagswörter mit derselben Endung, damit die Gruppe groß genug zum Üben ist. */
+ const URE_WORDS=[
+  ["Reparatur","die","ремонт","a1"],["Kultur","die","культура","a2"],["Tour","die","тур, поездка","a2"],
+  ["Spur","die","след","b1"],["Tastatur","die","клавиатура","b1"],["Temperatur","die","температура","b1"],
+  ["Natur","die","природа"],["Figur","die","фигура"],["Zensur","die","оценка (школьная), цензура"],
+  ["Agentur","die","агентство"],["Miniatur","die","миниатюра"],["Karikatur","die","карикатура"]
+ ];
+ URE_WORDS.forEach(([word,,,level])=>{if(level)LEVEL_BY_WORD[word]=level});
+ URE_WORDS.forEach(([word,article,meaning])=>{
+  if(!existingWords.has(word)){DDD_WORDS.push([word,article,meaning]);existingWords.add(word)}
+ });
  /* 257 Endungsregel-Wörter (Goethe) + 174 "-e unbetont"-Wörter (dieselbe Quelle,
     separat gefunden - siehe Cambridge-Forschung zur Phonologie) = 431 von 1074
     Substantiven A1-B1 mit zuverlässiger Regel, 643 ohne. */
- const TOTAL_NOUNS_A1_B1=1074,TOTAL_WITH_RULE=257+174,TOTAL_WITHOUT_RULE=TOTAL_NOUNS_A1_B1-TOTAL_WITH_RULE;
+ const TOTAL_NOUNS_A1_B1=1074,TOTAL_WITH_RULE=257+174+6,TOTAL_WITHOUT_RULE=TOTAL_NOUNS_A1_B1-TOTAL_WITH_RULE;
 
  /* ---------- Gruppen nach Bedeutung statt Endung: Linguisten stufen das als
     schwächeren, aber echten zweiten Hinweis ein (Endung > Aussprache > Bedeutung,
@@ -909,7 +923,7 @@ const E_ENDING_WORDS=[
  }
  /* Reale Zahlen je Niveau aus den Goethe-Wortlisten (A2/B1 jeweils nur die dort
     NEU hinzukommenden Substantive, nicht kumulativ) - fürs Theorie-Diagramm. */
- const LEVEL_STATS={a1:{total:305,withRule:46+43},a2:{total:255,withRule:41+45},b1:{total:514,withRule:170+86}};
+ const LEVEL_STATS={a1:{total:305,withRule:46+43+1},a2:{total:255,withRule:41+45+2},b1:{total:514,withRule:170+86+3}};
  const LEVEL_LABELS={a1:"A1",a2:"A2",b1:"B1"};
  function wordLevel(word){return LEVEL_BY_WORD[word]||null}
  let praxisLevel="alle",praxisMode="alle";
