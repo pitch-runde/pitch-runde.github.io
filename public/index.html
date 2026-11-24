@@ -1663,6 +1663,7 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
     /* Wortschatz-Chips unter einem Satz + "Mein Wörterbuch" */
     .thm-chips{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
     .thm-chip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#fff;border-radius:8px;padding:6px 10px}
+    .ddd-theorie-chip{background:var(--soft,#f5f6fb);border:1px solid var(--line,#eae5db);padding:10px 12px}
     .thm-chip-txt{font-size:13px;color:var(--gr,#222e66)}
     .thm-chip-txt b{font-weight:700}
     .thm-dict{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
@@ -2849,7 +2850,7 @@ paintWhere();paintAll();
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 </script>
-<script src="ueben-ddd.js?v=2026-11-24d"></script>
+<script src="ueben-ddd.js?v=2026-11-24e"></script>
 <script src="themen-woerter.js?v=2026-11-24b"></script>
 <script>document.querySelector(".fan").addEventListener("click",()=>{const b=document.getElementById("drawBtn");if(!b.disabled)b.click()});</script>
 

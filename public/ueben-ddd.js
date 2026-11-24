@@ -1686,8 +1686,8 @@ const E_ENDING_WORDS=[
      </div>
     </div>`;
   }).join("");
-  const endungList=GENDER_GROUPS.groups.map(g=>`<li class="thm-chip"><span class="thm-chip-txt"><b>-${g.rule.label.replace('-','')}</b> – ${esc(g.rule.gender)}, ${esc(g.rule.hint)} (${g.words.length} Wörter)</span></li>`).join("");
-  const semList=SEMANTIC_GROUPS_RAW.map(g=>`<li class="thm-chip"><span class="thm-chip-txt"><b>${esc(g.label)}</b> – ${esc(g.gender)}, ${esc(g.hint)} (${g.words.length} Wörter)</span></li>`).join("");
+  const endungList=GENDER_GROUPS.groups.map(g=>`<li class="thm-chip ddd-theorie-chip"><span class="thm-chip-txt"><b>-${g.rule.label.replace('-','')}</b> – ${esc(g.rule.gender)}, ${esc(g.rule.hint)} (${g.words.length} Wörter)</span></li>`).join("");
+  const semList=SEMANTIC_GROUPS_RAW.map(g=>`<li class="thm-chip ddd-theorie-chip"><span class="thm-chip-txt"><b>${esc(g.label)}</b> – ${esc(g.gender)}, ${esc(g.hint)} (${g.words.length} Wörter)</span></li>`).join("");
   $("dddQuiz").innerHTML=`
    <p class="ddd-meta"><b>Regel-Quote je Niveau</b> (von den Substantiven, die Goethe-Institut für dieses Niveau listet):</p>
    ${levelCharts}
