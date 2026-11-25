@@ -202,6 +202,7 @@ h1{font-size:28px;letter-spacing:-.03em}
 .deck-txt{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .deck-txt p{font-size:13px;color:var(--muted)}
 .draw{display:inline-flex;align-items:center;gap:8px}
+.draw[hidden]{display:none!important}
 .draw svg{width:18px;height:18px;flex:none}
 .stack{position:relative;width:58px;height:76px;flex:none}
 .stack i{position:absolute;inset:0;border-radius:9px;background:var(--ink);border:2px solid var(--white);box-shadow:0 1px 0 #ece7de}
@@ -1656,8 +1657,9 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
     .thm-steps{display:flex;gap:6px;flex-wrap:wrap}
     .thm-steps button{flex:1;min-width:0;border:0;background:var(--soft,#f5f6fb);color:var(--muted,#5c6172);font:inherit;font-size:12px;padding:8px 4px;border-radius:999px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .thm-steps button:disabled{cursor:default;opacity:.55}
-    .thm-steps button.is-done{background:var(--ink,#1c2340);color:#fff}
-    .thm-steps button.is-current{background:var(--orange,#fc6526);color:var(--on-orange,#2b1300);font-weight:700}
+    .thm-steps button.is-done{background:var(--soft-2,#eceef7);color:var(--gr,#222e66)}
+    .thm-steps button.is-done::before{content:"✓ "}
+    .thm-steps button.is-current{background:var(--peach,#fcebdc);color:var(--orange-text,#a64b0a);font-weight:700}
     .thm-card{display:flex;flex-direction:column;gap:32px}
     .thm-word-card{background:var(--soft,#f5f6fb);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
     .thm-word-head{display:flex;align-items:center;gap:10px}
