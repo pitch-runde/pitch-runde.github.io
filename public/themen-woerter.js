@@ -450,6 +450,21 @@
   data[srsId]=rec;
   saveSrs(data);
  }
+ /* Getrennte Begegnungs-Zähler je Modalität (Verstehen = Hören/Lesen, Aussprechen
+    = eigener Sprechversuch) - für "Aussprache" (Zungenbrecher), wo beide Seiten
+    laut Forschung unterschiedlich viele Kontakte brauchen (~8-12 Verstehen vs.
+    ~16 aktive Produktion). Bewusst OHNE box/nextDue - diese Übung speist (noch)
+    nicht "Meine Hausaufgabe", siehe DESIGN-NOTES.md. correct ist optional: nur
+    bei bewerteten Aussprech-Versuchen gesetzt, zählt dann auch fürs Aktivitäts-
+    Log/die Serie mit. */
+ function logModality(srsId,kind,correct){
+  const data=loadSrs(),rec=data[srsId]||{box:0},field=kind==="speak"?"seenSpeak":"seenListen";
+  rec[field]=(rec[field]||0)+1;
+  rec.seen=(rec.seen||0)+1;
+  data[srsId]=rec;
+  saveSrs(data);
+  if(kind==="speak"&&typeof correct==="boolean")logActivity(srsId,correct);
+ }
  /* Aktivitäts-Kalender: ein Eintrag pro Tag und Übung (nicht pro einzelner Antwort),
     damit "Mein Bereich" zeigen kann, was an welchem Tag geübt wurde, und eine
     laufende Serie (Streak) berechnen kann. Hängt an srsRecordResult, dem einen
@@ -482,7 +497,7 @@
  /* Nach außen freigeben, damit andere Wort-Übungen (z. B. "Der, die oder das?")
     sich an dieselbe Hausaufgabe anschließen können, statt eine eigene,
     unsichtbare Wiederholung zu erfinden (Regel 5 im Lernsystem-Regelwerk). */
- window.PR_SRS={recordResult:srsRecordResult,dueItems:srsDueItems,isAdminUnlocked:checkAdminUnlock,allRecords:loadSrs,activityLog:loadActivity,activityStreak:activityStreak,logEvent:logEvent,events:loadEvents,resolveSrsId:resolveSrsId};
+ window.PR_SRS={recordResult:srsRecordResult,dueItems:srsDueItems,isAdminUnlocked:checkAdminUnlock,allRecords:loadSrs,activityLog:loadActivity,activityStreak:activityStreak,logEvent:logEvent,events:loadEvents,resolveSrsId:resolveSrsId,logModality:logModality};
  /* Regel 1 aus dem Lernsystem-Regelwerk (DESIGN-NOTES.md): JEDES Wort aus JEDER
     Übung gehört in dieselbe Hausaufgabe, nicht nur die Themen-Phrasen. "Der, die
     oder das?" (ueben-ddd.js) legt DDD_WORDS als einfaches globales const an (kein

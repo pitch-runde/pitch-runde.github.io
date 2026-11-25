@@ -1623,6 +1623,10 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
     .ddd-chart-track{flex:1;height:14px;background:var(--soft,#f5f6fb);border-radius:4px;overflow:hidden}
     .ddd-chart-bar{display:block;height:100%;background:var(--orange,#fc6526);border-radius:4px}
     .ddd-chart-row.is-dim .ddd-chart-bar{background:var(--muted,#9a9a95)}
+    .ap-row{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px}
+    .ap-label{flex:none;width:110px}
+    .ap-n{flex:none;font-variant-numeric:tabular-nums;color:var(--muted,#5c6172)}
+    .ap-tip{background:var(--soft,#f5f6fb);border-radius:12px;padding:12px 14px;margin-top:14px}
     .ddd-chart-n{flex:none;width:32px;color:var(--gr,#222e66);font-weight:600}
     .thm-choice-head{display:flex;align-items:center;gap:14px}
     .thm-choice-row{display:flex;gap:8px}
@@ -1777,7 +1781,7 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
       <section class="panel" id="catAussprache" hidden>
         <button type="button" class="back-ueben-list" data-cat-back="1">← Üben</button>
         <h2 class="mine-sec">Aussprache</h2>
-        <div class="empty"><p><b>Bald verfügbar.</b><br>Lang oder kurz, Wortakzent und mehr.</p></div>
+        <div id="apRoot"><div class="empty"><p><b>Bald verfügbar.</b><br>Lang oder kurz, Wortakzent und mehr.</p></div></div>
       </section>
 
       <section class="panel" id="catHoeren" hidden>
@@ -2910,7 +2914,8 @@ paintWhere();paintAll();
 })();
 </script>
 <script src="ueben-ddd.js?v=2026-11-24f"></script>
-<script src="themen-woerter.js?v=2026-11-24e"></script>
+<script src="themen-woerter.js?v=2026-11-24f"></script>
+<script src="ueben-aussprache.js?v=2026-11-25a"></script>
 <script>document.querySelector(".fan").addEventListener("click",()=>{const b=document.getElementById("drawBtn");if(!b.disabled)b.click()});</script>
 
 
