@@ -406,6 +406,15 @@
  function progressKey(topicId){return "pr_thm_"+topicId}
  function loadProgress(topic){try{return Math.max(0,Math.min(topic.days.length,parseInt(localStorage.getItem(progressKey(topic.id))||"0",10)||0))}catch(_){return 0}}
  function saveProgress(topic,n){try{localStorage.setItem(progressKey(topic.id),String(n))}catch(_){/* kein localStorage, bleibt nur für diese Sitzung */}}
+ /* Position INNERHALB eines Tages (Vorschau/Kennenlernen/Text/Abrufen) - bisher
+    nirgendwo gespeichert, darum sprang openDay() beim Wiederkommen IMMER auf
+    Vorschau zurück, egal wo man zuletzt war. maxStep merkt den am weitesten
+    erreichten Schritt, damit die Steps-Punkte frei dorthin zurück navigieren
+    können, aber nie weiter vor (Abrufen bleibt an die Reihenfolge gebunden,
+    siehe "Forschung zu Lernmethodik" in DESIGN-NOTES.md). */
+ function stepStateKey(topicId){return "pr_thm_step_"+topicId}
+ function loadStepState(topic){try{return JSON.parse(localStorage.getItem(stepStateKey(topic.id))||"null")}catch(_){return null}}
+ function saveStepState(topic,day,step,maxStep){try{localStorage.setItem(stepStateKey(topic.id),JSON.stringify({day,step,maxStep}))}catch(_){/* kein localStorage, bleibt nur für diese Sitzung */}}
 
  /* ---------- Intervallwiederholung: einfaches Leitner-System auf Satzebene.
     Jeder Satz bekommt eine "Box" (0-5) und ein nextDue-Datum. Richtig beantwortet
@@ -643,7 +652,7 @@
 
  /* ---------- Rendering ---------- */
  const app=()=>document.getElementById("themenApp");
- let currentTopicId=null,currentDay=0,currentStep=0,knIndex=0,knLoggedIndex=-1;
+ let currentTopicId=null,currentDay=0,currentStep=0,currentMaxStep=0,knIndex=0,knLoggedIndex=-1;
  function currentTopic(){return TOPICS[currentTopicId]}
 
  /* Eine einzige Zurück-Schaltfläche fürs ganze Modul (statt mehrerer gleichzeitig sichtbarer):
@@ -789,15 +798,43 @@
   setBack("← Alle Themen",()=>{currentTopicId=null;renderTopicChooser()});
  }
 
+ /* Punkte sind jetzt echte Buttons: frei zwischen bereits erreichten Schritten
+    wechseln (zurück UND wieder vor), nie aber zu einem noch nicht erreichten
+    Schritt springen - Abrufen bleibt also weiter an die Reihenfolge gebunden
+    (siehe "Forschung zu Lernmethodik" in DESIGN-NOTES.md). */
  function stepsHtml(active){
-  return `<div class="thm-steps" aria-hidden="true">${[0,1,2,3].map(i=>`<i class="${i<active?"is-done":i===active?"is-current":""}"></i>`).join("")}</div>`;
+  return `<div class="thm-steps" role="group" aria-label="Schritt wählen">${[0,1,2,3].map(i=>`<button type="button" class="${i<active?"is-done":i===active?"is-current":""}" data-step="${i}" ${i>currentMaxStep||isHomeworkMode?"disabled":""} aria-label="Schritt ${i+1} von 4"></button>`).join("")}</div>`;
+ }
+ function wireSteps(){
+  document.querySelectorAll(".thm-steps [data-step]").forEach(b=>b.addEventListener("click",()=>{
+   const step=+b.dataset.step;
+   if(step===currentStep||b.disabled)return;
+   currentStep=step;
+   saveStepState(currentTopic(),currentDay,currentStep,currentMaxStep);
+   renderStep();
+  }));
  }
 
  function openDay(i){
-  currentDay=i;currentStep=0;
+  currentDay=i;
+  /* Sonst bliebe isHomeworkMode von einer vorherigen "Meine Hausaufgabe"-
+     Sitzung hängen und stepsHtml() würde die Schritt-Navigation hier
+     fälschlich komplett sperren (siehe stepsHtml). */
+  isHomeworkMode=false;
+  /* Beim Wiederkommen an genau der Stelle weitermachen, an der man war -
+     vorher sprang das hier IMMER auf Vorschau zurück (Rätsel, das Vika
+     verwirrt hat: "warum fängt es jedes Mal wieder von vorn an"). */
+  const saved=loadStepState(currentTopic());
+  if(saved&&saved.day===i&&i>=loadProgress(currentTopic())){
+   currentStep=saved.step;currentMaxStep=saved.maxStep;
+  } else {
+   currentStep=0;currentMaxStep=0;
+  }
   renderStep();
  }
  function renderStep(){
+  currentMaxStep=Math.max(currentMaxStep,currentStep);
+  saveStepState(currentTopic(),currentDay,currentStep,currentMaxStep);
   if(currentStep===0)renderDayPreview();
   else if(currentStep===1)renderKennenlernen();
   else if(currentStep===2)renderClozeText();
@@ -811,7 +848,8 @@
   const topic=currentTopic(),phrases=getDayPhrases(topic.id,currentDay),overrides=loadOverrides(topic.id,currentDay);
   app().innerHTML=`${stepsHtml(0)}<div class="thm-card">
     <div class="mine-head"><h2 class="mine-sec">Tag ${currentDay+1}: Vorschau</h2>
-    <p class="ddd-meta">${esc(dayTheme(topic.id,currentDay))} · Schon mal drüberschauen. Kennst du eine Phrase schon? Dann tauschen.</p></div>
+    <p class="ddd-meta">${esc(dayTheme(topic.id,currentDay))} · Schon mal drüberschauen. Kennst du eine Phrase schon? Dann tauschen.</p>
+    <p class="ddd-meta"><b>Empfehlung:</b> lies dir die Sätze einmal laut vor, ca. 10 Minuten - erst danach weiter zu den Karten.</p></div>
     ${phrases.map((ph,i)=>`<div class="thm-word-card" data-slot="${i}">
       <div class="thm-word-head"><b>${esc(ph.phrase)}</b></div>
       <span class="thm-word-meaning">${esc(ph.meaning)}</span>
@@ -824,6 +862,7 @@
   document.getElementById("thmPreviewGo").addEventListener("click",()=>{currentStep=1;renderStep()});
   setBack(`← ${topic.title}`,()=>renderList());
   phrases.forEach(ph=>logEncounter(ph.srsId));
+  wireSteps();
  }
  /* Ein Klick tauscht sofort gegen eine zufällige, noch nicht verwendete Reserve-Phrase
     aus - kein Auswahlmenü. Nochmal klicken tauscht zurück zum Original. */
@@ -914,6 +953,7 @@
   document.getElementById("thmDirDe").addEventListener("click",()=>{saveCardDir("de");paintKennenlernenCard()});
   document.getElementById("thmDirRu").addEventListener("click",()=>{saveCardDir("ru");paintKennenlernenCard()});
   setBack(`← ${topic.title}`,()=>renderList());
+  wireSteps();
  }
  /* Eigener Zwischenschritt nach der letzten Karte: erst die Zusammenfassung aller
     Sätze (jeder als eigene Karte, siehe wordChip/thm-word-card), erst danach der
@@ -937,6 +977,7 @@
   document.getElementById("thmBackToKennenlernen").addEventListener("click",()=>paintKennenlernenCard());
   setBack(`← ${topic.title}`,()=>renderList());
   phrases.forEach(ph=>logEncounter(ph.srsId));
+  wireSteps();
  }
 
  /* Schritt 2: kurzer Lückentext mit den Sätzen des Tages - erste aktive Erinnerung
@@ -983,6 +1024,7 @@
   });
   document.getElementById("thmClozeNext").addEventListener("click",()=>{currentStep=3;renderStep()});
   setBack(`← ${topic.title}`,()=>renderList());
+  wireSteps();
  }
 
  function renderAbrufen(){
@@ -1019,6 +1061,7 @@
   input.focus();
   if(isHomeworkMode)setBack("← Alle Themen",()=>{currentTopicId=null;renderTopicChooser()});
   else setBack(`← ${currentTopic().title}`,()=>renderList());
+  if(!isHomeworkMode)wireSteps();
  }
  function submitAbrufen(value){
   if(abrufenAnswered)return;

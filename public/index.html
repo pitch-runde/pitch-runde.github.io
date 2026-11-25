@@ -1648,9 +1648,10 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
     .thm-heading-icon svg{width:24px;height:24px}
     #themenApp{display:flex;flex-direction:column;gap:28px}
     .thm-steps{display:flex;gap:8px}
-    .thm-steps i{flex:1;height:5px;border-radius:999px;background:var(--line,#eae5db);display:block}
-    .thm-steps i.is-done{background:var(--ink,#1c2340)}
-    .thm-steps i.is-current{background:var(--orange,#fc6526)}
+    .thm-steps button{flex:1;height:8px;border-radius:999px;background:var(--soft,#f5f6fb);border:0;padding:0;cursor:pointer}
+    .thm-steps button:disabled{cursor:default}
+    .thm-steps button.is-done{background:var(--ink,#1c2340)}
+    .thm-steps button.is-current{background:var(--orange,#fc6526)}
     .thm-card{display:flex;flex-direction:column;gap:32px}
     .thm-word-card{background:var(--soft,#f5f6fb);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
     .thm-word-head{display:flex;align-items:center;gap:10px}
@@ -2914,7 +2915,7 @@ paintWhere();paintAll();
 })();
 </script>
 <script src="ueben-ddd.js?v=2026-11-24f"></script>
-<script src="themen-woerter.js?v=2026-11-24f"></script>
+<script src="themen-woerter.js?v=2026-11-25a"></script>
 <script src="ueben-aussprache.js?v=2026-11-25a"></script>
 <script>document.querySelector(".fan").addEventListener("click",()=>{const b=document.getElementById("drawBtn");if(!b.disabled)b.click()});</script>
 
