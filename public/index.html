@@ -2304,16 +2304,25 @@ async function renderAdminDebug(){
  const records=window.PR_SRS.allRecords?Object.values(window.PR_SRS.allRecords()):[],seenCounts=records.map(r=>r.seen||0).filter(n=>n>0);
  const avgSeen=seenCounts.length?(seenCounts.reduce((a,b)=>a+b,0)/seenCounts.length).toFixed(1):null;
  const reached16=seenCounts.filter(n=>n>=16).length;
+ /* Tage mit abgeschlossenem Abrufen (= Tage mit einem echten Aktivitäts-Log-
+    Eintrag, der nur über srsRecordResult entsteht - also nur bei bewerteten
+    Abrufen-/DDD-Antworten, nie bei bloßem Anschauen). Laut Sudina & Plonsky
+    2024 (287 Duolingo-Nutzer, 6 Monate) korreliert NICHT die Zeit in der App
+    mit mündlichem Fortschritt, sondern die Häufigkeit/Anzahl abgeschlossener
+    Aufgaben - "Meistgeöffnete Bereiche" unten ist daher nur Zusatzinfo,
+    keine Haupt-Kennzahl. */
+ const abrufenDays=window.PR_SRS.activityLog?Object.keys(window.PR_SRS.activityLog()).length:0;
  box.hidden=false;
  box.innerHTML=`
   <h2 class="mine-sec">Fehler &amp; Nutzung (nur für dich sichtbar)</h2>
   <p class="ddd-meta">Nur aus diesem Browser - kein Server sammelt das bisher über alle Nutzer.</p>
+  <p class="ddd-meta" style="margin-top:12px"><b>${abrufenDays}</b> Tage mit abgeschlossenem Abrufen <span class="ddd-meta">(wichtiger als Minuten in der App - Sudina &amp; Plonsky 2024)</span></p>
   <p class="ddd-meta" style="margin-top:12px"><b>${errors.length}</b> JS-Fehler protokolliert${errors.length?":":""}</p>
   ${errors.length?`<ul class="mine-cal-detail">${errors.slice(-5).reverse().map(e=>`<li>${fmtT(e.t)} – ${esc(e.message||"")}</li>`).join("")}</ul>`:""}
   <p class="ddd-meta" style="margin-top:12px"><b>Der, die oder das?:</b> ${dddDone} von ${dddStart} gestarteten Runden beendet${dddStart?` (${Math.round(dddDone/dddStart*100)}%)`:""}</p>
   <p class="ddd-meta" style="margin-top:12px"><b>Begegnungen pro Phrase/Wort</b> (Ziel laut Forschung: ~16 für aktive Sprache):</p>
   <ul class="mine-cal-detail">${seenCounts.length?`<li>Ø ${avgSeen} Begegnungen über ${seenCounts.length} Phrasen/Wörter</li><li>${reached16} von ${seenCounts.length} schon bei 16+ Begegnungen</li>`:"<li>Noch keine Daten.</li>"}</ul>
-  <p class="ddd-meta" style="margin-top:12px"><b>Meistgeöffnete Bereiche:</b></p>
+  <p class="ddd-meta" style="margin-top:12px"><b>Meistgeöffnete Bereiche</b> <span class="ddd-meta">(nur Zusatzinfo, keine Haupt-Kennzahl):</span></p>
   <ul class="mine-cal-detail">${topViews.map(([v,n])=>`<li>${esc(v)}: ${n}×</li>`).join("")||"<li>Noch keine Daten.</li>"}</ul>
  `;
 }

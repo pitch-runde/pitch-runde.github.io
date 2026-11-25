@@ -23,6 +23,28 @@ auf der Seite, jetzt und in Zukunft:
    nicht hinterher reparieren (siehe `window.PR_SRS` in themen-woerter.js, an das sich
    ueben-ddd.js anschließt, statt eine zweite Wiederholung zu bauen).
 
+## Forschung zu Lernmethodik (Stand, offene Punkte)
+
+Vier Fragen recherchiert (Zusammenfassung mit Quellen im Chat-Verlauf, hier nur die
+Punkte, die das System betreffen):
+
+- **Minuten in der App sind die falsche Kennzahl.** Sudina & Plonsky (2024, 287
+  Duolingo-Nutzer, 6 Monate): Zeit in der App korreliert mit Schriftkompetenz, NICHT
+  mit mündlichem Fortschritt. Häufigkeit (Tage mit abgeschlossenem Abrufen) ist der
+  bessere Indikator - siehe `renderAdminDebug` in index.html, zeigt das jetzt vorne.
+- **Abrufen ist absichtlich nicht überspringbar.** Swain (1985/1995, Output Hypothesis):
+  reiner Input (Vorschau/Kennenlernen/Text) reicht nicht für aktive Sprachbeherrschung,
+  nur erzwungene Produktion schließt die Lücke. Im Code schon so (siehe `renderStep` -
+  die 4 Schritte sind linear, `completeDay()` wird nur aus `paintAbrufen()` erreicht) -
+  bewusst NICHT ändern, falls mal ein "Schritt überspringen"-Wunsch aufkommt.
+- **Offen, noch nicht angefasst:** die Reihenfolge der Grammatik-Konstruktionen
+  innerhalb eines Themas (nicht die Wort-Reihenfolge - das ist schon durch Häufigkeit
+  gelöst, siehe `WORD_FREQ_RANK` in ueben-ddd.js). ZISA-Projekt (Clahsen, Meisel &
+  Pienemann 1983) fand eine feste Erwerbs-Reihenfolge für deutsche Wortstellung
+  (SVO -> Adverb vorgezogen -> trennbares Verb -> Inversion -> Verb am Satzende im
+  Nebensatz), unabhängig von Muttersprache und Unterricht (Pienemann's Teachability
+  Hypothesis). Unsere Themen-Tage sind bisher NICHT danach sortiert.
+
 ## Abstands-Skala (Spacing)
 
 Alle Margins sind global auf `0` gesetzt (`p,h1,h2,h3,ul,ol{margin:0}`), damit nichts
