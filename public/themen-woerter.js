@@ -672,10 +672,19 @@
     </button>`:"";
   const rows=TOPIC_ORDER.map(id=>{
    const t=TOPICS[id],done=loadProgress(t),total=t.days.flat().length,finished=done>=t.days.length;
+   /* "Angefangen" zählt auch, wenn erst Schritte INNERHALB des aktuellen Tages
+      gemacht wurden (noch kein ganzer Tag fertig) - sonst bleibt der Balken bei
+      0%, obwohl man schon mitten in Vorschau/Kennenlernen steckt. */
+   const step=loadStepState(t),dayFrac=(step&&step.day===done)?step.maxStep/4:0;
+   const started=(done>0||dayFrac>0)&&!finished;
    const label=finished?`Abgeschlossen · ${total} Redewendungen`:`${done} von ${t.days.length} Tagen · ${total} Redewendungen`;
-   return `<button type="button" class="thm-day" data-topic="${id}">
+   /* Sichtbarer Fortschritt statt nur Text - man sieht sonst nicht auf einen
+      Blick, welche Themen schon angefangen sind (Vika: "die muss man irgendwie
+      markieren"). Wiederverwendet dieselbe Balken-Optik wie anderswo. */
+   const bar=started?`<span class="ddd-chart-track thm-topic-bar"><span class="ddd-chart-bar" style="width:${Math.max(6,Math.round((done+dayFrac)/t.days.length*100))}%"></span></span>`:"";
+   return `<button type="button" class="thm-day${started?" is-started":""}" data-topic="${id}">
      <span class="thm-topic-thumb">${t.icon}</span>
-     <span class="v-txt"><span class="v-title">${esc(t.title)}</span><span class="v-src">${label}</span></span>
+     <span class="v-txt"><span class="v-title">${esc(t.title)}</span><span class="v-src">${label}</span>${bar}</span>
     </button>`;
   }).join("");
   app().innerHTML=`<h2 class="mine-sec">Wörter nach Themen</h2>${homeworkCard}<div class="thm-days">${rows}
@@ -798,12 +807,16 @@
   setBack("← Alle Themen",()=>{currentTopicId=null;renderTopicChooser()});
  }
 
- /* Punkte sind jetzt echte Buttons: frei zwischen bereits erreichten Schritten
-    wechseln (zurück UND wieder vor), nie aber zu einem noch nicht erreichten
-    Schritt springen - Abrufen bleibt also weiter an die Reihenfolge gebunden
-    (siehe "Forschung zu Lernmethodik" in DESIGN-NOTES.md). */
+ /* Beschriftete Schritte statt stummer Punkte - man soll alle 4 Namen auf einen
+    Blick sehen, nicht nur erraten müssen, was als Nächstes kommt (Vika: "dann
+    muss sofort Vorschau, Kennenlernen, Text und Abrufen stehen, alle 4"). Echte
+    Buttons: frei zwischen bereits erreichten Schritten wechseln (zurück UND
+    wieder vor), nie aber zu einem noch nicht erreichten Schritt springen -
+    Abrufen bleibt also weiter an die Reihenfolge gebunden (siehe "Forschung zu
+    Lernmethodik" in DESIGN-NOTES.md). */
+ const STEP_LABELS=["Vorschau","Kennenlernen","Text","Abrufen"];
  function stepsHtml(active){
-  return `<div class="thm-steps" role="group" aria-label="Schritt wählen">${[0,1,2,3].map(i=>`<button type="button" class="${i<active?"is-done":i===active?"is-current":""}" data-step="${i}" ${i>currentMaxStep||isHomeworkMode?"disabled":""} aria-label="Schritt ${i+1} von 4"></button>`).join("")}</div>`;
+  return `<div class="thm-steps" role="group" aria-label="Schritt wählen">${STEP_LABELS.map((label,i)=>`<button type="button" class="${i<active?"is-done":i===active?"is-current":""}" data-step="${i}" ${i>currentMaxStep||isHomeworkMode?"disabled":""}>${esc(label)}</button>`).join("")}</div>`;
  }
  function wireSteps(){
   document.querySelectorAll(".thm-steps [data-step]").forEach(b=>b.addEventListener("click",()=>{
@@ -925,8 +938,9 @@
     <div class="thm-flip-wrap">
      <button type="button" class="thm-flip-arrow" id="thmFlipPrev" aria-label="Vorherige Karte" ${isFirst?"disabled":""}>‹</button>
      <div class="thm-flip-card" id="thmFlipCard" role="button" tabindex="0" aria-label="Karte umdrehen">${cardSideHtml(p,frontIsGerman)}</div>
-     <button type="button" class="thm-flip-arrow${isLast?" thm-flip-arrow-cta":""}" id="thmFlipNext" aria-label="${isLast?"Alle Sätze ansehen":"Nächste Karte"}">›</button>
+     ${isLast?"":`<button type="button" class="thm-flip-arrow" id="thmFlipNext" aria-label="Nächste Karte">›</button>`}
     </div>
+    ${isLast?`<button type="button" class="draw" id="thmKnNext">Weiter zu allen Sätzen</button>`:""}
    </div>`;
   let flipped=false;
   const card=document.getElementById("thmFlipCard");
@@ -945,10 +959,10 @@
   }
   card.addEventListener("click",doFlip);
   card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();doFlip()}});
-  document.getElementById("thmFlipNext").addEventListener("click",()=>{
-   if(isLast){renderKennenlernenSummary();return}
-   knIndex++;paintKennenlernenCard();
-  });
+  const flipNext=document.getElementById("thmFlipNext");
+  if(flipNext)flipNext.addEventListener("click",()=>{knIndex++;paintKennenlernenCard()});
+  const knNext=document.getElementById("thmKnNext");
+  if(knNext)knNext.addEventListener("click",()=>renderKennenlernenSummary());
   if(!isFirst)document.getElementById("thmFlipPrev").addEventListener("click",()=>{knIndex--;paintKennenlernenCard()});
   document.getElementById("thmDirDe").addEventListener("click",()=>{saveCardDir("de");paintKennenlernenCard()});
   document.getElementById("thmDirRu").addEventListener("click",()=>{saveCardDir("ru");paintKennenlernenCard()});
