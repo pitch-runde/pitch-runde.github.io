@@ -1646,6 +1646,10 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
     .thm-topic-thumb svg{width:30px;height:30px}
     .thm-topic-bar{display:block;height:5px;margin-top:6px}
     .thm-topic-bar .ddd-chart-bar{background:var(--orange,#fc6526)}
+    .is-finished .thm-topic-bar .ddd-chart-bar{background:#3ea152}
+    .thm-topic-done,.thm-topic-tag{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;vertical-align:1px}
+    .thm-topic-done{background:#dff3e3;color:#246b35}
+    .thm-topic-tag{background:var(--peach,#fcebdc);color:var(--orange-text,#a64b0a)}
     .thm-heading-icon{display:inline-flex;vertical-align:-6px}
     .thm-heading-icon svg{width:24px;height:24px}
     #themenApp{display:flex;flex-direction:column;gap:28px}
@@ -2917,7 +2921,7 @@ paintWhere();paintAll();
 })();
 </script>
 <script src="ueben-ddd.js?v=2026-11-24f"></script>
-<script src="themen-woerter.js?v=2026-11-25c"></script>
+<script src="themen-woerter.js?v=2026-11-25d"></script>
 <script src="ueben-aussprache.js?v=2026-11-25a"></script>
 <script>document.querySelector(".fan").addEventListener("click",()=>{const b=document.getElementById("drawBtn");if(!b.disabled)b.click()});</script>
 

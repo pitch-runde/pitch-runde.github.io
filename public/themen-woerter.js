@@ -670,21 +670,32 @@
      <span class="thm-day-dot">${due.length}</span>
      <span class="v-txt"><span class="v-title">Meine Hausaufgabe</span><span class="v-src">${due.length} ${due.length===1?"Satz":"Sätze"} heute zu wiederholen</span></span>
     </button>`:"";
-  const rows=TOPIC_ORDER.map(id=>{
+  /* Angefangene Themen nach vorn, abgeschlossene nach hinten - sonst muss man
+     den Fortschritt jeder Karte einzeln lesen, um zu sehen, woran man gerade
+     dran ist (Vika: "Philosophie muss schon an erster Stelle stehen"). Reihen-
+     folge innerhalb einer Gruppe bleibt TOPIC_ORDER (Array.sort ist stabil). */
+  const topicInfo=TOPIC_ORDER.map(id=>{
    const t=TOPICS[id],done=loadProgress(t),total=t.days.flat().length,finished=done>=t.days.length;
    /* "Angefangen" zählt auch, wenn erst Schritte INNERHALB des aktuellen Tages
       gemacht wurden (noch kein ganzer Tag fertig) - sonst bleibt der Balken bei
       0%, obwohl man schon mitten in Vorschau/Kennenlernen steckt. */
    const step=loadStepState(t),dayFrac=(step&&step.day===done)?step.maxStep/4:0;
    const started=(done>0||dayFrac>0)&&!finished;
+   const rank=started?0:finished?2:1;
+   return{id,t,done,total,finished,started,pct:Math.round((done+dayFrac)/t.days.length*100),rank};
+  });
+  topicInfo.sort((a,b)=>a.rank-b.rank);
+  const rows=topicInfo.map(({id,t,done,total,finished,started,pct})=>{
    const label=finished?`Abgeschlossen · ${total} Redewendungen`:`${done} von ${t.days.length} Tagen · ${total} Redewendungen`;
    /* Sichtbarer Fortschritt statt nur Text - man sieht sonst nicht auf einen
-      Blick, welche Themen schon angefangen sind (Vika: "die muss man irgendwie
-      markieren"). Wiederverwendet dieselbe Balken-Optik wie anderswo. */
-   const bar=started?`<span class="ddd-chart-track thm-topic-bar"><span class="ddd-chart-bar" style="width:${Math.max(6,Math.round((done+dayFrac)/t.days.length*100))}%"></span></span>`:"";
-   return `<button type="button" class="thm-day${started?" is-started":""}" data-topic="${id}">
+      Blick, welche Themen schon angefangen oder fertig sind. Immer sichtbar
+      (nicht nur bei "started"), damit 0% und 100% genauso erkennbar sind wie
+      alles dazwischen. */
+   const bar=`<span class="ddd-chart-track thm-topic-bar"><span class="ddd-chart-bar" style="width:${Math.max(pct?6:2,pct)}%"></span></span>`;
+   const badge=finished?`<span class="thm-topic-done">✓ Abgeschlossen</span>`:started?`<span class="thm-topic-tag">Angefangen</span>`:"";
+   return `<button type="button" class="thm-day${started?" is-started":""}${finished?" is-finished":""}" data-topic="${id}">
      <span class="thm-topic-thumb">${t.icon}</span>
-     <span class="v-txt"><span class="v-title">${esc(t.title)}</span><span class="v-src">${label}</span>${bar}</span>
+     <span class="v-txt"><span class="v-title">${esc(t.title)}${badge}</span><span class="v-src">${label}</span>${bar}</span>
     </button>`;
   }).join("");
   app().innerHTML=`<h2 class="mine-sec">Wörter nach Themen</h2>${homeworkCard}<div class="thm-days">${rows}
