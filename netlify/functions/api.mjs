@@ -9,6 +9,7 @@ export default async (req) => {
     groupChatId: process.env.GROUP_CHAT_ID || "",
     groupThreadId: process.env.GROUP_THREAD_ID || "",
     adminIds: (process.env.ADMIN_TELEGRAM_IDS || "").split(",").map((s) => s.trim()).filter(Boolean),
+    anthropicKey: process.env.ANTHROPIC_API_KEY || "",
   });
   return handle(req);
 };

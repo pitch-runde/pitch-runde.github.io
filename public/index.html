@@ -12,9 +12,10 @@
   var u=new URL("/api/"+route,location.origin);for(var k in (params||{}))u.searchParams.set(k,params[k]);
   var r=await fetch(u,{method:method,headers:H,body:body?JSON.stringify(body):undefined});
   if(r.status===401&&!init){try{localStorage.removeItem("pr_tglogin")}catch(_){}}
-  if(!r.ok){var e=new Error("db "+r.status);e.code=r.status===409?"conflict":r.status===403||r.status===400?"invalid_argument":r.status===401?"unauthenticated":"unavailable";throw e}
+  if(!r.ok){var e=new Error("db "+r.status);e.code=r.status===409?"conflict":r.status===403||r.status===400?"invalid_argument":r.status===401?"unauthenticated":"unavailable";e.status=r.status;throw e}
   return r.json();
  }
+ window.PR_API=api;
  var listeners=new Set();function refreshAll(){listeners.forEach(function(f){f()})}
  setInterval(function(){if(!document.hidden)refreshAll()},8000);
  document.addEventListener("visibilitychange",function(){if(!document.hidden)refreshAll()});
@@ -1759,6 +1760,10 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
     .arg-check{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:8px;cursor:pointer}
     .arg-fix-block{margin:20px 0}
     .arg-fix-block h4{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted,#5c6172);margin:0 0 8px}
+    .arg-review-item{background:var(--soft,#f5f6fb);border-radius:12px;padding:14px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px}
+    .arg-review-item label{font-size:12px;color:var(--muted,#5c6172);display:flex;flex-direction:column;gap:4px}
+    .arg-review-item input[type="text"]{font:inherit;font-size:14px;color:var(--gr,#1c2340);padding:8px 10px;border:0;border-radius:8px;background:var(--soft-2,#eceef7)}
+    .arg-remove{align-self:flex-end;background:none;border:0;color:var(--muted,#5c6172);font-size:12px;text-decoration:underline;cursor:pointer;padding:0}
   </style>
   <section id="viewUeben" class="view ueben" hidden aria-labelledby="uebenH">
     <div class="mine-head">
@@ -2951,9 +2956,9 @@ paintWhere();paintAll();
 })();
 </script>
 <script src="ueben-ddd.js?v=2026-11-24f"></script>
-<script src="themen-woerter.js?v=2026-11-27b"></script>
+<script src="themen-woerter.js?v=2026-11-27c"></script>
 <script src="ueben-aussprache.js?v=2026-11-25a"></script>
-<script src="ueben-argumentieren.js?v=2026-11-27a"></script>
+<script src="ueben-argumentieren.js?v=2026-11-27b"></script>
 <script>document.querySelector(".fan").addEventListener("click",()=>{const b=document.getElementById("drawBtn");if(!b.disabled)b.click()});</script>
 
 

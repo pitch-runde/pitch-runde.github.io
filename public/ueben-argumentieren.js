@@ -9,16 +9,22 @@
    Namensraum "arg:<szenarioId>:..." - Gerüst-Konnektoren liegen bewusst in
    einem eigenen, (noch) nicht geloggten Namensraum "arg:connector:...", falls
    sie später zwischen mehreren Szenarien wiederverwendet werden. */
+/* Gerüst ist IMMER dasselbe, für jedes Szenario - fest verdrahtete wie
+   generierte. Deshalb hier EIN geteiltes const statt pro Szenario kopiert;
+   siehe auch netlify/lib/core.mjs ARG_CONNECTORS, das denselben deutschen
+   Wortlaut braucht, damit der generierte Musterantwort-Text per split()
+   zerlegbar bleibt. */
+const ARG_GERUEST=[
+ {id:"arg:connector:hauptgrund",de:"Der wichtigste Grund ist, dass …",ru:"главная причина в том, что…"},
+ {id:"arg:connector:beispiel",de:"Ein konkretes Beispiel: …",ru:"конкретный пример:"},
+ {id:"arg:connector:kurzgesagt",de:"Kurz gesagt: …",ru:"короче говоря:"}
+];
 const ARG_SCENARIOS=[
  {
   id:"ki-tools-design",
   kicker:"Berufliche Frage",
   situation:"Warum arbeitest du gern mit KI-Tools im Design?",
-  geruest:[
-   {id:"arg:connector:hauptgrund",de:"Der wichtigste Grund ist, dass …",ru:"главная причина в том, что…"},
-   {id:"arg:connector:beispiel",de:"Ein konkretes Beispiel: …",ru:"конкретный пример:"},
-   {id:"arg:connector:kurzgesagt",de:"Kurz gesagt: …",ru:"короче говоря:"}
-  ],
+  geruest:ARG_GERUEST,
   musterantwort:"Der wichtigste Grund ist, dass KI-Tools mir deutlich schneller helfen, Varianten durchzuspielen. Ein konkretes Beispiel: Letzte Woche habe ich für ein Logo zehn Richtungen in einer Stunde statt in einem ganzen Tag ausprobiert. Kurz gesagt: Ich spare Zeit bei der Suche und habe mehr Zeit für die Entscheidung.",
   aufbau:[
    {teil:"These",text:"Der wichtigste Grund ist, dass KI-Tools mir deutlich schneller helfen, Varianten durchzuspielen."},
@@ -41,25 +47,104 @@ const ARG_SCENARIOS=[
   ]
  }
 ];
+
+/* ---------- Eigene Fragen: localStorage-Entwürfe, Pipeline A->C->E ----------
+   Level C (sofort, ohne Backend): Frage speichern, frei antworten, fertig -
+   ehrlich ohne Musterantwort/Übungen. Level E (mit Backend+Schlüssel): aus
+   genau dieser Frage einen Entwurf generieren lassen, selbst prüfen/
+   bearbeiten, erst dann "Freigeben" - nie automatisch live, siehe Plan. */
+function customKey(){return "pr_arg_custom"}
+function loadCustom(){try{return JSON.parse(localStorage.getItem(customKey())||"[]")}catch(_){return[]}}
+function saveCustom(list){try{localStorage.setItem(customKey(),JSON.stringify(list))}catch(_){/* kein localStorage */}}
+function newCustomId(){return "custom-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function updateCustom(id,patch){
+ const list=loadCustom(),i=list.findIndex(e=>e.id===id);
+ if(i===-1)return null;
+ list[i]=Object.assign({},list[i],patch);
+ saveCustom(list);
+ return list[i];
+}
+
+/* Aufbau wird NIE separat erzeugt oder gespeichert, sondern immer frisch aus
+   dem (ggf. von ihr bearbeiteten) Musterantwort-Text abgeleitet - ein
+   Quelltext statt zwei, die auseinanderlaufen könnten (siehe Plan). Findet
+   sich ein Konnektor nicht wortwörtlich (z. B. nach ihrer eigenen Bearbeitung),
+   bricht die Gliederung ehrlich auf einen einzigen Block zurück, statt
+   kaputt auszusehen. */
+function splitAufbau(text){
+ const marks=ARG_GERUEST.map(g=>text.indexOf(g.de));
+ if(marks.some(m=>m===-1))return[{teil:"Musterantwort",text:text}];
+ const teile=["These","Beispiel","Fazit"];
+ return marks.map((start,i)=>({teil:teile[i],text:text.slice(start,i+1<marks.length?marks[i+1]:text.length).trim()}));
+}
+/* Ein freigegebener eigener Entwurf wird in GENAU dieselbe Form gebracht wie
+   ein fest verdrahtetes Szenario oben, damit renderList()/openScenario()/
+   srsDueItems() ihn nicht unterscheiden müssen. */
+function toScenarioShape(entry){
+ const d=entry.draft;
+ const neuePhrasen=d.neuePhrasen.map((p,i)=>({id:`arg:${entry.id}:p${i}`,de:p.de,ru:p.ru}));
+ return {
+  id:entry.id,
+  kicker:"Eigene Frage",
+  situation:entry.question,
+  geruest:ARG_GERUEST,
+  musterantwort:d.musterantwort,
+  aufbau:splitAufbau(d.musterantwort),
+  upgrades:d.upgrades,
+  neuePhrasen,
+  uebungen:d.uebungen.map(u=>({srsId:neuePhrasen[u.phraseIndex].id,frage:u.frage,optionen:u.optionen}))
+ };
+}
+function approvedAsScenarios(){
+ return loadCustom().filter(e=>e.status==="approved"&&e.draft).map(toScenarioShape);
+}
+/* Einzige Quelle, aus der renderList()/openScenario() HIER und
+   srsDueItems() in themen-woerter.js lesen - direkt ARG_SCENARIOS zu lesen
+   würde freigegebene eigene Szenarien an beiden Stellen unsichtbar machen
+   (genau die Lücke, die das Review fand). */
+window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())}};
 (function(){
- let current=null,myAnswer="",exIndex=0,exCorrect=0,recognition=null;
+ let current=null,myAnswer="",exIndex=0,exCorrect=0,recognition=null,currentCustom=null;
  function root(){return $("argRoot")}
  function speechSupported(){return typeof window!=="undefined"&&!!(window.SpeechRecognition||window.webkitSpeechRecognition)}
+ const CUSTOM_STATUS_LABEL={freeform:"Notiert",generating:"Notiert",draft:"Entwurf bereit zur Prüfung"};
 
  function renderList(){
+  const offene=loadCustom().filter(e=>e.status!=="approved");
   root().innerHTML=`<p class="ddd-meta">Eine Frage, wie sie in einem Gespräch oder Interview kommen könnte - mit Gerüst, Musterantwort und Übungen auf das Neue daraus.</p>
-   <div class="thm-days" id="argList"></div>`;
-  $("argList").innerHTML=ARG_SCENARIOS.map(sc=>`
+   <div class="thm-days" id="argList"></div>
+   ${offene.length?`<h3 class="mine-sec" style="font-size:15px;margin-top:20px">Eigene Fragen</h3><div class="thm-days" id="argCustomList"></div>`:""}`;
+  $("argList").innerHTML=window.PR_ARG.allScenarios().map(sc=>`
    <button type="button" class="thm-day" data-sc="${sc.id}">
     <span class="thm-topic-thumb">💬</span>
     <span class="v-txt"><span class="v-title">${esc(sc.situation)}</span><span class="v-src">${esc(sc.kicker)}</span></span>
-   </button>`).join("");
+   </button>`).join("")+`
+   <button type="button" class="thm-day thm-day-ghost" id="argNeueFrage">
+    <span class="thm-topic-thumb">＋</span>
+    <span class="v-txt"><span class="v-title">Eigene Frage</span><span class="v-src">Dein eigenes Thema üben</span></span>
+   </button>`;
   $("argList").querySelectorAll("[data-sc]").forEach(b=>b.addEventListener("click",()=>openScenario(b.dataset.sc)));
+  $("argNeueFrage").addEventListener("click",screenNeueFrage);
+  const cl=$("argCustomList");
+  if(cl){
+   cl.innerHTML=offene.map(e=>`
+    <button type="button" class="thm-day" data-custom="${e.id}">
+     <span class="thm-topic-thumb">✍️</span>
+     <span class="v-txt"><span class="v-title">${esc(e.question)}</span><span class="v-src">${esc(CUSTOM_STATUS_LABEL[e.status]||e.status)}</span></span>
+    </button>`).join("");
+   cl.querySelectorAll("[data-custom]").forEach(b=>b.addEventListener("click",()=>openCustom(b.dataset.custom)));
+  }
  }
  function openScenario(id){
-  current=ARG_SCENARIOS.find(s=>s.id===id);if(!current)return;
+  current=window.PR_ARG.allScenarios().find(s=>s.id===id);if(!current)return;
   myAnswer="";exIndex=0;exCorrect=0;
   screenSituation();
+ }
+ function openCustom(id){
+  const entry=loadCustom().find(e=>e.id===id);if(!entry)return;
+  currentCustom=entry;
+  if(entry.status==="draft")screenReview(entry);
+  else screenFreeformAnswer(entry);
  }
  function backLink(){
   return `<button type="button" class="thm-ghost-btn" id="argBack">← Argumentieren</button>`;
@@ -91,21 +176,21 @@ const ARG_SCENARIOS=[
    </div>`;
   wireBack();
   const mic=$("argMic");
-  if(mic)mic.addEventListener("click",startDictation);
+  if(mic)mic.addEventListener("click",()=>startDictation("argInput",mic));
   $("argToAnalyse").addEventListener("click",()=>{
    myAnswer=$("argInput").value;
    screenAnalyse();
   });
  }
- function startDictation(){
-  const Ctor=window.SpeechRecognition||window.webkitSpeechRecognition,mic=$("argMic");
+ function startDictation(inputId,mic){
+  const Ctor=window.SpeechRecognition||window.webkitSpeechRecognition;
   let instance;
   try{instance=new Ctor()}catch(_){return}
   recognition=instance;
   instance.lang="de-DE";instance.continuous=false;instance.interimResults=false;
   if(mic){mic.disabled=true;mic.textContent="🎤 Ich höre zu …"}
   instance.onresult=e=>{
-   const heard=Array.from(e.results).map(r=>r[0].transcript).join(" "),ta=$("argInput");
+   const heard=Array.from(e.results).map(r=>r[0].transcript).join(" "),ta=$(inputId);
    if(ta)ta.value=(ta.value?ta.value+" ":"")+heard;
   };
   instance.onerror=()=>{recognition=null;if(mic){mic.disabled=false;mic.textContent="🎤 Diktieren"}};
@@ -188,6 +273,139 @@ const ARG_SCENARIOS=[
    </div>`;
   wireBack();
   $("argFinish").addEventListener("click",renderList);
+ }
+
+ /* ---------- Eigene Frage: Level C (frei) -> Level E (Entwurf generieren,
+    prüfen, freigeben) ---------- */
+ function screenNeueFrage(){
+  root().innerHTML=`${backLink()}
+   <div class="thm-card">
+    <h3 class="mine-sec" style="font-size:18px">Eigene Frage</h3>
+    <p class="ddd-meta">Eine Frage, die dich gerade wirklich beschäftigt - zum Beispiel für ein Gespräch oder Interview.</p>
+    <textarea class="arg-textarea" id="argNeueFrageInput" maxlength="500" placeholder="Deine Frage auf Deutsch..."></textarea>
+    <p class="ddd-meta" id="argNeueFrageCount">0 / 500</p>
+    <button type="button" class="draw" id="argNeueFrageSave" disabled>Speichern</button>
+   </div>`;
+  wireBack();
+  const ta=$("argNeueFrageInput"),cnt=$("argNeueFrageCount"),save=$("argNeueFrageSave");
+  ta.addEventListener("input",()=>{
+   cnt.textContent=`${ta.value.length} / 500`;
+   save.disabled=!ta.value.trim();
+  });
+  save.addEventListener("click",()=>{
+   const question=ta.value.trim();if(!question)return;
+   const entry={id:newCustomId(),question,status:"freeform",answer:"",createdAt:Date.now()};
+   saveCustom(loadCustom().concat(entry));
+   currentCustom=entry;
+   screenFreeformAnswer(entry);
+  });
+ }
+ function screenFreeformAnswer(entry){
+  root().innerHTML=`${backLink()}
+   <div class="thm-card">
+    <p class="ddd-meta">${esc(entry.question)}</p>
+    <textarea class="arg-textarea" id="argFreeInput" placeholder="Antworte mit den Wörtern, die du schon kennst - ohne Vorbereitung.">${esc(entry.answer||"")}</textarea>
+    ${speechSupported()?`<button type="button" class="thm-ghost-btn" id="argFreeMic">🎤 Diktieren</button>`:""}
+    <button type="button" class="draw" id="argFreeDone">Fertig</button>
+   </div>`;
+  wireBack();
+  const mic=$("argFreeMic");
+  if(mic)mic.addEventListener("click",()=>startDictation("argFreeInput",mic));
+  $("argFreeDone").addEventListener("click",()=>{
+   const updated=updateCustom(entry.id,{answer:$("argFreeInput").value});
+   screenFreeformDone(updated||entry);
+  });
+ }
+ function screenFreeformDone(entry){
+  const canGenerate=!!window.PR_API;
+  root().innerHTML=`${backLink()}
+   <div class="thm-card">
+    <p class="ddd-meta">${esc(entry.question)}</p>
+    <p>${esc(entry.answer)||"(nichts geschrieben)"}</p>
+    <p class="ddd-meta" style="margin-top:12px">Notiert - für ein volles Szenario mit Musterantwort, typischen Verbesserungen und Übungen braucht es eine Generierung über den Server.</p>
+    <div id="argGenFb"></div>
+    ${canGenerate?`<button type="button" class="draw" id="argGenerate">Szenario generieren</button>`:`<p class="ddd-meta">Nur in Telegram verfügbar.</p>`}
+   </div>`;
+  wireBack();
+  const btn=$("argGenerate");
+  if(btn)btn.addEventListener("click",()=>generateFor(entry,btn));
+ }
+ async function generateFor(entry,btn){
+  btn.disabled=true;btn.textContent="Wird generiert …";
+  updateCustom(entry.id,{status:"generating"});
+  try{
+   const res=await window.PR_API("POST","argumentieren/generate",null,{question:entry.question});
+   const updated=updateCustom(entry.id,{status:"draft",draft:res.scenario});
+   screenReview(updated);
+  }catch(e){
+   updateCustom(entry.id,{status:"freeform"});
+   const msg=e&&e.status===503?"ИИ ещё не подключён (нет ключа) - смотри Plan, пункт про ANTHROPIC_API_KEY.":
+    e&&e.status===403?"Nur für Admins verfügbar.":
+    e&&e.status===401?"Melde dich in Telegram an.":
+    "Generierung fehlgeschlagen - versuch's nochmal.";
+   const fb=$("argGenFb");if(fb)fb.innerHTML=`<p class="ddd-meta">${esc(msg)}</p>`;
+   btn.disabled=false;btn.textContent="Szenario generieren";
+  }
+ }
+ /* Review: jede Wendung + ihre Übung bilden EINE Einheit, die nur zusammen
+    entfernt werden kann - so kann die 1:1-Abdeckung (jede neue Wendung hat
+    genau eine Übung) durch ihre eigenen Bearbeitungen gar nicht erst
+    kaputtgehen (statt es hinterher zu prüfen, siehe Plan-Review). */
+ function screenReview(entry){
+  const d=entry.draft;
+  root().innerHTML=`${backLink()}
+   <div class="thm-card">
+    <h3 class="mine-sec" style="font-size:18px">Entwurf prüfen</h3>
+    <p class="ddd-meta">Von der KI vorgeschlagen - lies es dir an, korrigiere, was nicht stimmt, bevor du es freigibst.</p>
+    <div style="margin-top:12px"><span class="ddd-meta">Musterantwort</span>
+     <textarea class="arg-textarea" id="argRevMuster">${esc(d.musterantwort)}</textarea>
+    </div>
+    <p class="ddd-meta" style="margin-top:12px"><b>Typische Verbesserungen</b></p>
+    <div id="argRevUpgrades">${d.upgrades.map((u,i)=>`
+     <div class="arg-review-item" data-u="${i}">
+      <label>Von <input type="text" data-f="from" value="${esc(u.from)}"></label>
+      <label>Zu <input type="text" data-f="to" value="${esc(u.to)}"></label>
+      <label>Warum (kurz) <input type="text" data-f="note" value="${esc(u.note)}"></label>
+     </div>`).join("")}</div>
+    <p class="ddd-meta" style="margin-top:12px"><b>Neue Wendungen + ihre Übung</b></p>
+    <div id="argRevPhrasen">${d.neuePhrasen.map((p,i)=>{
+     const ex=d.uebungen.find(u=>u.phraseIndex===i)||{frage:"",optionen:[{text:"",ok:true},{text:"",ok:false},{text:"",ok:false}]};
+     return `<div class="arg-review-item" data-p="${i}">
+      <label>Wendung (DE) <input type="text" data-f="de" value="${esc(p.de)}"></label>
+      <label>Übersetzung (RU) <input type="text" data-f="ru" value="${esc(p.ru)}"></label>
+      <label>Frage für die Übung <input type="text" data-f="frage" value="${esc(ex.frage)}"></label>
+      ${ex.optionen.map((o,oi)=>`<label style="flex-direction:row;align-items:center;gap:8px"><input type="radio" name="argRevOk${i}" data-f="ok" value="${oi}" ${o.ok?"checked":""}><input type="text" data-f="opt${oi}" value="${esc(o.text)}" style="flex:1"></label>`).join("")}
+      <button type="button" class="arg-remove" data-remove-pair="${i}">Entfernen</button>
+     </div>`;
+    }).join("")}</div>
+    <button type="button" class="draw" id="argReviewApprove">Freigeben</button>
+   </div>`;
+  wireBack();
+  root().querySelectorAll("[data-remove-pair]").forEach(b=>b.addEventListener("click",()=>{
+   const item=b.closest(".arg-review-item");
+   const remaining=root().querySelectorAll("#argRevPhrasen .arg-review-item").length;
+   if(remaining<=1)return; // mindestens eine Wendung muss übrig bleiben
+   item.remove();
+  }));
+  $("argReviewApprove").addEventListener("click",()=>{
+   const upgrades=[...root().querySelectorAll("#argRevUpgrades .arg-review-item")].map(el=>({
+    from:el.querySelector('[data-f="from"]').value.trim(),
+    to:el.querySelector('[data-f="to"]').value.trim(),
+    note:el.querySelector('[data-f="note"]').value.trim()
+   })).filter(u=>u.from&&u.to);
+   const neuePhrasen=[],uebungen=[];
+   root().querySelectorAll("#argRevPhrasen .arg-review-item").forEach(el=>{
+    const i=neuePhrasen.length;
+    neuePhrasen.push({de:el.querySelector('[data-f="de"]').value.trim(),ru:el.querySelector('[data-f="ru"]').value.trim()});
+    const checked=el.querySelector('input[type="radio"]:checked'),okIdx=checked?+checked.value:0;
+    const optionen=[0,1,2].map(oi=>({text:el.querySelector(`[data-f="opt${oi}"]`).value.trim(),ok:oi===okIdx}));
+    uebungen.push({phraseIndex:i,frage:el.querySelector('[data-f="frage"]').value.trim(),optionen});
+   });
+   if(!neuePhrasen.length)return;
+   const draft={musterantwort:$("argRevMuster").value.trim(),upgrades,neuePhrasen,uebungen};
+   updateCustom(entry.id,{status:"approved",draft});
+   renderList();
+  });
  }
 
  async function init(){

@@ -536,10 +536,13 @@
    });
   }
   /* Regel 1 (Lernsystem-Regelwerk) gilt genauso für "Argumentieren"
-     (ueben-argumentieren.js): dessen neue Redewendungen legen ARG_SCENARIOS
-     als einfaches globales const an (gleiches Muster wie DDD_WORDS oben). */
-  if(typeof ARG_SCENARIOS!=="undefined"){
-   ARG_SCENARIOS.forEach(sc=>{
+     (ueben-argumentieren.js): window.PR_ARG.allScenarios() liefert sowohl die
+     fest verdrahteten Szenarien als auch freigegebene eigene (siehe
+     DESIGN-NOTES.md) - NICHT direkt ARG_SCENARIOS lesen, sonst fehlen
+     freigegebene eigene Szenarien hier genau wie in ueben-argumentieren.js
+     selbst. */
+  if(window.PR_ARG&&typeof window.PR_ARG.allScenarios==="function"){
+   window.PR_ARG.allScenarios().forEach(sc=>{
     (sc.neuePhrasen||[]).forEach(p=>{
      const rec=data[p.id];
      if(rec&&rec.nextDue&&rec.nextDue<=today)items.push({phrase:{phrase:p.de,meaning:p.ru},srsId:p.id,attempts:0});
