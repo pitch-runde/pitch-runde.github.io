@@ -1726,8 +1726,8 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
     /* eigene display:flex/ID-Regeln schlagen sonst [hidden] (ID > Attribut-Selektor) */
     #themenBlock[hidden],#uebenGroups[hidden],#catGrammatik[hidden],#catAussprache[hidden],#catHoeren[hidden]{display:none}
 
-    /* Üben-Hub: 4 Kategorie-Karten, minimalistisch, ohne Vorschau – man klickt und fällt rein.
-       2x2-Raster statt Liste. */
+    /* Üben-Hub: Kategorie-Karten, minimalistisch, ohne Vorschau – man klickt und fällt rein.
+       Liste statt Grid, damit eine 5. Karte (Argumentieren) sich einfach anhängt. */
     .ueben-cat-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
     .ueben-cat{display:flex;flex-direction:row;align-items:center;gap:16px;width:100%;text-align:left;background:#fff;border:1px solid transparent;border-radius:14px;padding:16px;font:inherit;cursor:pointer;transition:border-color .15s,filter .15s}
     .ueben-cat:hover{filter:brightness(.97)}
@@ -1738,9 +1738,27 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
     .ueben-cat[data-cat="grammatik"]{background:#eaf0fb;border-color:#d6e1f3}
     .ueben-cat[data-cat="aussprache"]{background:#fbe9ea;border-color:#f3d4d6}
     .ueben-cat[data-cat="hoeren"]{background:#fdf3da;border-color:#f3e3b3}
+    .ueben-cat[data-cat="argumentieren"]{background:#efe6fa;border-color:#ded0f3}
     .ueben-cat-thumb{flex:none;width:60px;height:60px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.65)}
     .ueben-cat-thumb svg{width:36px;height:36px}
     @media (max-width:360px){.ueben-cat-list{grid-template-columns:1fr}}
+
+    /* Argumentieren: ein .draw pro Screen (Hauptaktion), alles andere
+       .thm-ghost-btn - siehe DESIGN-NOTES.md/Plan, selber Fehler wie heute
+       schon einmal bei Wörter nach Themen behoben. */
+    .arg-connector{background:var(--soft,#f5f6fb);border-radius:12px;padding:10px 14px;font-size:15px;margin-bottom:8px}
+    .arg-textarea{display:block;width:100%;min-height:120px;font:inherit;font-size:15px;color:var(--gr,#1c2340);background:var(--soft,#f5f6fb);border:0;border-radius:12px;padding:12px 14px;resize:vertical;margin:12px 0}
+    .arg-compare{display:flex;flex-direction:column;gap:16px;margin:16px 0}
+    @media (min-width:680px){.arg-compare{flex-direction:row}}
+    .arg-compare>div{flex:1;background:var(--soft,#f5f6fb);border-radius:12px;padding:14px 16px}
+    .arg-compare .arg-mine{color:var(--muted,#5c6172)}
+    .arg-upgrade{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0;font-size:14px}
+    .arg-upgrade del{color:var(--muted,#5c6172)}
+    .arg-upgrade b{color:var(--orange-text,#a64b0a)}
+    .arg-aufbau p{margin:0 0 10px;font-size:14px}
+    .arg-check{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:8px;cursor:pointer}
+    .arg-fix-block{margin:20px 0}
+    .arg-fix-block h4{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted,#5c6172);margin:0 0 8px}
   </style>
   <section id="viewUeben" class="view ueben" hidden aria-labelledby="uebenH">
     <div class="mine-head">
@@ -1764,6 +1782,10 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
         <li><button type="button" class="ueben-cat" data-cat="hoeren">
           <span class="ueben-cat-thumb" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 6c-9 0-15 7-15 16v12a5 5 0 005 5h2a4 4 0 004-4v-8a4 4 0 00-4-4h-2c0-8 5-13 10-13s10 5 10 13h-2a4 4 0 00-4 4v8a4 4 0 004 4h2a5 5 0 005-5V22C39 13 33 6 24 6Z" fill="#d79a2c"/><circle cx="24" cy="24" r="3" fill="#fdf3da"/></svg></span>
           <span class="v-txt"><span class="v-title">Hören</span><span class="v-src">Verstehen, was gesagt wird</span></span>
+        </button></li>
+        <li><button type="button" class="ueben-cat" data-cat="argumentieren">
+          <span class="ueben-cat-thumb" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M6 10h20a6 6 0 016 6v5a6 6 0 01-6 6H17l-7 6v-6a6 6 0 01-6-6v-5a6 6 0 016-6Z" fill="#b196dd"/><path d="M20 24h20a6 6 0 016 6v4a6 6 0 01-6 6h-2l-1 4-4-4H20a6 6 0 01-6-6v-4a6 6 0 016-6Z" fill="#9471c9"/></svg></span>
+          <span class="v-txt"><span class="v-title">Argumentieren</span><span class="v-src">Begründen und überzeugen</span></span>
         </button></li>
       </ul>
       <div id="uebenHomeworkSlot"></div>
@@ -1797,6 +1819,12 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
         <button type="button" class="back-ueben-list" data-cat-back="1">← Üben</button>
         <h2 class="mine-sec">Hören</h2>
         <div class="empty"><p><b>Bald verfügbar.</b><br>Kurze Alltagsclips zum Mithören.</p></div>
+      </section>
+
+      <section class="panel" id="catArgumentieren" hidden>
+        <button type="button" class="back-ueben-list" data-cat-back="1">← Üben</button>
+        <h2 class="mine-sec">Argumentieren</h2>
+        <div id="argRoot"><div class="empty"><p><b>Bald verfügbar.</b><br>Begründen, Beispiele geben, überzeugen.</p></div></div>
       </section>
       <section class="panel quiz" id="dddQuizBlock" hidden>
         <div class="ddd-modes" id="dddModes" role="group" aria-label="Lernmethode">
@@ -2905,7 +2933,7 @@ paintWhere();paintAll();
 <script>
 /* Üben-Hub: Kategorie-Karten <-> Kategorie-Inhalt. Unabhängig vom Lock-Status der einzelnen Übungen. */
 (function(){
- const CATS={vokabeln:"themenBlock",grammatik:"catGrammatik",aussprache:"catAussprache",hoeren:"catHoeren"};
+ const CATS={vokabeln:"themenBlock",grammatik:"catGrammatik",aussprache:"catAussprache",hoeren:"catHoeren",argumentieren:"catArgumentieren"};
  function init(){
   const list=document.getElementById("uebenGroups"),homework=document.getElementById("uebenHomeworkSlot");
   if(!list)return;
@@ -2923,8 +2951,9 @@ paintWhere();paintAll();
 })();
 </script>
 <script src="ueben-ddd.js?v=2026-11-24f"></script>
-<script src="themen-woerter.js?v=2026-11-25d"></script>
+<script src="themen-woerter.js?v=2026-11-27a"></script>
 <script src="ueben-aussprache.js?v=2026-11-25a"></script>
+<script src="ueben-argumentieren.js?v=2026-11-27a"></script>
 <script>document.querySelector(".fan").addEventListener("click",()=>{const b=document.getElementById("drawBtn");if(!b.disabled)b.click()});</script>
 
 

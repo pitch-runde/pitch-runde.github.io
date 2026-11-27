@@ -484,6 +484,7 @@
  function saveActivity(data){try{localStorage.setItem(activityKey(),JSON.stringify(data))}catch(_){/* Speicher voll o. ä. - Kalender ist nicht kritisch */}}
  function activityLabel(srsId){
   if(srsId.indexOf("ddd:")===0)return"Der, die oder das?";
+  if(srsId.indexOf("arg:")===0)return"Argumentieren";
   const topicId=srsId.split(":")[0];
   return(TOPICS[topicId]&&TOPICS[topicId].title)||"Wörter nach Themen";
  }
@@ -526,6 +527,17 @@
    DDD_WORDS.forEach(([word,article,meaning])=>{
     const srsId=`ddd:${word}`,rec=data[srsId];
     if(rec&&rec.nextDue&&rec.nextDue<=today)items.push({phrase:{phrase:`${article} ${word}`,meaning},srsId,attempts:0});
+   });
+  }
+  /* Regel 1 (Lernsystem-Regelwerk) gilt genauso für "Argumentieren"
+     (ueben-argumentieren.js): dessen neue Redewendungen legen ARG_SCENARIOS
+     als einfaches globales const an (gleiches Muster wie DDD_WORDS oben). */
+  if(typeof ARG_SCENARIOS!=="undefined"){
+   ARG_SCENARIOS.forEach(sc=>{
+    (sc.neuePhrasen||[]).forEach(p=>{
+     const rec=data[p.id];
+     if(rec&&rec.nextDue&&rec.nextDue<=today)items.push({phrase:{phrase:p.de,meaning:p.ru},srsId:p.id,attempts:0});
+    });
    });
   }
   return items;
