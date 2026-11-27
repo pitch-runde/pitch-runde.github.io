@@ -1,9 +1,11 @@
-/* Argumentieren: Zyklus aus Frage -> Gerüst -> eigene Antwort -> Selbstcheck +
-   Referenz-Aufbau des Musterantworts -> verbesserte Version -> Übungen auf
-   genau die neuen Wendungen -> minimale Fixierung. Eine einzige, durchgehende
-   Szene als MVP (siehe Plan: cheeky-popping-lake.md) - kein LLM-Backend, also
-   KEIN Vortäuschen einer echten Analyse ihres freien Textes (ddd-meta sagt das
-   ehrlich, wie bei ueben-aussprache.js/KI-Prüfungsgespräch).
+/* Argumentieren: Zyklus aus Frage -> Gerüst -> eigene Antwort -> Vertiefung
+   (eine Socratic-Frage + Referenz-Aufbau des Musterantworts) -> verbesserte
+   Version -> Produktion (eigener Satz mit einer neuen Wendung) -> Übungen auf
+   genau die neuen Wendungen -> minimale Fixierung (+ optionaler Transfer auf
+   eine neue, ähnliche Frage). Kein LLM-Backend für freie Texte, also KEIN
+   Vortäuschen einer echten Analyse (ddd-meta sagt das ehrlich, wie bei
+   ueben-aussprache.js/KI-Prüfungsgespräch) - Produktion/Transfer zählen als
+   aktive Übung, nicht als bewertete.
    Admin-Gate wie die anderen Wort-/Satz-Übungen (window.PR_SRS aus
    themen-woerter.js). Jede neue Wendung bekommt eine eigene srsId im
    Namensraum "arg:<szenarioId>:..." - Gerüst-Konnektoren liegen bewusst in
@@ -40,6 +42,8 @@ const ARG_SCENARIOS=[
    {id:"arg:ki-tools-design:varianten-durchspielen",de:"Varianten durchspielen",ru:"перебирать варианты"},
    {id:"arg:ki-tools-design:zeit-sparen",de:"Zeit sparen bei der Suche",ru:"экономить время на поиске"}
   ],
+  followUp:"Was würdest du antworten, wenn jemand sagt: „KI-Tools machen dich nur bequem, nicht wirklich kreativer“?",
+  transferFrage:"Warum ist es dir wichtig, dich in deinem Beruf regelmäßig weiterzubilden?",
   uebungen:[
    {srsId:"arg:ki-tools-design:deutlich-schneller",frage:"Ich arbeite damit ___ schneller als vorher.",optionen:[{text:"deutlich",ok:true},{text:"sehr",ok:false},{text:"viel viel",ok:false}]},
    {srsId:"arg:ki-tools-design:varianten-durchspielen",frage:"Welcher Ausdruck klingt natürlicher?",optionen:[{text:"Varianten durchspielen",ok:true},{text:"Varianten bauen",ok:false},{text:"Varianten machen",ok:false}]},
@@ -64,6 +68,14 @@ function updateCustom(id,patch){
  saveCustom(list);
  return list[i];
 }
+
+/* Autosave des Antwort-Entwurfs - EIN Objekt {scenarioId: text}, nicht ein
+   einzelner flacher Wert, sonst würde beim Wechsel zwischen Szenarien der
+   Entwurf des einen Szenarios in das Antwort-Feld eines anderen rutschen. */
+function inProgressKey(){return "pr_arg_inprogress"}
+function loadInProgress(){try{return JSON.parse(localStorage.getItem(inProgressKey())||"{}")}catch(_){return{}}}
+function saveInProgress(obj){try{localStorage.setItem(inProgressKey(),JSON.stringify(obj))}catch(_){/* kein localStorage */}}
+function clearInProgress(id){const obj=loadInProgress();delete obj[id];saveInProgress(obj)}
 
 /* Aufbau wird NIE separat erzeugt oder gespeichert, sondern immer frisch aus
    dem (ggf. von ihr bearbeiteten) Musterantwort-Text abgeleitet - ein
@@ -92,6 +104,8 @@ function toScenarioShape(entry){
   aufbau:splitAufbau(d.musterantwort),
   upgrades:d.upgrades,
   neuePhrasen,
+  followUp:d.followUp||"",
+  transferFrage:d.transferFrage||"",
   uebungen:d.uebungen.map(u=>({srsId:neuePhrasen[u.phraseIndex].id,frage:u.frage,optionen:u.optionen}))
  };
 }
@@ -137,7 +151,7 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
  }
  function openScenario(id){
   current=window.PR_ARG.allScenarios().find(s=>s.id===id);if(!current)return;
-  myAnswer="";exIndex=0;exCorrect=0;
+  myAnswer=loadInProgress()[id]||"";exIndex=0;exCorrect=0;
   screenSituation();
  }
  function openCustom(id){
@@ -169,17 +183,21 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
  function screenAntwort(){
   root().innerHTML=`${backLink()}
    <div class="thm-card">
+    <h3 class="mine-sec" style="font-size:18px">Deine Antwort</h3>
     <p class="ddd-meta">${esc(current.situation)}</p>
     <textarea class="arg-textarea" id="argInput" placeholder="Antworte mit den Wörtern, die du schon kennst - ohne Vorbereitung.">${esc(myAnswer)}</textarea>
     ${speechSupported()?`<button type="button" class="thm-ghost-btn" id="argMic">🎤 Diktieren</button>`:""}
     <button type="button" class="draw" id="argToAnalyse">Fertig</button>
    </div>`;
   wireBack();
-  const mic=$("argMic");
+  const mic=$("argMic"),input=$("argInput");
   if(mic)mic.addEventListener("click",()=>startDictation("argInput",mic));
+  input.addEventListener("input",()=>{
+   const saved=loadInProgress();saved[current.id]=input.value;saveInProgress(saved);
+  });
   $("argToAnalyse").addEventListener("click",()=>{
    myAnswer=$("argInput").value;
-   screenAnalyse();
+   screenVertiefung();
   });
  }
  function startDictation(inputId,mic){
@@ -198,17 +216,15 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
   try{instance.start()}catch(_){recognition=null;if(mic){mic.disabled=false;mic.textContent="🎤 Diktieren"}}
  }
 
- function screenAnalyse(){
+ function screenVertiefung(){
   root().innerHTML=`${backLink()}
    <div class="thm-card">
-    <h3 class="mine-sec" style="font-size:18px">Selbstcheck</h3>
-    <p class="ddd-meta">Schau dir deine eigene Antwort an - nur du bewertest, niemand sonst:</p>
-    <label class="arg-check"><input type="checkbox">Ich habe eine These genannt</label>
-    <label class="arg-check"><input type="checkbox">Ich habe ein Beispiel genannt</label>
-    <label class="arg-check"><input type="checkbox">Ich habe ein Fazit gezogen</label>
+    <h3 class="mine-sec" style="font-size:18px">Vertiefung</h3>
+    ${current.followUp?`<p class="ddd-meta">${esc(current.followUp)}</p>
+    <textarea class="arg-textarea" id="argFollowUp" placeholder="Deine Antwort (optional)..."></textarea>`:""}
     <h3 class="mine-sec" style="font-size:18px;margin-top:20px">Referenz-Aufbau des Musterantworts</h3>
     <div class="arg-aufbau">${current.aufbau.map(a=>`<p><b>${esc(a.teil)}:</b> ${esc(a.text)}</p>`).join("")}</div>
-    <p class="ddd-meta">Eine echte Analyse genau DEINES Textes braucht eine KI-Anbindung, die es hier noch nicht gibt - deshalb nur der Selbstcheck oben und der Aufbau des Musterantworts als Referenz.</p>
+    <p class="ddd-meta">Eine echte Analyse deines Textes braucht eine KI-Anbindung, die es hier noch nicht gibt - deshalb nur die Frage oben zum Weiterdenken und der Aufbau des Musterantworts als Referenz.</p>
     <button type="button" class="draw" id="argToVerbessert">Weiter</button>
    </div>`;
   wireBack();
@@ -225,10 +241,30 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
     </div>
     <p class="ddd-meta" style="margin-top:4px"><b>Typische Verbesserungen:</b></p>
     ${current.upgrades.map(u=>`<div class="arg-upgrade"><del>${esc(u.from)}</del> → <b>${esc(u.to)}</b><span class="ddd-meta">${esc(u.note)}</span></div>`).join("")}
-    <button type="button" class="draw" id="argToUebungen">Weiter zu den Übungen</button>
+    <p class="ddd-meta" style="margin-top:4px"><b>Für den nächsten Schritt:</b></p>
+    ${current.neuePhrasen.map(p=>`<div class="arg-connector">${esc(p.de)} <span class="ddd-meta">— ${esc(p.ru)}</span></div>`).join("")}
+    <button type="button" class="draw" id="argToProduktion">Weiter</button>
    </div>`;
   wireBack();
-  $("argToUebungen").addEventListener("click",()=>{exIndex=0;exCorrect=0;paintUebung()});
+  $("argToProduktion").addEventListener("click",screenProduktion);
+ }
+
+ function screenProduktion(){
+  root().innerHTML=`${backLink()}
+   <div class="thm-card">
+    <h3 class="mine-sec" style="font-size:18px">Produktion</h3>
+    <p class="ddd-meta">Schreib deinen eigenen Satz mit mindestens einer der neuen Wendungen oben.</p>
+    <textarea class="arg-textarea" id="argProdInput" placeholder="Dein eigener Satz..."></textarea>
+    <p class="ddd-meta">Prüfen kann das nur eine KI, die hier noch fehlt — zählt trotzdem als aktive Übung.</p>
+    <button type="button" class="draw" id="argProdDone" disabled>Fertig</button>
+   </div>`;
+  wireBack();
+  const ta=$("argProdInput"),btn=$("argProdDone");
+  ta.addEventListener("input",()=>{btn.disabled=ta.value.trim().length<10});
+  btn.addEventListener("click",()=>{
+   current.neuePhrasen.forEach(p=>{if(window.PR_SRS&&window.PR_SRS.logEncounter)window.PR_SRS.logEncounter(p.id)});
+   exIndex=0;exCorrect=0;paintUebung();
+  });
  }
 
  function paintUebung(){
@@ -261,6 +297,7 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
  }
 
  function screenFixierung(){
+  clearInProgress(current.id);
   root().innerHTML=`${backLink()}
    <div class="thm-card">
     <h3 class="mine-sec" style="font-size:18px">Fixierung</h3>
@@ -269,10 +306,26 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
     <div class="arg-fix-block"><h4>Neue Wörter</h4>${current.neuePhrasen.map(p=>`<div class="arg-connector">${esc(p.de)} <span class="ddd-meta">— ${esc(p.ru)}</span></div>`).join("")}</div>
     <div class="arg-fix-block"><h4>Typische Verbesserungen</h4>${current.upgrades.map(u=>`<div class="arg-upgrade"><del>${esc(u.from)}</del> → <b>${esc(u.to)}</b></div>`).join("")}</div>
     <div class="arg-fix-block"><h4>Musterantwort</h4><p>${esc(current.musterantwort)}</p></div>
+    ${current.transferFrage?`<button type="button" class="thm-ghost-btn" id="argToTransfer">Auf eine neue Frage anwenden?</button>`:""}
     <button type="button" class="draw" id="argFinish">Fertig</button>
    </div>`;
   wireBack();
+  const tr=$("argToTransfer");if(tr)tr.addEventListener("click",screenTransfer);
   $("argFinish").addEventListener("click",renderList);
+ }
+ /* Transfer: derselbe Gerüst-Aufbau auf eine neue, ähnliche Frage - testet
+    Übertragung der Struktur, nicht neue Vokabeln. Deshalb kein Grading, keine
+    neuen SRS-Einträge - nur die Phrasen aus neuePhrasen tragen srsId. */
+ function screenTransfer(){
+  root().innerHTML=`${backLink()}
+   <div class="thm-card">
+    <h3 class="mine-sec" style="font-size:18px">Transfer</h3>
+    <p class="ddd-meta">${esc(current.transferFrage)}</p>
+    <textarea class="arg-textarea" id="argTransferInput" placeholder="Antworte mit demselben Gerüst - ohne Vorbereitung."></textarea>
+    <button type="button" class="draw" id="argTransferDone">Fertig</button>
+   </div>`;
+  wireBack();
+  $("argTransferDone").addEventListener("click",renderList);
  }
 
  /* ---------- Eigene Frage: Level C (frei) -> Level E (Entwurf generieren,
@@ -360,6 +413,12 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
     <div style="margin-top:12px"><span class="ddd-meta">Musterantwort</span>
      <textarea class="arg-textarea" id="argRevMuster">${esc(d.musterantwort)}</textarea>
     </div>
+    <div style="margin-top:12px"><span class="ddd-meta">Socratic-Frage (vor der Musterantwort gestellt)</span>
+     <input type="text" id="argRevFollowUp" value="${esc(d.followUp||"")}" style="width:100%">
+    </div>
+    <div style="margin-top:12px"><span class="ddd-meta">Transfer-Frage (optional, leer lassen = keine Transfer-Stufe)</span>
+     <input type="text" id="argRevTransfer" value="${esc(d.transferFrage||"")}" style="width:100%">
+    </div>
     <p class="ddd-meta" style="margin-top:12px"><b>Typische Verbesserungen</b></p>
     <div id="argRevUpgrades">${d.upgrades.map((u,i)=>`
      <div class="arg-review-item" data-u="${i}">
@@ -402,7 +461,7 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
     uebungen.push({phraseIndex:i,frage:el.querySelector('[data-f="frage"]').value.trim(),optionen});
    });
    if(!neuePhrasen.length)return;
-   const draft={musterantwort:$("argRevMuster").value.trim(),upgrades,neuePhrasen,uebungen};
+   const draft={musterantwort:$("argRevMuster").value.trim(),followUp:$("argRevFollowUp").value.trim(),transferFrage:$("argRevTransfer").value.trim(),upgrades,neuePhrasen,uebungen};
    updateCustom(entry.id,{status:"approved",draft});
    renderList();
   });

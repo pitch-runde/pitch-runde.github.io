@@ -108,9 +108,11 @@ Gib GENAU EIN JSON-Objekt zurück - keine Markdown-Codeumzäunung (kein \`\`\`),
  "musterantwort": "ein natürlicher, zusammenhängender Antworttext auf B1-B2-Niveau, der ALLE DREI Gerüst-Sätze oben WORTWÖRTLICH enthält, je genau einmal, in genau dieser Reihenfolge",
  "upgrades": [ {"from": "eher einfache/vage Formulierung", "to": "präzisere/natürlichere Formulierung aus der Musterantwort", "note": "kurze Begründung auf Russisch, 1 Satz"} ],
  "neuePhrasen": [ {"de": "eine konkrete Wendung aus der Musterantwort (2-5 Wörter)", "ru": "ihre russische Übersetzung"} ],
- "uebungen": [ {"phraseIndex": 0, "frage": "eine kurze Lückensatz- oder Auswahlfrage zu genau dieser Wendung", "optionen": [{"text":"...","ok":true}, {"text":"...","ok":false}, {"text":"...","ok":false}]} ]
+ "uebungen": [ {"phraseIndex": 0, "frage": "eine kurze Lückensatz- oder Auswahlfrage zu genau dieser Wendung", "optionen": [{"text":"...","ok":true}, {"text":"...","ok":false}, {"text":"...","ok":false}]} ],
+ "followUp": "eine einzige Frage, die die Person VOR dem Lesen der Musterantwort zum Weiterdenken bringt (z. B. ein Einwand oder ein Gegenargument zur ursprünglichen Frage) - kein Teil der Musterantwort, eine eigenständige Frage",
+ "transferFrage": "eine neue, andersartige Frage aus demselben Themenbereich, auf die sich dasselbe Gerüst sinnvoll anwenden lässt - zum Üben der Struktur auf einen neuen Inhalt"
 }
-Regeln für die Längen: "upgrades" hat 2 oder 3 Einträge. "neuePhrasen" hat GENAU 3 Einträge. "uebungen" hat GENAU 3 Einträge, einer pro neuePhrasen-Index (0, 1 und 2, je einmal), jede "optionen"-Liste hat GENAU EIN Element mit "ok": true.`;
+Regeln für die Längen: "upgrades" hat 2 oder 3 Einträge. "neuePhrasen" hat GENAU 3 Einträge. "uebungen" hat GENAU 3 Einträge, einer pro neuePhrasen-Index (0, 1 und 2, je einmal), jede "optionen"-Liste hat GENAU EIN Element mit "ok": true. "followUp" ist ein nicht-leerer String. "transferFrage" ist ein nicht-leerer String.`;
 }
 
 function stripToJson(text) {
@@ -142,6 +144,8 @@ export function validateArgScenario(obj) {
     if (okCount !== 1) throw new Error("invalid_shape");
   }
   if (covered.size !== obj.neuePhrasen.length) throw new Error("invalid_coverage");
+  if (typeof obj.followUp !== "string" || !obj.followUp.trim()) throw new Error("invalid_shape");
+  if (obj.transferFrage !== undefined && (typeof obj.transferFrage !== "string" || !obj.transferFrage.trim())) throw new Error("invalid_shape");
   return obj;
 }
 
