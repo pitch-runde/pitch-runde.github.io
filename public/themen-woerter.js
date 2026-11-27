@@ -513,6 +513,12 @@
     oder das?" (ueben-ddd.js) legt DDD_WORDS als einfaches globales const an (kein
     Modul, klassisches <script> - daher von hier aus direkt lesbar, ohne Umweg über
     window). Jedes Wort bekommt die id "ddd:<Wort>". */
+ /* Deckel: ohne Grenze kann "Meine Hausaufgabe" an Tagen mit vielen offenen
+    Themen gleichzeitig auf 50+ fällige Karten anschwellen - nicht mehr an
+    einem Stück zu schaffen. HAUSAUFGABE_MAX begrenzt auf eine machbare
+    Portion; die am längsten überfälligen Karten zuerst (nach nextDue
+    sortiert), der Rest bleibt einfach bis morgen liegen. */
+ const HAUSAUFGABE_MAX=20;
  function srsDueItems(){
   const today=todayStr(),data=loadSrs(),items=[];
   TOPIC_ORDER.forEach(topicId=>{
@@ -540,7 +546,11 @@
     });
    });
   }
-  return items;
+  items.sort((a,b)=>{
+   const da=(data[a.srsId]&&data[a.srsId].nextDue)||"",db=(data[b.srsId]&&data[b.srsId].nextDue)||"";
+   return da<db?-1:da>db?1:0;
+  });
+  return items.slice(0,HAUSAUFGABE_MAX);
  }
 
  /* ---------- "Schon bekannt?": pro Tag kann jede Haupt-Phrase gegen eine
