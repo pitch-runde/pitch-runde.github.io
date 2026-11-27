@@ -2,6 +2,33 @@
 
 Kurze, wachsende Sammlung von Entscheidungen, die für neue UI auf dieser Seite gelten.
 
+## Argumentieren (Üben-Trainer für strukturierte Antworten)
+
+Entstanden aus einer konkreten Übung außerhalb der App (Frage -> Gerüst ->
+eigene Antwort -> Analyse -> verbesserte Version -> Übungen -> Fixierung ->
+Wiederholung am nächsten Tag). Entscheidungen, die dabei gefallen sind und für
+künftige Szenarien/Erweiterungen gelten:
+
+- **Wendungen statt einzelner Wörter.** `neuePhrasen` sind immer
+  Redewendungen/Satzteile, nie einzelne Vokabeln (gleiche Logik wie bei
+  "Wörter nach Themen").
+- **Fixierung bleibt minimal.** Genau 4 Blöcke: Gerüst, Neue Wörter, Typische
+  Verbesserungen, Musterantwort - nichts wird ergänzt, auch wenn es inhaltlich
+  verlockend wäre.
+- **Autokorrektur des Telefons zählt nicht als Fehler.** Gilt, sobald es eine
+  echte Analyse des freien Antworttexts gibt (aktuell noch nicht implementiert,
+  siehe unten) - jetzt schon als Regel festgehalten, damit sie nicht vergessen
+  wird.
+- **Übungsrhythmus ist persönlich, kein Feature.** 5 Tage/Woche, abends
+  20-21 Uhr, ist ihre eigene Gewohnheit - bewusst NICHT als Push-Erinnerung
+  gebaut (Push-Infrastruktur ist ohnehin schon als eigene Backend-Aufgabe
+  zurückgestellt, siehe Forschungs-Abschnitt unten).
+- **Kein vorgetäuschter KI-Textanalyse.** Ohne LLM-Backend/API-Key kann die
+  Analyse nur den Aufbau des Musterantworts referenzieren, nicht den freien
+  Text der Person bewerten - das wird im UI immer als Selbstcheck + Referenz
+  ausgewiesen, nie als "wir haben deine Antwort geprüft" (gleiche Ehrlichkeits-
+  Regel wie beim KI-Prüfungsgespräch und bei Aussprache).
+
 ## Lernsystem-Regelwerk
 
 Entstanden aus einer konkreten Lücke: "Wörter nach Themen" schrieb in die gemeinsame
