@@ -124,7 +124,7 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
  const CUSTOM_STATUS_LABEL={freeform:"Notiert",generating:"Notiert",draft:"Entwurf bereit zur Prüfung"};
 
  function renderList(){
-  const offene=loadCustom().filter(e=>e.status!=="approved");
+  const offene=loadCustom().filter(e=>e.status!=="approved").sort((a,b)=>b.createdAt-a.createdAt);
   root().innerHTML=`<p class="ddd-meta">Eine Frage, wie sie in einem Gespräch oder Interview kommen könnte - mit Gerüst, Musterantwort und Übungen auf das Neue daraus.</p>
    <div class="thm-days" id="argList"></div>
    ${offene.length?`<h3 class="mine-sec" style="font-size:15px;margin-top:20px">Eigene Fragen</h3><div class="thm-days" id="argCustomList"></div>`:""}`;
@@ -133,12 +133,12 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
     <span class="thm-topic-thumb">💬</span>
     <span class="v-txt"><span class="v-title">${esc(sc.situation)}</span><span class="v-src">${esc(sc.kicker)}</span></span>
    </button>`).join("")+`
-   <button type="button" class="thm-day thm-day-ghost" id="argNeueFrage">
+   <button type="button" class="thm-day thm-day-ghost" id="argNeuesThema">
     <span class="thm-topic-thumb">＋</span>
-    <span class="v-txt"><span class="v-title">Eigene Frage</span><span class="v-src">Dein eigenes Thema üben</span></span>
+    <span class="v-txt"><span class="v-title">Eigenes Thema</span><span class="v-src">Dein eigenes Thema üben</span></span>
    </button>`;
   $("argList").querySelectorAll("[data-sc]").forEach(b=>b.addEventListener("click",()=>openScenario(b.dataset.sc)));
-  $("argNeueFrage").addEventListener("click",screenNeueFrage);
+  $("argNeuesThema").addEventListener("click",()=>screenNeuesThema());
   const cl=$("argCustomList");
   if(cl){
    cl.innerHTML=offene.map(e=>`
@@ -328,29 +328,73 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
   $("argTransferDone").addEventListener("click",renderList);
  }
 
- /* ---------- Eigene Frage: Level C (frei) -> Level E (Entwurf generieren,
-    prüfen, freigeben) ---------- */
- function screenNeueFrage(){
+ /* ---------- Eigenes Thema: Thema -> vorgeschlagene Fragen (KI) -> Auswahl
+    -> jede ausgewählte Frage läuft durch Level C (frei) -> Level E (Entwurf
+    generieren, prüfen, freigeben), unverändert ---------- */
+ function screenNeuesThema(prefill){
+  const canSuggest=!!window.PR_API;
   root().innerHTML=`${backLink()}
    <div class="thm-card">
-    <h3 class="mine-sec" style="font-size:18px">Eigene Frage</h3>
-    <p class="ddd-meta">Eine Frage, die dich gerade wirklich beschäftigt - zum Beispiel für ein Gespräch oder Interview.</p>
-    <textarea class="arg-textarea" id="argNeueFrageInput" maxlength="500" placeholder="Deine Frage auf Deutsch..."></textarea>
-    <p class="ddd-meta" id="argNeueFrageCount">0 / 500</p>
-    <button type="button" class="draw" id="argNeueFrageSave" disabled>Speichern</button>
+    <h3 class="mine-sec" style="font-size:18px">Eigenes Thema</h3>
+    <p class="ddd-meta">Ein Thema, zu dem du üben willst - z. B. „Vorstellungsgespräch im IT-Bereich". Du bekommst mehrere passende Fragen vorgeschlagen und wählst selbst aus.</p>
+    <textarea class="arg-textarea" id="argThemaInput" maxlength="200" placeholder="Dein Thema auf Deutsch...">${esc(prefill||"")}</textarea>
+    <p class="ddd-meta" id="argThemaCount">0 / 200</p>
+    <div id="argThemaFb"></div>
+    ${canSuggest?`<button type="button" class="draw" id="argThemaVorschlagen" disabled>Fragen vorschlagen</button>`:`<p class="ddd-meta">Nur in Telegram verfügbar.</p>`}
    </div>`;
   wireBack();
-  const ta=$("argNeueFrageInput"),cnt=$("argNeueFrageCount"),save=$("argNeueFrageSave");
-  ta.addEventListener("input",()=>{
-   cnt.textContent=`${ta.value.length} / 500`;
-   save.disabled=!ta.value.trim();
-  });
-  save.addEventListener("click",()=>{
-   const question=ta.value.trim();if(!question)return;
-   const entry={id:newCustomId(),question,status:"freeform",answer:"",createdAt:Date.now()};
-   saveCustom(loadCustom().concat(entry));
-   currentCustom=entry;
-   screenFreeformAnswer(entry);
+  const ta=$("argThemaInput"),cnt=$("argThemaCount"),btn=$("argThemaVorschlagen");
+  const syncCount=()=>{cnt.textContent=`${ta.value.length} / 200`;if(btn)btn.disabled=!ta.value.trim()};
+  ta.addEventListener("input",syncCount);
+  syncCount();
+  if(btn)btn.addEventListener("click",()=>vorschlagenFuerThema(ta.value.trim(),btn));
+ }
+ /* Von screenNeuesThema UND vom "Nochmal vorschlagen"-Button in
+    screenThemaFragen genutzt - beide Bildschirme tragen ein #argThemaFb für
+    Fehlermeldungen, siehe dort. */
+ async function vorschlagenFuerThema(topic,btn){
+  if(!topic)return;
+  const label=btn.textContent;
+  btn.disabled=true;btn.textContent="Wird vorgeschlagen …";
+  try{
+   const res=await window.PR_API("POST","argumentieren/questions",null,{topic});
+   screenThemaFragen(topic,res.questions);
+  }catch(e){
+   const msg=e&&e.status===503?"ИИ ещё не подключён (нет ключа) - смотри Plan, пункт про ANTHROPIC_API_KEY.":
+    e&&e.status===403?"Nur für Admins verfügbar.":
+    e&&e.status===401?"Melde dich in Telegram an.":
+    "Vorschlagen fehlgeschlagen - versuch's nochmal.";
+   const fb=$("argThemaFb");if(fb)fb.innerHTML=`<p class="ddd-meta">${esc(msg)}</p>`;
+   btn.disabled=false;btn.textContent=label;
+  }
+ }
+ function themaKurz(topic){return topic.length>40?topic.slice(0,40)+"…":topic}
+ function screenThemaFragen(topic,questions){
+  root().innerHTML=`${backLink()}
+   <div class="thm-card">
+    <h3 class="mine-sec" style="font-size:18px">Fragen zu „${esc(themaKurz(topic))}"</h3>
+    <p class="ddd-meta">Wähl aus, welche du üben willst.</p>
+    ${questions.map((q,i)=>`<label class="arg-check"><input type="checkbox" value="${i}">${esc(q)}</label>`).join("")}
+    <div style="margin-top:12px"><span class="ddd-meta">Eigene Frage zu diesem Thema (optional)</span>
+     <input type="text" id="argThemaEigene" style="width:100%">
+    </div>
+    <div id="argThemaFb"></div>
+    <button type="button" class="thm-ghost-btn" id="argThemaNochmal">Nochmal vorschlagen</button>
+    <button type="button" class="draw" id="argThemaWeiter" disabled>Auswählen</button>
+   </div>`;
+  wireBack();
+  const boxes=[...root().querySelectorAll('input[type="checkbox"]')],eigene=$("argThemaEigene"),weiter=$("argThemaWeiter");
+  const syncWeiter=()=>{weiter.disabled=!(boxes.some(b=>b.checked)||eigene.value.trim())};
+  boxes.forEach(b=>b.addEventListener("change",syncWeiter));
+  eigene.addEventListener("input",syncWeiter);
+  $("argThemaNochmal").addEventListener("click",(e)=>vorschlagenFuerThema(topic,e.currentTarget));
+  weiter.addEventListener("click",()=>{
+   const entries=boxes.filter(b=>b.checked).map(b=>questions[+b.value]);
+   const eigeneText=eigene.value.trim();if(eigeneText)entries.push(eigeneText);
+   if(!entries.length)return;
+   const neu=entries.map(question=>({id:newCustomId(),question,status:"freeform",answer:"",createdAt:Date.now()}));
+   saveCustom(loadCustom().concat(neu));
+   renderList();
   });
  }
  function screenFreeformAnswer(entry){
