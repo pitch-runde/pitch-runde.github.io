@@ -83,25 +83,33 @@ function clearInProgress(id){const obj=loadInProgress();delete obj[id];saveInPro
    sich ein Konnektor nicht wortwörtlich (z. B. nach ihrer eigenen Bearbeitung),
    bricht die Gliederung ehrlich auf einen einzigen Block zurück, statt
    kaputt auszusehen. */
-function splitAufbau(text){
- const marks=ARG_GERUEST.map(g=>text.indexOf(g.de));
+/* geruest kommt jetzt PRO SZENARIO (3-5 themenspezifische Konnektoren von der
+   KI, siehe core.mjs) statt aus dem einen geteilten ARG_GERUEST - deshalb
+   nimmt splitAufbau sein Gerüst als Parameter. Nur bei genau 3 Teilen (der
+   feste Fall des Beispiel-Szenarios) gibt es die schönen These/Beispiel/
+   Fazit-Labels; bei abweichender Anzahl (KI entscheidet selbst) ehrliche
+   generische Nummerierung, da sich Rollen dann nicht raten lassen. */
+function splitAufbau(text,geruest){
+ const marks=geruest.map(g=>text.indexOf(g.de));
  if(marks.some(m=>m===-1))return[{teil:"Musterantwort",text:text}];
- const teile=["These","Beispiel","Fazit"];
+ const teile=geruest.length===3?["These","Beispiel","Fazit"]:geruest.map((_,i)=>`Teil ${i+1}`);
  return marks.map((start,i)=>({teil:teile[i],text:text.slice(start,i+1<marks.length?marks[i+1]:text.length).trim()}));
 }
 /* Ein freigegebener eigener Entwurf wird in GENAU dieselbe Form gebracht wie
    ein fest verdrahtetes Szenario oben, damit renderList()/openScenario()/
-   srsDueItems() ihn nicht unterscheiden müssen. */
+   srsDueItems() ihn nicht unterscheiden müssen. Fallback auf ARG_GERUEST nur
+   für Entwürfe von VOR dieser Änderung, die noch kein eigenes geruest haben. */
 function toScenarioShape(entry){
  const d=entry.draft;
+ const geruest=d.geruest&&d.geruest.length?d.geruest.map((g,i)=>({id:`arg:${entry.id}:g${i}`,de:g.de,ru:g.ru})):ARG_GERUEST;
  const neuePhrasen=d.neuePhrasen.map((p,i)=>({id:`arg:${entry.id}:p${i}`,de:p.de,ru:p.ru}));
  return {
   id:entry.id,
   kicker:"Eigene Frage",
   situation:entry.question,
-  geruest:ARG_GERUEST,
+  geruest,
   musterantwort:d.musterantwort,
-  aufbau:splitAufbau(d.musterantwort),
+  aufbau:splitAufbau(d.musterantwort,geruest),
   upgrades:d.upgrades,
   neuePhrasen,
   followUp:d.followUp||"",
@@ -154,11 +162,17 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
   myAnswer=loadInProgress()[id]||"";exIndex=0;exCorrect=0;
   screenSituation();
  }
+ /* Mit Backend: sofort ein eigenes Gerüst + passende Wendungen für GENAU
+    dieses Thema generieren, bevor sie überhaupt antwortet (ihr Wunsch -
+    kein universelles Gerüst mehr für jedes Thema). Ohne Backend gibt es
+    nichts Themenspezifisches zu generieren - dort bleibt der ehrliche
+    Fallback mit dem geteilten ARG_GERUEST. */
  function openCustom(id){
   const entry=loadCustom().find(e=>e.id===id);if(!entry)return;
   currentCustom=entry;
   if(entry.status==="draft")screenReview(entry);
-  else screenFreeformAnswer(entry);
+  else if(window.PR_API)screenFreeformGenerating(entry);
+  else screenFreeformSituation(entry);
  }
  function backLink(){
   return `<button type="button" class="thm-ghost-btn" id="argBack">← Argumentieren</button>`;
@@ -397,6 +411,23 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
    renderList();
   });
  }
+ /* Gerüst ist themenunabhängig und braucht keine KI-Generierung - deshalb
+    bekommt auch eine ganz frische "Eigene Frage" diesen Schritt vor der
+    Antwort, genau wie screenSituation() bei fest verdrahteten/freigegebenen
+    Szenarien. Nur die szenario-eigenen neuePhrasen bleiben bis nach ihrem
+    Versuch verborgen (generation effect, siehe Plan). */
+ function screenFreeformSituation(entry){
+  root().innerHTML=`${backLink()}
+   <div class="thm-card">
+    <p class="ddd-meta">Eigene Frage</p>
+    <h3 class="mine-sec" style="font-size:20px">${esc(entry.question)}</h3>
+    <p class="ddd-meta" style="margin-top:12px"><b>Gerüst</b> - als Stütze, nicht als Schablone zum Abschreiben:</p>
+    ${ARG_GERUEST.map(g=>`<div class="arg-connector">${esc(g.de)} <span class="ddd-meta">— ${esc(g.ru)}</span></div>`).join("")}
+    <button type="button" class="draw" id="argFreeToAntwort">Antworten</button>
+   </div>`;
+  wireBack();
+  $("argFreeToAntwort").addEventListener("click",()=>screenFreeformAnswer(entry));
+ }
  function screenFreeformAnswer(entry){
   root().innerHTML=`${backLink()}
    <div class="thm-card">
@@ -409,23 +440,26 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
   const mic=$("argFreeMic");
   if(mic)mic.addEventListener("click",()=>startDictation("argFreeInput",mic));
   $("argFreeDone").addEventListener("click",()=>{
-   const updated=updateCustom(entry.id,{answer:$("argFreeInput").value});
-   screenFreeformDone(updated||entry);
+   updateCustom(entry.id,{answer:$("argFreeInput").value});
+   renderList();
   });
  }
- function screenFreeformDone(entry){
-  const canGenerate=!!window.PR_API;
+ /* Nur erreichbar, wenn window.PR_API existiert (siehe openCustom) - generiert
+    sofort beim Öffnen, ohne dass sie vorher blind antworten muss, damit das
+    themen-eigene Gerüst + die passenden Wendungen VOR ihrer Antwort stehen. */
+ function screenFreeformGenerating(entry){
   root().innerHTML=`${backLink()}
    <div class="thm-card">
-    <p class="ddd-meta">${esc(entry.question)}</p>
-    <p>${esc(entry.answer)||"(nichts geschrieben)"}</p>
-    <p class="ddd-meta" style="margin-top:12px">Notiert - für ein volles Szenario mit Musterantwort, typischen Verbesserungen und Übungen braucht es eine Generierung über den Server.</p>
+    <p class="ddd-meta">Eigene Frage</p>
+    <h3 class="mine-sec" style="font-size:20px">${esc(entry.question)}</h3>
+    <p class="ddd-meta" style="margin-top:12px">Gerüst und passende Wendungen werden für dieses Thema erstellt …</p>
     <div id="argGenFb"></div>
-    ${canGenerate?`<button type="button" class="draw" id="argGenerate">Szenario generieren</button>`:`<p class="ddd-meta">Nur in Telegram verfügbar.</p>`}
+    <button type="button" class="draw" id="argGenBtn" disabled>Wird generiert …</button>
    </div>`;
   wireBack();
-  const btn=$("argGenerate");
-  if(btn)btn.addEventListener("click",()=>generateFor(entry,btn));
+  const btn=$("argGenBtn");
+  btn.addEventListener("click",()=>generateFor(entry,btn));
+  generateFor(entry,btn);
  }
  async function generateFor(entry,btn){
   btn.disabled=true;btn.textContent="Wird generiert …";
@@ -441,7 +475,7 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
     e&&e.status===401?"Melde dich in Telegram an.":
     "Generierung fehlgeschlagen - versuch's nochmal.";
    const fb=$("argGenFb");if(fb)fb.innerHTML=`<p class="ddd-meta">${esc(msg)}</p>`;
-   btn.disabled=false;btn.textContent="Szenario generieren";
+   btn.disabled=false;btn.textContent="Nochmal versuchen";
   }
  }
  /* Review: jede Wendung + ihre Übung bilden EINE Einheit, die nur zusammen
@@ -454,6 +488,12 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
    <div class="thm-card">
     <h3 class="mine-sec" style="font-size:18px">Entwurf prüfen</h3>
     <p class="ddd-meta">Von der KI vorgeschlagen - lies es dir an, korrigiere, was nicht stimmt, bevor du es freigibst.</p>
+    <p class="ddd-meta" style="margin-top:12px"><b>Gerüst für dieses Thema</b></p>
+    <div id="argRevGeruest">${(d.geruest||[]).map((g,i)=>`
+     <div class="arg-review-item" data-g="${i}">
+      <label>Konnektor (DE) <input type="text" data-f="de" value="${esc(g.de)}"></label>
+      <label>Übersetzung (RU) <input type="text" data-f="ru" value="${esc(g.ru)}"></label>
+     </div>`).join("")}</div>
     <div style="margin-top:12px"><span class="ddd-meta">Musterantwort</span>
      <textarea class="arg-textarea" id="argRevMuster">${esc(d.musterantwort)}</textarea>
     </div>
@@ -491,6 +531,10 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
    item.remove();
   }));
   $("argReviewApprove").addEventListener("click",()=>{
+   const geruest=[...root().querySelectorAll("#argRevGeruest .arg-review-item")].map(el=>({
+    de:el.querySelector('[data-f="de"]').value.trim(),
+    ru:el.querySelector('[data-f="ru"]').value.trim()
+   })).filter(g=>g.de&&g.ru);
    const upgrades=[...root().querySelectorAll("#argRevUpgrades .arg-review-item")].map(el=>({
     from:el.querySelector('[data-f="from"]').value.trim(),
     to:el.querySelector('[data-f="to"]').value.trim(),
@@ -504,8 +548,8 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
     const optionen=[0,1,2].map(oi=>({text:el.querySelector(`[data-f="opt${oi}"]`).value.trim(),ok:oi===okIdx}));
     uebungen.push({phraseIndex:i,frage:el.querySelector('[data-f="frage"]').value.trim(),optionen});
    });
-   if(!neuePhrasen.length)return;
-   const draft={musterantwort:$("argRevMuster").value.trim(),followUp:$("argRevFollowUp").value.trim(),transferFrage:$("argRevTransfer").value.trim(),upgrades,neuePhrasen,uebungen};
+   if(!neuePhrasen.length||!geruest.length)return;
+   const draft={geruest,musterantwort:$("argRevMuster").value.trim(),followUp:$("argRevFollowUp").value.trim(),transferFrage:$("argRevTransfer").value.trim(),upgrades,neuePhrasen,uebungen};
    updateCustom(entry.id,{status:"approved",draft});
    renderList();
   });

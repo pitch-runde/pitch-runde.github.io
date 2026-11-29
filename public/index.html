@@ -1748,22 +1748,22 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
     /* Argumentieren: ein .draw pro Screen (Hauptaktion), alles andere
        .thm-ghost-btn - siehe DESIGN-NOTES.md/Plan, selber Fehler wie heute
        schon einmal bei Wörter nach Themen behoben. */
-    .arg-connector{background:var(--soft,#f5f6fb);border-radius:12px;padding:10px 14px;font-size:15px;margin-bottom:8px}
-    .arg-textarea{display:block;width:100%;min-height:120px;font:inherit;font-size:15px;color:var(--gr,#1c2340);background:var(--soft,#f5f6fb);border:0;border-radius:12px;padding:12px 14px;resize:vertical;margin:12px 0}
-    .arg-compare{display:flex;flex-direction:column;gap:16px;margin:16px 0}
+    .arg-connector{background:var(--soft,#f5f6fb);border-radius:12px;padding:10px 14px;font-size:15px;margin-bottom:8px;overflow-wrap:anywhere}
+    .arg-textarea{display:block;width:100%;min-height:120px;font:inherit;font-size:15px;color:var(--gr,#1c2340);background:var(--soft,#f5f6fb);border:0;border-radius:12px;padding:12px 14px;resize:vertical;margin:12px 0;box-sizing:border-box}
+    .arg-compare{display:flex;flex-direction:column;gap:16px;margin:16px 0;min-width:0}
     @media (min-width:680px){.arg-compare{flex-direction:row}}
-    .arg-compare>div{flex:1;background:var(--soft,#f5f6fb);border-radius:12px;padding:14px 16px}
+    .arg-compare>div{flex:1;min-width:0;background:var(--soft,#f5f6fb);border-radius:12px;padding:14px 16px;overflow-wrap:anywhere}
     .arg-compare .arg-mine{color:var(--muted,#5c6172)}
-    .arg-upgrade{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0;font-size:14px}
+    .arg-upgrade{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0;font-size:14px;overflow-wrap:anywhere}
     .arg-upgrade del{color:var(--muted,#5c6172)}
     .arg-upgrade b{color:var(--orange-text,#a64b0a)}
-    .arg-aufbau p{margin:0 0 10px;font-size:14px}
-    .arg-check{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:8px;cursor:pointer}
+    .arg-aufbau p{margin:0 0 10px;font-size:14px;overflow-wrap:anywhere}
+    .arg-check{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:8px;cursor:pointer;overflow-wrap:anywhere}
     .arg-fix-block{margin:20px 0}
     .arg-fix-block h4{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted,#5c6172);margin:0 0 8px}
-    .arg-review-item{background:var(--soft,#f5f6fb);border-radius:12px;padding:14px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px}
+    .arg-review-item{background:var(--soft,#f5f6fb);border-radius:12px;padding:14px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
     .arg-review-item label{font-size:12px;color:var(--muted,#5c6172);display:flex;flex-direction:column;gap:4px}
-    .arg-review-item input[type="text"]{font:inherit;font-size:14px;color:var(--gr,#1c2340);padding:8px 10px;border:0;border-radius:8px;background:var(--soft-2,#eceef7)}
+    .arg-review-item input[type="text"]{width:100%;box-sizing:border-box;font:inherit;font-size:14px;color:var(--gr,#1c2340);padding:8px 10px;border:0;border-radius:8px;background:var(--soft-2,#eceef7)}
     .arg-remove{align-self:flex-end;background:none;border:0;color:var(--muted,#5c6172);font-size:12px;text-decoration:underline;cursor:pointer;padding:0}
   </style>
   <section id="viewUeben" class="view ueben" hidden aria-labelledby="uebenH">
@@ -2497,7 +2497,7 @@ $("mineQ").addEventListener("input",()=>{paintList();paintLL()});
 /* ---------- Ansichten ---------- */
 function show(v){
  ["Draw","Club","Mine","Treffen","Faq","Ueben"].forEach(n=>{const on=n.toLowerCase()===v;$("view"+n).hidden=!on;$("tab"+n).setAttribute("aria-pressed",on?"true":"false")});
- confirmId=null;if(v==="treffen")paintTreffen();if(v==="mine"){paintList();paintLL();renderMineCal();renderWortschatz();renderAdminDebug()}if(v==="club"){paintClub();setTimeout(()=>$("clubQ").focus(),50)}
+ confirmId=null;if(v==="treffen")paintTreffen();if(v==="mine"){paintList();paintLL();renderMineCal();renderWortschatz();renderAdminDebug()}if(v==="club"){paintClub();setTimeout(()=>$("clubQ").focus(),50)}if(v==="ueben"&&window.PR_UEBEN_HUB_RESET)window.PR_UEBEN_HUB_RESET();
  if(window.PR_SRS&&window.PR_SRS.logEvent)window.PR_SRS.logEvent("view",{v});
  window.scrollTo({top:0});
 }
@@ -2941,20 +2941,27 @@ paintWhere();paintAll();
 /* Üben-Hub: Kategorie-Karten <-> Kategorie-Inhalt. Unabhängig vom Lock-Status der einzelnen Übungen. */
 (function(){
  const CATS={vokabeln:"themenBlock",grammatik:"catGrammatik",aussprache:"catAussprache",hoeren:"catHoeren",argumentieren:"catArgumentieren"};
+ let list,homework;
+ function resetToHub(){
+  Object.values(CATS).forEach(id=>{const p=document.getElementById(id);if(p)p.hidden=true});
+  if(list)list.hidden=false;if(homework)homework.hidden=false;
+ }
  function init(){
-  const list=document.getElementById("uebenGroups"),homework=document.getElementById("uebenHomeworkSlot");
+  list=document.getElementById("uebenGroups");homework=document.getElementById("uebenHomeworkSlot");
   if(!list)return;
   document.querySelectorAll(".ueben-cat").forEach(btn=>btn.addEventListener("click",()=>{
    const panelId=CATS[btn.dataset.cat];if(!panelId)return;
    list.hidden=true;if(homework)homework.hidden=true;
    const panel=document.getElementById(panelId);if(panel)panel.hidden=false;
   }));
-  document.querySelectorAll("[data-cat-back]").forEach(btn=>btn.addEventListener("click",()=>{
-   Object.values(CATS).forEach(id=>{const p=document.getElementById(id);if(p)p.hidden=true});
-   list.hidden=false;if(homework)homework.hidden=false;
-  }));
+  document.querySelectorAll("[data-cat-back]").forEach(btn=>btn.addEventListener("click",resetToHub));
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+ /* Von show() aufgerufen, sobald der Üben-Haupttab (wieder) geöffnet wird.
+    Ohne das bleibt ein zuletzt offenes Kategorie-Panel (z. B. Argumentieren)
+    sichtbar und Liste+Hausaufgabe bleiben versteckt, wenn man über einen
+    ANDEREN Haupttab weg- und zurücknavigiert, statt über "← Üben". */
+ window.PR_UEBEN_HUB_RESET=resetToHub;
 })();
 </script>
 <script src="ueben-ddd.js?v=2026-11-29a"></script>
