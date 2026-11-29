@@ -1036,6 +1036,7 @@ button.nav-brand{background:none;border:0;padding:16px 0;cursor:pointer;font-fam
 .tl-q li{font-size:15px;line-height:1.4;color:var(--text);padding-left:16px;position:relative}
 .tl-q li::before{content:"?";position:absolute;left:0;font-weight:700;color:var(--orange-text)}
 #tabClub[hidden],#viewClub[hidden]{display:none!important}
+#tabUeben[hidden],#viewUeben[hidden]{display:none!important}
 
 /* Akkordeon */
 .tl-head{all:unset;box-sizing:border-box;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;width:100%;cursor:pointer;padding:3px 0}
@@ -1380,7 +1381,7 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
         <ul class="find-res" id="findRes" aria-live="polite" hidden></ul>
       </div>
     </div>
-    <button type="button" class="tab" id="tabUeben" aria-pressed="false"><span class="lg">Üben</span><span class="sm">Üben</span></button>
+    <button type="button" class="tab" id="tabUeben" aria-pressed="false" hidden><span class="lg">Üben</span><span class="sm">Üben</span></button>
     <button type="button" class="tab" id="tabTreffen" aria-pressed="false"><span class="lg">Treffen</span><span class="sm">Treffen</span></button>
     <button type="button" class="tab" id="tabFaq" aria-pressed="false"><span class="lg">FAQ</span><span class="sm">FAQ</span></button>
     <button type="button" class="tab" id="tabMine" aria-pressed="false"><img class="ava" id="ava" alt="" hidden><span class="lg">Mein Bereich</span><span class="sm">Mein Bereich</span><span class="count" id="count">0</span></button>
@@ -2960,6 +2961,14 @@ paintWhere();paintAll();
 <script src="themen-woerter.js?v=2026-11-29a"></script>
 <script src="ueben-aussprache.js?v=2026-11-25a"></script>
 <script src="ueben-argumentieren.js?v=2026-11-28a"></script>
+<script>
+(async()=>{
+ try{
+  const unlocked=window.PR_SRS&&typeof window.PR_SRS.isAdminUnlocked==="function"?await window.PR_SRS.isAdminUnlocked():false;
+  if(unlocked)$("tabUeben").hidden=false;
+ }catch(e){}
+})();
+</script>
 <script>document.querySelector(".fan").addEventListener("click",()=>{const b=document.getElementById("drawBtn");if(!b.disabled)b.click()});</script>
 
 
