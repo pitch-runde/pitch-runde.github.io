@@ -4,17 +4,19 @@
 (function(){
  let THM_UNLOCKED=false;
  /* Admin-Status kommt vom bestehenden /api/me (isAdmin, über ADMIN_TELEGRAM_IDS) -
-    derselbe Mechanismus, der schon die Treffen-Admin-Funktionen freischaltet. */
+    derselbe Mechanismus, der schon die Treffen-Admin-Funktionen freischaltet.
+    (Bugfix: rief vorher window.claude.use("user") - eine Artefakt-Umgebungs-API,
+    die es im echten Telegram WebView nie gab, weshalb dieser Gate dort IMMER
+    false zurückgab, auch für den echten Admin.) */
  async function checkAdminUnlock(){
   try{
    /* Nur auf localhost: Freischalten zum Testen per localStorage, ohne Quellcode zu
       ändern. Auf den echten Domains (siehe unten) greift das nie - dieser Zweig
       läuft dort gar nicht erst an. */
    if((location.hostname==="localhost"||location.hostname==="127.0.0.1")&&localStorage.getItem("pr_thm_dev_unlock")==="1")return true;
-   const u=window.claude?await window.claude.use("user"):null;
-   if(!u)return false;
-   const me=await u.me();
-   return !!(me&&me.isOwner);
+   if(!window.PR_API)return false;
+   const me=await window.PR_API("GET","me");
+   return !!(me&&me.isAdmin);
   }catch(_){return false}
  }
  /* Bug-/Nutzungs-Log: nur lokal im Browser der jeweiligen Person - es gibt (noch)

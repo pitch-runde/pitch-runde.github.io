@@ -1711,6 +1711,9 @@ const E_ENDING_WORDS=[
      gesperrt, statt standardmäßig offen zu sein. */
   const unlocked=window.PR_SRS&&typeof window.PR_SRS.isAdminUnlocked==="function"?await window.PR_SRS.isAdminUnlocked():false;
   if(!unlocked)return;
+  const locked=$("dddLocked"),entry=$("dddEntry");
+  if(locked)locked.hidden=true;
+  if(entry)entry.hidden=false;
   $("dddStart").addEventListener("click",renderModeChooser);
   $("dddModeDrag").addEventListener("click",()=>setMode("drag"));
   $("dddModeRecall").addEventListener("click",()=>setMode("recall"));

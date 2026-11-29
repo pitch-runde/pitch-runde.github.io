@@ -1798,7 +1798,8 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
       <section class="panel" id="catGrammatik" hidden>
         <button type="button" class="back-ueben-list" data-cat-back="1">← Üben</button>
         <h2 class="mine-sec">Grammatik</h2>
-        <ul class="ueben-list">
+        <div class="empty" id="dddLocked"><p><b>Bald verfügbar.</b><br>Artikel-Training mit Der, die oder das?</p></div>
+        <ul class="ueben-list" id="dddEntry" hidden>
           <li><button type="button" class="ueben-card" id="dddStart">
             <span class="ueben-thumb" aria-hidden="true">
               <span class="ueben-stripe" data-art="der"></span>
@@ -1840,7 +1841,7 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
       </section>
       <section class="panel" id="themenBlock" hidden>
         <button type="button" class="back-ueben-list" id="themenBack">← Üben</button>
-        <div id="themenApp"></div>
+        <div id="themenApp"><div class="empty"><p><b>Bald verfügbar.</b><br>Tägliche Portionen mit Redewendungen nach Themen.</p></div></div>
       </section>
     </div>
   </section>
@@ -2955,8 +2956,8 @@ paintWhere();paintAll();
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 </script>
-<script src="ueben-ddd.js?v=2026-11-24f"></script>
-<script src="themen-woerter.js?v=2026-11-27d"></script>
+<script src="ueben-ddd.js?v=2026-11-29a"></script>
+<script src="themen-woerter.js?v=2026-11-29a"></script>
 <script src="ueben-aussprache.js?v=2026-11-25a"></script>
 <script src="ueben-argumentieren.js?v=2026-11-28a"></script>
 <script>document.querySelector(".fan").addEventListener("click",()=>{const b=document.getElementById("drawBtn");if(!b.disabled)b.click()});</script>
