@@ -230,19 +230,53 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
   try{instance.start()}catch(_){recognition=null;if(mic){mic.disabled=false;mic.textContent="🎤 Diktieren"}}
  }
 
+ /* Formatiert {lob,verbesserungen,strukturHinweis,phraseVerwendet} aus der
+    neuen argumentieren/feedback-Route - von allen drei Stellen (Vertiefung/
+    Produktion/Transfer) geteilt, damit das Format überall gleich aussieht. */
+ function renderFeedbackHtml(fb){
+  return `<p class="ddd-meta"><b>${esc(fb.lob)}</b></p>
+   ${fb.verbesserungen.length?fb.verbesserungen.map(v=>`<div class="arg-upgrade"><del>${esc(v.original)}</del> → <b>${esc(v.besser)}</b><span class="ddd-meta">${esc(v.warum)}</span></div>`).join(""):`<p class="ddd-meta">Nichts Konkretes zu verbessern gefunden.</p>`}
+   ${fb.strukturHinweis?`<p class="ddd-meta">${esc(fb.strukturHinweis)}</p>`:""}
+   ${fb.phraseVerwendet===true?`<p class="qz-fb"><b>Wendung verwendet ✓</b></p>`:fb.phraseVerwendet===false?`<p class="ddd-meta">Die neue Wendung kommt in deinem Satz noch nicht vor - kein Problem, zählt trotzdem als aktive Übung.</p>`:""}`;
+ }
+ /* box bekommt bei Erfolg NICHTS geschrieben (der Aufrufer füllt sie mit
+    renderFeedbackHtml) - bei Fehler schreibt evaluateText die ehrliche
+    Fehlermeldung direkt hinein und gibt null zurück. */
+ async function evaluateText(params,box){
+  try{
+   const res=await window.PR_API("POST","argumentieren/feedback",null,params);
+   return res.feedback;
+  }catch(e){
+   const msg=e&&e.status===503?"ИИ ещё не подключён (нет ключа).":
+    e&&e.status===403?"Nur für Admins verfügbar.":
+    e&&e.status===401?"Melde dich in Telegram an.":
+    "Feedback fehlgeschlagen - versuch's beim nächsten Mal.";
+   if(box)box.innerHTML=`<p class="ddd-meta">${esc(msg)}</p>`;
+   return null;
+  }
+ }
+ async function renderAntwortFeedback(){
+  const box=$("argAntwortFb");if(!box)return;
+  const fb=await evaluateText({frage:current.situation,geruest:current.geruest,text:myAnswer},box);
+  if(fb)box.innerHTML=renderFeedbackHtml(fb);
+ }
  function screenVertiefung(){
+  const canEvaluate=!!window.PR_API&&myAnswer.trim().length>0;
   root().innerHTML=`${backLink()}
    <div class="thm-card">
     <h3 class="mine-sec" style="font-size:18px">Vertiefung</h3>
-    ${current.followUp?`<p class="ddd-meta">${esc(current.followUp)}</p>
+    <div id="argAntwortFb">${canEvaluate?`<p class="ddd-meta">Feedback zu deiner Antwort wird erstellt …</p>`:
+     window.PR_API?`<p class="ddd-meta">Du hast nichts geschrieben - deshalb kein Feedback dazu.</p>`:
+     `<p class="ddd-meta">Eine echte Analyse deines Textes braucht eine KI-Anbindung - nur in Telegram verfügbar.</p>`}</div>
+    ${current.followUp?`<p class="ddd-meta" style="margin-top:16px">${esc(current.followUp)}</p>
     <textarea class="arg-textarea" id="argFollowUp" placeholder="Deine Antwort (optional)..."></textarea>`:""}
     <h3 class="mine-sec" style="font-size:18px;margin-top:20px">Referenz-Aufbau des Musterantworts</h3>
     <div class="arg-aufbau">${current.aufbau.map(a=>`<p><b>${esc(a.teil)}:</b> ${esc(a.text)}</p>`).join("")}</div>
-    <p class="ddd-meta">Eine echte Analyse deines Textes braucht eine KI-Anbindung, die es hier noch nicht gibt - deshalb nur die Frage oben zum Weiterdenken und der Aufbau des Musterantworts als Referenz.</p>
     <button type="button" class="draw" id="argToVerbessert">Weiter</button>
    </div>`;
   wireBack();
   $("argToVerbessert").addEventListener("click",screenVerbesserte);
+  if(canEvaluate)renderAntwortFeedback();
  }
 
  function screenVerbesserte(){
@@ -264,20 +298,28 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
  }
 
  function screenProduktion(){
+  const canEvaluate=!!window.PR_API;
   root().innerHTML=`${backLink()}
    <div class="thm-card">
     <h3 class="mine-sec" style="font-size:18px">Produktion</h3>
     <p class="ddd-meta">Schreib deinen eigenen Satz mit mindestens einer der neuen Wendungen oben.</p>
     <textarea class="arg-textarea" id="argProdInput" placeholder="Dein eigener Satz..."></textarea>
-    <p class="ddd-meta">Prüfen kann das nur eine KI, die hier noch fehlt — zählt trotzdem als aktive Übung.</p>
+    <div id="argProdFb">${canEvaluate?"":`<p class="ddd-meta">Prüfen kann das nur eine KI - nur in Telegram verfügbar. Zählt trotzdem als aktive Übung.</p>`}</div>
     <button type="button" class="draw" id="argProdDone" disabled>Fertig</button>
    </div>`;
   wireBack();
   const ta=$("argProdInput"),btn=$("argProdDone");
   ta.addEventListener("input",()=>{btn.disabled=ta.value.trim().length<10});
-  btn.addEventListener("click",()=>{
+  btn.addEventListener("click",async()=>{
+   if(btn.dataset.step==="review"){exIndex=0;exCorrect=0;paintUebung();return}
+   const text=ta.value.trim();
    current.neuePhrasen.forEach(p=>{if(window.PR_SRS&&window.PR_SRS.logEncounter)window.PR_SRS.logEncounter(p.id)});
-   exIndex=0;exCorrect=0;paintUebung();
+   if(!canEvaluate){exIndex=0;exCorrect=0;paintUebung();return}
+   ta.disabled=true;btn.disabled=true;btn.textContent="Wird geprüft …";
+   const fb=$("argProdFb");fb.innerHTML=`<p class="ddd-meta">Feedback wird erstellt …</p>`;
+   const result=await evaluateText({frage:current.situation,pflichtphrasen:current.neuePhrasen,text},fb);
+   if(result)fb.innerHTML=renderFeedbackHtml(result);
+   btn.disabled=false;btn.textContent="Weiter zu den Übungen";btn.dataset.step="review";
   });
  }
 
@@ -331,15 +373,27 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
     Übertragung der Struktur, nicht neue Vokabeln. Deshalb kein Grading, keine
     neuen SRS-Einträge - nur die Phrasen aus neuePhrasen tragen srsId. */
  function screenTransfer(){
+  const canEvaluate=!!window.PR_API;
   root().innerHTML=`${backLink()}
    <div class="thm-card">
     <h3 class="mine-sec" style="font-size:18px">Transfer</h3>
     <p class="ddd-meta">${esc(current.transferFrage)}</p>
     <textarea class="arg-textarea" id="argTransferInput" placeholder="Antworte mit demselben Gerüst - ohne Vorbereitung."></textarea>
+    <div id="argTransferFb"></div>
     <button type="button" class="draw" id="argTransferDone">Fertig</button>
    </div>`;
   wireBack();
-  $("argTransferDone").addEventListener("click",renderList);
+  const btn=$("argTransferDone");
+  btn.addEventListener("click",async()=>{
+   if(btn.dataset.step==="review"){renderList();return}
+   const text=$("argTransferInput").value.trim();
+   if(!canEvaluate||!text){renderList();return}
+   $("argTransferInput").disabled=true;btn.disabled=true;btn.textContent="Wird geprüft …";
+   const fb=$("argTransferFb");fb.innerHTML=`<p class="ddd-meta">Feedback wird erstellt …</p>`;
+   const result=await evaluateText({frage:current.transferFrage,geruest:current.geruest,text},fb);
+   if(result)fb.innerHTML=renderFeedbackHtml(result);
+   btn.disabled=false;btn.textContent="Fertig";btn.dataset.step="review";
+  });
  }
 
  /* ---------- Eigenes Thema: Thema -> vorgeschlagene Fragen (KI) -> Auswahl
