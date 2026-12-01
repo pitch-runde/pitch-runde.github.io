@@ -735,15 +735,25 @@ h1{font-size:34px}
 .stats:empty{display:none}
 .stats span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px}
 .stats b{font-variant-numeric:tabular-nums}
-.mine-cal{display:flex;flex-direction:column;gap:8px}
-.mine-cal-streak{font-size:15px;font-weight:700;margin:0}
-.mine-cal-grid{display:grid;grid-template-columns:repeat(14,1fr);gap:4px}
-.mine-cal-day{aspect-ratio:1;border:0;border-radius:4px;background:var(--soft,#f5f6fb);cursor:pointer;padding:0}
-.mine-cal-day.is-done{background:#3ea152}
-.mine-cal-day.is-sel{outline:2px solid var(--orange,#fc6526);outline-offset:1px}
-.mine-cal-date{font-size:13px;font-weight:700;margin:4px 0 0}
-.mine-cal-detail{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted,#5c6172)}
-.mine-cal-empty{font-size:13px;color:var(--muted,#5c6172);margin:0}
+/* Meine Serie: Karte mit wärmerem Streak-Badge, 7-Spalten-Wochenraster,
+   erledigt/ausgewählt/heute klar unterscheidbar (Referenz: Duolingo/GitHub-
+   artige Streak-Grids). Logik in renderMineCal() bleibt unverändert. */
+.mine-cal{display:flex;flex-direction:column;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.mine-cal-streak{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;margin:0;padding:8px 16px;border-radius:999px;font-size:16px;font-weight:700;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+.mine-cal-streak.is-active{background:var(--peach);border-color:var(--peach-line);color:var(--orange-text)}
+.mine-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.mine-cal-day{aspect-ratio:1;position:relative;border:0;border-radius:8px;background:var(--blue-soft);cursor:pointer;padding:0;transition:transform .15s,filter .15s}
+.mine-cal-day:hover{filter:brightness(.95)}
+.mine-cal-day:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.mine-cal-day.is-done{background:#1f7a3a}
+.mine-cal-day.is-done::after{content:"";position:absolute;inset:0;margin:auto;width:8px;height:6px;border:solid #fff;border-width:0 0 2px 2px;transform:rotate(-45deg) translateY(-1px)}
+.mine-cal-day.is-sel{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--orange)}
+.mine-cal-day:last-child::before{content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 1.5px var(--card)}
+.mine-cal-date{font-size:14px;font-weight:700;margin:4px 0 0;color:var(--gr)}
+.mine-cal-detail{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.mine-cal-detail li{padding:4px 0;border-bottom:1px solid #f0eeea}
+.mine-cal-detail li:last-child{border-bottom:0}
+.mine-cal-empty{font-size:13px;color:var(--muted);margin:0}
 .saved{display:grid;gap:12px}
 .saved .item.tap{cursor:pointer;transition:border-color .15s,transform .15s}
 .saved .item.tap:hover{border-color:var(--ink)}
@@ -950,6 +960,13 @@ body:not(.pdf-mode) .off{display:none!important}
 #card .say .mark{display:grid;place-items:center;flex-direction:row;border:1px solid var(--blue-line);padding:0;width:36px;height:36px;border-radius:6px;background:transparent}
 #card .say .mark[aria-pressed="true"]{background:var(--ink);border-color:var(--ink)}
 #card.t-new .panel.blue .sosagt del{text-decoration-color:var(--orange)}
+
+/* Mein Bereich: zwei gleich große Haupt-Tabs, volle Breite statt der sonst
+   üblichen schmalen Pille (siehe .steptabs.stepper direkt darunter für das
+   gleiche Muster bei einem anderen Modifier). */
+.steptabs.mine-tabs{align-self:stretch;width:auto}
+.steptabs.mine-tabs button{flex:1 1 0;justify-content:center}
+.mine-pane{display:flex;flex-direction:column;gap:28px}
 
 /* Test: Stepper im Plan */
 .steptabs.stepper{width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:none;border:0;padding:0;overflow:visible;margin-bottom:8px}
@@ -1880,31 +1897,43 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
       <label for="mineQ" class="sr">In Mein Bereich suchen</label>
       <input id="mineQ" type="search" placeholder="In deinen Themen und deiner Lernliste suchen" autocomplete="off">
     </div>
-    <h2 class="mine-sec">Meine Serie</h2>
-    <div class="mine-cal" id="mineCal"></div>
-
-    <div id="mineWortschatz" hidden></div>
-
-    <div id="mineDebug" hidden></div>
-
-    <h2 class="mine-sec">Mein Thema</h2>
-    <div id="myThema"></div>
-    <ul class="saved" id="savedList"></ul>
-    <div class="empty" id="empty" hidden>
-      <p><b>Noch keine Themen gespeichert.</b><br>Zieh ein Thema und tippe auf „Speichern“. Dann findest du es hier wieder.</p>
-      <button class="draw" type="button" id="emptyDraw">Zum Thema ziehen</button>
+    <div class="steptabs mine-tabs" id="tabsMine" role="tablist" aria-label="Mein Bereich">
+      <button type="button" role="tab" id="mineTabThema" data-m="0">Meine Themen</button>
+      <button type="button" role="tab" id="mineTabFortschritt" data-m="1">Fortschritt</button>
     </div>
 
-    <div class="ll-head">
-      <h2 class="mine-sec">Meine Lernliste</h2>
-      <div class="ll-acts">
-        <button class="save" type="button" id="learnBtn">Jetzt lernen</button>
+    <section class="mine-pane" id="minePaneThema" role="tabpanel" aria-labelledby="mineTabThema">
+      <h2 class="mine-sec">Mein Thema</h2>
+      <div id="myThema"></div>
+      <ul class="saved" id="savedList"></ul>
+      <div class="empty" id="empty" hidden>
+        <p><b>Noch keine Themen gespeichert.</b><br>Zieh ein Thema und tippe auf „Speichern“. Dann findest du es hier wieder.</p>
+        <button class="draw" type="button" id="emptyDraw">Zum Thema ziehen</button>
       </div>
-    </div>
-    <div class="chips" id="llChips" role="group" aria-label="Art"></div>
-    <p class="v-msg" id="llMsg" aria-live="polite"></p>
-    <ul class="ll" id="llList"></ul>
-    <p class="ll-empty" id="llEmpty">Noch nichts in deiner Lernliste. Tippe auf der Karte bei Begriffen, Fakten oder Wendungen auf das Lesezeichen.</p>
+
+      <div class="ll-head">
+        <h2 class="mine-sec">Meine Lernliste</h2>
+        <div class="ll-acts">
+          <button class="save" type="button" id="learnBtn">Jetzt lernen</button>
+        </div>
+      </div>
+      <div class="chips" id="llChips" role="group" aria-label="Art"></div>
+      <p class="v-msg" id="llMsg" aria-live="polite"></p>
+      <ul class="ll" id="llList"></ul>
+      <p class="ll-empty" id="llEmpty">Noch nichts in deiner Lernliste. Tippe auf der Karte bei Begriffen, Fakten oder Wendungen auf das Lesezeichen.</p>
+    </section>
+
+    <section class="mine-pane off" id="minePaneFortschritt" role="tabpanel" aria-labelledby="mineTabFortschritt">
+      <h2 class="mine-sec">Meine Serie</h2>
+      <div class="mine-cal" id="mineCal"></div>
+
+      <div id="mineWortschatz" hidden></div>
+
+      <details class="ru-help mine-admin" id="mineDebugWrap" hidden>
+        <summary>Admin-Diagnostik</summary>
+        <div class="ru-body" id="mineDebug"></div>
+      </details>
+    </section>
   </section>
 
   <div class="fc-wrap" id="fc" hidden role="dialog" aria-modal="true" aria-labelledby="fcFront">
@@ -2285,7 +2314,7 @@ function renderMineCal(){
  const grid=days.map(day=>`<button type="button" class="mine-cal-day${log[day]?" is-done":""}${day===mineCalDay?" is-sel":""}" data-day="${day}" aria-label="${day}"></button>`).join("");
  const picked=log[mineCalDay]||{};
  const detail=Object.keys(picked).length?`<ul class="mine-cal-detail">${Object.entries(picked).map(([label,s])=>`<li>${esc(label)}: ${s.correct}/${s.total} richtig</li>`).join("")}</ul>`:`<p class="mine-cal-empty">An diesem Tag nichts geübt.</p>`;
- box.innerHTML=`<p class="mine-cal-streak">${streak>0?`🔥 ${streak} Tag${streak===1?"":"e"} in Folge`:"Noch keine Serie - heute starten?"}</p>
+ box.innerHTML=`<p class="mine-cal-streak${streak>0?" is-active":""}">${streak>0?`🔥 ${streak} Tag${streak===1?"":"e"} in Folge`:"Noch keine Serie - heute starten?"}</p>
   <div class="mine-cal-grid">${grid}</div>
   <p class="mine-cal-date">${new Date(mineCalDay+"T00:00:00").toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})}</p>
   ${detail}`;
@@ -2338,6 +2367,7 @@ async function renderAdminDebug(){
  const box=$("mineDebug");if(!box)return;
  box.hidden=true;box.innerHTML="";
  const unlocked=window.PR_SRS&&typeof window.PR_SRS.isAdminUnlocked==="function"?await window.PR_SRS.isAdminUnlocked():false;
+ const wrap=$("mineDebugWrap");if(wrap)wrap.hidden=!unlocked;
  if(!unlocked||!window.PR_SRS.events)return;
  const events=window.PR_SRS.events();
  const errors=events.filter(e=>e.type==="js_error"||e.type==="js_rejection");
@@ -2530,6 +2560,16 @@ $("savedList").addEventListener("click",e=>{
 $("savedList").addEventListener("keydown",e=>{if(e.target.closest(".item-del"))return;const li=e.target.closest(".item.tap");if(li&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openSaved(li)}
 });
 
+/* Mein Bereich: zwei Haupt-Tabs (Meine Themen / Fortschritt), gleiche Technik wie tabsLern/tabsSay/tabsPlan */
+let mineK=0;
+function setMine(k){
+ mineK=k;
+ $("tabsMine").querySelectorAll("button").forEach((b,j)=>{b.setAttribute("aria-selected",j===k?"true":"false");b.tabIndex=j===k?0:-1});
+ document.querySelectorAll("#viewMine .mine-pane").forEach((p,j)=>p.classList.toggle("off",j!==k));
+}
+$("tabsMine").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(b)setMine(+b.dataset.m)});
+$("tabsMine").addEventListener("keydown",e=>{if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;e.preventDefault();const n=$("tabsMine").querySelectorAll("button").length;const k=Math.max(0,Math.min(n-1,mineK+(e.key==="ArrowRight"?1:-1)));setMine(k);$("tabsMine").querySelectorAll("button")[k].focus()});
+setMine(0);
 
 
 Object.entries(ROLL).forEach(([t,v])=>{const d=T.find(x=>x.t===t);if(!d)return;LP[t]={aw:1,B:v.B,F:v.F,U:v.U};if(v.X&&v.X.length){d.f=v.X[0];X[t]=v.X.slice(1)}QUIZ[t]=v.Q.map(q=>["",q[0],q[1],q[2]])});
