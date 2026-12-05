@@ -130,19 +130,35 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
  function root(){return $("argRoot")}
  function speechSupported(){return typeof window!=="undefined"&&!!(window.SpeechRecognition||window.webkitSpeechRecognition)}
  const CUSTOM_STATUS_LABEL={freeform:"Notiert",generating:"Notiert",draft:"Entwurf bereit zur Prüfung"};
+ /* Kontur-Icons statt Emoji für die Abschnitts-Labels (arg-vert-head) - im
+    selben schlichten Strich-Stil wie die SVGs auf den Üben-Hub-Karten
+    (index.html, .ueben-cat-thumb), eine Farbe über currentColor. */
+ const SEC_ICON_SVG='viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+ const ICONS={
+  geruest:`<svg width="17" height="17" ${SEC_ICON_SVG}><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.5h16M4 14.5h16"/></svg>`,
+  antwort:`<svg width="17" height="17" ${SEC_ICON_SVG}><path d="M4 20l1-4L15 6l3 3L8 19l-4 1Z"/><path d="M14 7l3 3"/></svg>`,
+  feedback:`<svg width="17" height="17" ${SEC_ICON_SVG}><path d="M4 5h16v11H9l-4 4V5Z"/></svg>`,
+  weiterdenken:`<svg width="17" height="17" ${SEC_ICON_SVG}><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.6 10.8c.5.4.6 1 .6 1.7v.5h6v-.5c0-.7.1-1.3.6-1.7A6 6 0 0012 3Z"/></svg>`,
+  referenz:`<svg width="17" height="17" ${SEC_ICON_SVG}><path d="M4 5.5C5.5 4.6 7.5 4 9.5 4S13.5 4.6 15 5.5M15 5.5C16.5 4.6 18.5 4 20 4v14c-1.5 0-3.5.6-5 1.5M15 5.5v14M4 19V5.5C5.5 4.6 7.5 4 9.5 4"/></svg>`,
+  neuwort:`<svg width="17" height="17" ${SEC_ICON_SVG}><path d="M3 11.5 11.5 3H19v7.5L10.5 19 3 11.5Z"/><circle cx="15" cy="7" r="1.1" fill="currentColor" stroke="none"/></svg>`,
+  verbesserung:`<svg width="17" height="17" ${SEC_ICON_SVG}><path d="M6 17V9m0 0 3.5 3.5M6 9 2.5 12.5M18 7v8m0 0-3.5-3.5M18 15l3.5-3.5"/></svg>`,
+  mic:`<svg width="17" height="17" ${SEC_ICON_SVG}><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0"/><path d="M12 18v3M9 21h6"/></svg>`,
+  plus:`<svg width="17" height="17" ${SEC_ICON_SVG}><path d="M12 5v14M5 12h14"/></svg>`
+ };
 
  function renderList(){
+  const hub=$("argHubHeader");if(hub)hub.hidden=false;
   const offene=loadCustom().filter(e=>e.status!=="approved").sort((a,b)=>b.createdAt-a.createdAt);
   root().innerHTML=`<p class="ddd-meta">Eine Frage, wie sie in einem Gespräch oder Interview kommen könnte - mit Gerüst, Musterantwort und Übungen auf das Neue daraus.</p>
    <div class="thm-days" id="argList"></div>
    ${offene.length?`<h3 class="mine-sec" style="font-size:15px;margin-top:20px">Eigene Fragen</h3><div class="thm-days" id="argCustomList"></div>`:""}`;
   $("argList").innerHTML=window.PR_ARG.allScenarios().map(sc=>`
    <button type="button" class="thm-day" data-sc="${sc.id}">
-    <span class="thm-topic-thumb">💬</span>
+    <span class="thm-topic-thumb">${ICONS.feedback}</span>
     <span class="v-txt"><span class="v-title">${esc(sc.situation)}</span><span class="v-src">${esc(sc.kicker)}</span></span>
    </button>`).join("")+`
    <button type="button" class="thm-day thm-day-ghost" id="argNeuesThema">
-    <span class="thm-topic-thumb">＋</span>
+    <span class="thm-topic-thumb">${ICONS.plus}</span>
     <span class="v-txt"><span class="v-title">Eigenes Thema</span><span class="v-src">Dein eigenes Thema üben</span></span>
    </button>`;
   $("argList").querySelectorAll("[data-sc]").forEach(b=>b.addEventListener("click",()=>openScenario(b.dataset.sc)));
@@ -151,7 +167,7 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
   if(cl){
    cl.innerHTML=offene.map(e=>`
     <button type="button" class="thm-day" data-custom="${e.id}">
-     <span class="thm-topic-thumb">✍️</span>
+     <span class="thm-topic-thumb">${ICONS.antwort}</span>
      <span class="v-txt"><span class="v-title">${esc(e.question)}</span><span class="v-src">${esc(CUSTOM_STATUS_LABEL[e.status]||e.status)}</span></span>
     </button>`).join("");
    cl.querySelectorAll("[data-custom]").forEach(b=>b.addEventListener("click",()=>openCustom(b.dataset.custom)));
@@ -174,20 +190,63 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
   else if(window.PR_API)screenFreeformGenerating(entry);
   else screenFreeformSituation(entry);
  }
- function backLink(){
-  return `<button type="button" class="thm-ghost-btn" id="argBack">← Argumentieren</button>`;
+ /* Ohne label: einfacher Link zur Liste (Situation + die ganze Eigenes-
+    Thema-Strecke, unverändert). Mit label: "← [voriger Schritt]" + ein
+    eigenes "✕" daneben, das IMMER direkt zur Liste geht - zwei
+    unterschiedliche Aktionen, keine zwei gleich aussehenden Pfeile mehr. */
+ function backLink(label){
+  if(!label)return `<button type="button" class="thm-ghost-btn" id="argBack">← Argumentieren</button>`;
+  return `<div class="arg-step-row">
+   <button type="button" class="thm-ghost-btn" id="argBack">← ${esc(label)}</button>
+   <button type="button" class="arg-exit" id="argExit" aria-label="Alle Fragen">✕</button>
+  </div>`;
  }
- function wireBack(){
-  const b=$("argBack");if(b)b.addEventListener("click",()=>{if(recognition){try{recognition.stop()}catch(_){/* bereits beendet */}recognition=null}renderList()});
+ /* 7 Segmente = die 7 Hauptschritte des Zyklus (Übungen zählt als EIN
+    Schritt, egal wie viele Fragen; Transfer ist ein optionaler Bonus-Schritt
+    danach und bekommt kein eigenes Segment). */
+ function progressBar(step){
+  let segs="";
+  for(let i=1;i<=7;i++)segs+=`<span class="arg-progress-seg${i<=step?" is-done":""}"></span>`;
+  return `<div class="arg-progress">${segs}</div>`;
+ }
+ /* Gerüst-Konnektoren und neue Wendungen in die schon bestehende Lernliste
+    speicherbar - markBtn()/toggleItem() kommen aus dem Hauptskript in
+    index.html (gleicher globaler Scope, kein eigenes Speicher-System nötig).
+    typeof-Check schützt nur gegen den unwahrscheinlichen Fall, dass dieses
+    Modul mal ohne das Hauptskript geladen wird. */
+ function argPhraseRow(de,ru){
+  const btn=typeof markBtn==="function"?markBtn({k:"w",a:de,b:"",c:ru||"",src:`arg:${current.id}`}):"";
+  return `<div class="arg-connector arg-connector-row"><div>${esc(de)}${ru?` <span class="ddd-meta">— ${esc(ru)}</span>`:""}</div>${btn}</div>`;
+ }
+ /* Verhindert zwei "Zurück"-Pfeile gleichzeitig: der feste Panel-Header
+    ("← Zurück") gehört nur zur Liste - sobald ein Szenario/Entwurf offen ist,
+    übernimmt ausschließlich dieser eigene "← Argumentieren"-Link. */
+ /* customBack (optional): wohin "← [Schritt]" geht, wenn es NICHT zur Liste
+    zurück soll - jeder Hauptschritt reicht hier direkt seinen Vorgänger als
+    Funktion rein, kein generischer Verlaufs-Stack nötig (Reihenfolge ist
+    immer fix). "✕" geht IMMER zur Liste, unabhängig von customBack. */
+ function wireBack(customBack){
+  /* uebenMineHead (der "Üben"-Hub-Header) ist schon beim Öffnen JEDER
+     Kategorie generisch versteckt (siehe index.html) - hier nur noch der
+     eigene Argumentieren-Header, der zusätzlich innerhalb eines Szenarios
+     weg soll. */
+  const hub=$("argHubHeader");if(hub)hub.hidden=true;
+  const stopRec=()=>{if(recognition){try{recognition.stop()}catch(_){/* bereits beendet */}recognition=null}};
+  const b=$("argBack");if(b)b.addEventListener("click",()=>{stopRec();(customBack||renderList)()});
+  const x=$("argExit");if(x)x.addEventListener("click",()=>{stopRec();renderList()});
  }
 
  function screenSituation(){
-  root().innerHTML=`${backLink()}
+  root().innerHTML=`${backLink()}${progressBar(1)}
    <div class="thm-card">
-    <p class="ddd-meta">${esc(current.kicker)}</p>
-    <h3 class="mine-sec" style="font-size:20px">${esc(current.situation)}</h3>
-    <p class="ddd-meta" style="margin-top:12px"><b>Gerüst</b> - als Stütze, nicht als Schablone zum Abschreiben:</p>
-    ${current.geruest.map(g=>`<div class="arg-connector">${esc(g.de)} <span class="ddd-meta">— ${esc(g.ru)}</span></div>`).join("")}
+    <div class="arg-kicker-wrap">
+     <p class="arg-kicker">${esc(current.kicker)}</p>
+     <h3 class="mine-sec" style="font-size:20px">${esc(current.situation)}</h3>
+    </div>
+    <div class="arg-vert-sec arg-vert-sec-last">
+     <div class="arg-vert-head">${ICONS.geruest} <span>Gerüst - als Stütze, nicht als Schablone zum Abschreiben</span></div>
+     ${current.geruest.map(g=>argPhraseRow(g.de,g.ru)).join("")}
+    </div>
     <button type="button" class="draw" id="argToAntwort">Antworten</button>
    </div>`;
   wireBack();
@@ -195,15 +254,17 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
  }
 
  function screenAntwort(){
-  root().innerHTML=`${backLink()}
+  root().innerHTML=`${backLink("Situation")}${progressBar(2)}
    <div class="thm-card">
-    <h3 class="mine-sec" style="font-size:18px">Deine Antwort</h3>
-    <p class="ddd-meta">${esc(current.situation)}</p>
-    <textarea class="arg-textarea" id="argInput" placeholder="Antworte mit den Wörtern, die du schon kennst - ohne Vorbereitung.">${esc(myAnswer)}</textarea>
-    ${speechSupported()?`<button type="button" class="thm-ghost-btn" id="argMic">🎤 Diktieren</button>`:""}
+    <div class="arg-vert-sec arg-vert-sec-last">
+     <div class="arg-vert-head">${ICONS.antwort} <span>Deine Antwort</span></div>
+     <p class="ddd-meta">${esc(current.situation)}</p>
+     <textarea class="arg-textarea" id="argInput" placeholder="Antworte mit den Wörtern, die du schon kennst - ohne Vorbereitung.">${esc(myAnswer)}</textarea>
+     ${speechSupported()?`<button type="button" class="thm-ghost-btn" id="argMic">${ICONS.mic} Diktieren</button>`:""}
+    </div>
     <button type="button" class="draw" id="argToAnalyse">Fertig</button>
    </div>`;
-  wireBack();
+  wireBack(screenSituation);
   const mic=$("argMic"),input=$("argInput");
   if(mic)mic.addEventListener("click",()=>startDictation("argInput",mic));
   input.addEventListener("input",()=>{
@@ -220,24 +281,29 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
   try{instance=new Ctor()}catch(_){return}
   recognition=instance;
   instance.lang="de-DE";instance.continuous=false;instance.interimResults=false;
-  if(mic){mic.disabled=true;mic.textContent="🎤 Ich höre zu …"}
+  /* innerHTML statt textContent: der Mic-Button zeigt ein SVG-Icon vor dem
+     Text, kein Emoji mehr - beide Status-Strings sind fest verdrahtet, kein
+     Nutzertext, daher unbedenklich. */
+  if(mic){mic.disabled=true;mic.innerHTML=`${ICONS.mic} Ich höre zu …`}
   instance.onresult=e=>{
    const heard=Array.from(e.results).map(r=>r[0].transcript).join(" "),ta=$(inputId);
    if(ta)ta.value=(ta.value?ta.value+" ":"")+heard;
   };
-  instance.onerror=()=>{recognition=null;if(mic){mic.disabled=false;mic.textContent="🎤 Diktieren"}};
-  instance.onend=()=>{recognition=null;if(mic){mic.disabled=false;mic.textContent="🎤 Diktieren"}};
-  try{instance.start()}catch(_){recognition=null;if(mic){mic.disabled=false;mic.textContent="🎤 Diktieren"}}
+  instance.onerror=()=>{recognition=null;if(mic){mic.disabled=false;mic.innerHTML=`${ICONS.mic} Diktieren`}};
+  instance.onend=()=>{recognition=null;if(mic){mic.disabled=false;mic.innerHTML=`${ICONS.mic} Diktieren`}};
+  try{instance.start()}catch(_){recognition=null;if(mic){mic.disabled=false;mic.innerHTML=`${ICONS.mic} Diktieren`}}
  }
 
  /* Formatiert {lob,verbesserungen,strukturHinweis,phraseVerwendet} aus der
     neuen argumentieren/feedback-Route - von allen drei Stellen (Vertiefung/
     Produktion/Transfer) geteilt, damit das Format überall gleich aussieht. */
  function renderFeedbackHtml(fb){
-  return `<p class="ddd-meta"><b>${esc(fb.lob)}</b></p>
-   ${fb.verbesserungen.length?fb.verbesserungen.map(v=>`<div class="arg-upgrade"><del>${esc(v.original)}</del> → <b>${esc(v.besser)}</b><span class="ddd-meta">${esc(v.warum)}</span></div>`).join(""):`<p class="ddd-meta">Nichts Konkretes zu verbessern gefunden.</p>`}
-   ${fb.strukturHinweis?`<p class="ddd-meta">${esc(fb.strukturHinweis)}</p>`:""}
-   ${fb.phraseVerwendet===true?`<p class="qz-fb"><b>Wendung verwendet ✓</b></p>`:fb.phraseVerwendet===false?`<p class="ddd-meta">Die neue Wendung kommt in deinem Satz noch nicht vor - kein Problem, zählt trotzdem als aktive Übung.</p>`:""}`;
+  return `<div class="arg-fb">
+   <p class="arg-fb-lob">${esc(fb.lob)}</p>
+   ${fb.verbesserungen.length?fb.verbesserungen.map(v=>`<div class="arg-upgrade"><del>${esc(v.original)}</del> → <b>${esc(v.besser)}</b><span class="ddd-meta">${esc(v.warum)}</span></div>`).join(""):`<p class="arg-fb-note">Nichts Konkretes zu verbessern gefunden.</p>`}
+   ${fb.strukturHinweis?`<p class="arg-fb-note">${esc(fb.strukturHinweis)}</p>`:""}
+   ${fb.phraseVerwendet===true?`<p class="qz-fb"><b>Wendung verwendet ✓</b></p>`:fb.phraseVerwendet===false?`<p class="arg-fb-note">Die neue Wendung kommt in deinem Satz noch nicht vor - kein Problem, zählt trotzdem als aktive Übung.</p>`:""}
+  </div>`;
  }
  /* box bekommt bei Erfolg NICHTS geschrieben (der Aufrufer füllt sie mit
     renderFeedbackHtml) - bei Fehler schreibt evaluateText die ehrliche
@@ -260,46 +326,62 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
   const fb=await evaluateText({frage:current.situation,geruest:current.geruest,text:myAnswer},box);
   if(fb)box.innerHTML=renderFeedbackHtml(fb);
  }
+ /* Layout "Variante C" (ihre Wahl nach 3 Mockups): keine Karten/Hintergründe
+    zwischen den drei Teilen - nur dünne Trennlinien + Icon-Label, damit klar
+    bleibt, was zu ihrem Text gehört (Feedback), was zum Weiterdenken ist und
+    was reiner Referenzstoff ist, ohne optisch schwer zu wirken. */
  function screenVertiefung(){
   const canEvaluate=!!window.PR_API&&myAnswer.trim().length>0;
-  root().innerHTML=`${backLink()}
+  root().innerHTML=`${backLink("Deine Antwort")}${progressBar(3)}
    <div class="thm-card">
     <h3 class="mine-sec" style="font-size:18px">Vertiefung</h3>
-    <div id="argAntwortFb">${canEvaluate?`<p class="ddd-meta">Feedback zu deiner Antwort wird erstellt …</p>`:
-     window.PR_API?`<p class="ddd-meta">Du hast nichts geschrieben - deshalb kein Feedback dazu.</p>`:
-     `<p class="ddd-meta">Eine echte Analyse deines Textes braucht eine KI-Anbindung - nur in Telegram verfügbar.</p>`}</div>
-    ${current.followUp?`<p class="ddd-meta" style="margin-top:16px">${esc(current.followUp)}</p>
-    <textarea class="arg-textarea" id="argFollowUp" placeholder="Deine Antwort (optional)..."></textarea>`:""}
-    <h3 class="mine-sec" style="font-size:18px;margin-top:20px">Referenz-Aufbau des Musterantworts</h3>
-    <div class="arg-aufbau">${current.aufbau.map(a=>`<p><b>${esc(a.teil)}:</b> ${esc(a.text)}</p>`).join("")}</div>
+    <div class="arg-vert-sec">
+     <div class="arg-vert-head">${ICONS.feedback} <span>Feedback zu deiner Antwort</span></div>
+     <div id="argAntwortFb">${canEvaluate?`<p class="ddd-meta">Feedback zu deiner Antwort wird erstellt …</p>`:
+      window.PR_API?`<p class="ddd-meta">Du hast nichts geschrieben - deshalb kein Feedback dazu.</p>`:
+      `<p class="ddd-meta">Eine echte Analyse deines Textes braucht eine KI-Anbindung - nur in Telegram verfügbar.</p>`}</div>
+    </div>
+    ${current.followUp?`<div class="arg-vert-sec">
+     <div class="arg-vert-head">${ICONS.weiterdenken} <span>Weiterdenken</span></div>
+     <p class="ddd-meta">${esc(current.followUp)}</p>
+     <textarea class="arg-textarea" id="argFollowUp" placeholder="Deine Antwort (optional)..."></textarea>
+    </div>`:""}
+    <div class="arg-vert-sec arg-vert-sec-last">
+     <div class="arg-vert-head">${ICONS.referenz} <span>Referenz-Aufbau des Musterantworts</span></div>
+     <div class="arg-aufbau">${current.aufbau.map(a=>`<p><b>${esc(a.teil)}:</b> ${esc(a.text)}</p>`).join("")}</div>
+    </div>
     <button type="button" class="draw" id="argToVerbessert">Weiter</button>
    </div>`;
-  wireBack();
+  wireBack(screenAntwort);
   $("argToVerbessert").addEventListener("click",screenVerbesserte);
   if(canEvaluate)renderAntwortFeedback();
  }
 
  function screenVerbesserte(){
-  root().innerHTML=`${backLink()}
+  root().innerHTML=`${backLink("Vertiefung")}${progressBar(4)}
    <div class="thm-card">
     <h3 class="mine-sec" style="font-size:18px">Verbesserte Version</h3>
     <div class="arg-compare">
      <div class="arg-mine"><p class="ddd-meta">Deine Antwort</p><p>${esc(myAnswer)||"(nichts geschrieben)"}</p></div>
      <div><p class="ddd-meta">Musterantwort</p><p>${esc(current.musterantwort)}</p></div>
     </div>
-    <p class="ddd-meta" style="margin-top:4px"><b>Typische Verbesserungen:</b></p>
-    ${current.upgrades.map(u=>`<div class="arg-upgrade"><del>${esc(u.from)}</del> → <b>${esc(u.to)}</b><span class="ddd-meta">${esc(u.note)}</span></div>`).join("")}
-    <p class="ddd-meta" style="margin-top:4px"><b>Für den nächsten Schritt:</b></p>
-    ${current.neuePhrasen.map(p=>`<div class="arg-connector">${esc(p.de)} <span class="ddd-meta">— ${esc(p.ru)}</span></div>`).join("")}
+    <div class="arg-vert-sec">
+     <div class="arg-vert-head">${ICONS.verbesserung} <span>Typische Verbesserungen</span></div>
+     ${current.upgrades.map(u=>`<div class="arg-upgrade"><del>${esc(u.from)}</del> → <b>${esc(u.to)}</b><span class="ddd-meta">${esc(u.note)}</span></div>`).join("")}
+    </div>
+    <div class="arg-vert-sec arg-vert-sec-last">
+     <div class="arg-vert-head">${ICONS.neuwort} <span>Für den nächsten Schritt</span></div>
+     ${current.neuePhrasen.map(p=>argPhraseRow(p.de,p.ru)).join("")}
+    </div>
     <button type="button" class="draw" id="argToProduktion">Weiter</button>
    </div>`;
-  wireBack();
+  wireBack(screenVertiefung);
   $("argToProduktion").addEventListener("click",screenProduktion);
  }
 
  function screenProduktion(){
   const canEvaluate=!!window.PR_API;
-  root().innerHTML=`${backLink()}
+  root().innerHTML=`${backLink("Verbesserte Version")}${progressBar(5)}
    <div class="thm-card">
     <h3 class="mine-sec" style="font-size:18px">Produktion</h3>
     <p class="ddd-meta">Schreib deinen eigenen Satz mit mindestens einer der neuen Wendungen oben.</p>
@@ -307,7 +389,7 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
     <div id="argProdFb">${canEvaluate?"":`<p class="ddd-meta">Prüfen kann das nur eine KI - nur in Telegram verfügbar. Zählt trotzdem als aktive Übung.</p>`}</div>
     <button type="button" class="draw" id="argProdDone" disabled>Fertig</button>
    </div>`;
-  wireBack();
+  wireBack(screenVerbesserte);
   const ta=$("argProdInput"),btn=$("argProdDone");
   ta.addEventListener("input",()=>{btn.disabled=ta.value.trim().length<10});
   btn.addEventListener("click",async()=>{
@@ -326,7 +408,11 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
  function paintUebung(){
   if(exIndex>=current.uebungen.length){screenFixierung();return}
   const ex=current.uebungen[exIndex];
-  root().innerHTML=`${backLink()}
+  /* Kein "← [Schritt]" hier - mitten in den schon abgeschickten/bewerteten
+     Fragen rückwärts zu gehen hätte keinen sauberen Effekt (SRS-Ergebnisse
+     sind schon gespeichert). Nur die einfache "← Argumentieren" zur Liste,
+     wie bisher - plus der Fortschritt, der bleibt auch hier sichtbar. */
+  root().innerHTML=`${backLink()}${progressBar(6)}
    <div class="thm-card">
     <div class="qz-top"><span class="qz-n">Übung ${exIndex+1} von ${current.uebungen.length}</span></div>
     <p class="qz-q">${esc(ex.frage)}</p>
@@ -354,18 +440,37 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
 
  function screenFixierung(){
   clearInProgress(current.id);
-  root().innerHTML=`${backLink()}
+  root().innerHTML=`${backLink("Übungen")}${progressBar(7)}
    <div class="thm-card">
-    <h3 class="mine-sec" style="font-size:18px">Fixierung</h3>
-    <p class="ddd-meta">${exCorrect} von ${current.uebungen.length} Übungen richtig - die neuen Wendungen unten kommen jetzt über deine Hausaufgabe morgen wieder.</p>
-    <div class="arg-fix-block"><h4>Gerüst</h4>${current.geruest.map(g=>`<div class="arg-connector">${esc(g.de)}</div>`).join("")}</div>
-    <div class="arg-fix-block"><h4>Neue Wörter</h4>${current.neuePhrasen.map(p=>`<div class="arg-connector">${esc(p.de)} <span class="ddd-meta">— ${esc(p.ru)}</span></div>`).join("")}</div>
-    <div class="arg-fix-block"><h4>Typische Verbesserungen</h4>${current.upgrades.map(u=>`<div class="arg-upgrade"><del>${esc(u.from)}</del> → <b>${esc(u.to)}</b></div>`).join("")}</div>
-    <div class="arg-fix-block"><h4>Musterantwort</h4><p>${esc(current.musterantwort)}</p></div>
-    ${current.transferFrage?`<button type="button" class="thm-ghost-btn" id="argToTransfer">Auf eine neue Frage anwenden?</button>`:""}
-    <button type="button" class="draw" id="argFinish">Fertig</button>
+    <div class="arg-kicker-wrap">
+     <h3 class="mine-sec" style="font-size:18px">Fixierung</h3>
+     <p class="ddd-meta">${exCorrect} von ${current.uebungen.length} Übungen richtig - die neuen Wendungen unten kommen jetzt über deine Hausaufgabe morgen wieder.</p>
+    </div>
+    <div class="arg-vert-sec">
+     <div class="arg-vert-head">${ICONS.geruest} <span>Gerüst</span></div>
+     ${current.geruest.map(g=>argPhraseRow(g.de,"")).join("")}
+    </div>
+    <div class="arg-vert-sec">
+     <div class="arg-vert-head">${ICONS.neuwort} <span>Neue Wörter</span></div>
+     ${current.neuePhrasen.map(p=>argPhraseRow(p.de,p.ru)).join("")}
+    </div>
+    <div class="arg-vert-sec">
+     <div class="arg-vert-head">${ICONS.verbesserung} <span>Typische Verbesserungen</span></div>
+     ${current.upgrades.map(u=>`<div class="arg-upgrade"><del>${esc(u.from)}</del> → <b>${esc(u.to)}</b></div>`).join("")}
+    </div>
+    <div class="arg-vert-sec arg-vert-sec-last">
+     <div class="arg-vert-head">${ICONS.referenz} <span>Musterantwort</span></div>
+     <div class="arg-connector">${esc(current.musterantwort)}</div>
+    </div>
+    <div class="arg-actions">
+     ${current.transferFrage?`<button type="button" class="thm-ghost-btn" id="argToTransfer">Auf eine neue Frage anwenden?</button>`:""}
+     <button type="button" class="draw" id="argFinish">Fertig</button>
+    </div>
    </div>`;
-  wireBack();
+  /* "← Übungen" startet die Übungen bewusst von vorn (exIndex=0) statt
+     paintUebung() direkt zu rufen - sonst wäre exIndex schon am Ende und
+     man würde sofort wieder hierher zurückspringen. */
+  wireBack(()=>{exIndex=0;exCorrect=0;paintUebung()});
   const tr=$("argToTransfer");if(tr)tr.addEventListener("click",screenTransfer);
   $("argFinish").addEventListener("click",renderList);
  }
@@ -374,7 +479,9 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
     neuen SRS-Einträge - nur die Phrasen aus neuePhrasen tragen srsId. */
  function screenTransfer(){
   const canEvaluate=!!window.PR_API;
-  root().innerHTML=`${backLink()}
+  /* Kein Fortschritts-Segment - Transfer ist ein optionaler Bonus-Schritt
+     NACH dem 7-teiligen Hauptzyklus, kein eigener fester Platz darin. */
+  root().innerHTML=`${backLink("Fixierung")}
    <div class="thm-card">
     <h3 class="mine-sec" style="font-size:18px">Transfer</h3>
     <p class="ddd-meta">${esc(current.transferFrage)}</p>
@@ -382,7 +489,7 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
     <div id="argTransferFb"></div>
     <button type="button" class="draw" id="argTransferDone">Fertig</button>
    </div>`;
-  wireBack();
+  wireBack(screenFixierung);
   const btn=$("argTransferDone");
   btn.addEventListener("click",async()=>{
    if(btn.dataset.step==="review"){renderList();return}
@@ -487,7 +594,7 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
    <div class="thm-card">
     <p class="ddd-meta">${esc(entry.question)}</p>
     <textarea class="arg-textarea" id="argFreeInput" placeholder="Antworte mit den Wörtern, die du schon kennst - ohne Vorbereitung.">${esc(entry.answer||"")}</textarea>
-    ${speechSupported()?`<button type="button" class="thm-ghost-btn" id="argFreeMic">🎤 Diktieren</button>`:""}
+    ${speechSupported()?`<button type="button" class="thm-ghost-btn" id="argFreeMic">${ICONS.mic} Diktieren</button>`:""}
     <button type="button" class="draw" id="argFreeDone">Fertig</button>
    </div>`;
   wireBack();
@@ -617,4 +724,8 @@ window.PR_ARG={allScenarios(){return ARG_SCENARIOS.concat(approvedAsScenarios())
   renderList();
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+ /* Vom generischen Üben-Hub (index.html) beim Verlassen des Hubs gerufen,
+    damit ein mehrstufiger Argumentieren-Durchlauf nicht mitten in einem
+    alten Schritt stehen bleibt, wenn man die Kategorie neu öffnet. */
+ window.PR_ARG.resetToList=renderList;
 })();

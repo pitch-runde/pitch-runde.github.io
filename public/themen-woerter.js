@@ -735,7 +735,7 @@
   const homeworkBtn=document.getElementById("thmHomeworkBtn");
   if(homeworkBtn)homeworkBtn.addEventListener("click",()=>renderHomework());
   document.getElementById("thmCustomTopicBtn").addEventListener("click",()=>renderCustomTopicForm());
-  setBack("← Üben",()=>{
+  setBack("← Zurück",()=>{
    document.getElementById("themenBlock").hidden=true;
    const groups=document.getElementById("uebenGroups");if(groups)groups.hidden=false;
   });
