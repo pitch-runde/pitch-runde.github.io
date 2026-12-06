@@ -1300,12 +1300,30 @@ html body #card #saveBtn[aria-pressed="true"] .ic::before{content:"";position:ab
 .mt-box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
 .mt-box p{margin:0;font-size:var(--t-md);color:var(--gr);line-height:1.5}
 .mt-box p.mt-sub{font-size:var(--t-sm);color:var(--muted)}
-.mt-box .draw{align-self:flex-start}
+.mt-box .draw{align-self:stretch}
 .mt-acts{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .mt-drop{font:inherit;font-size:var(--t-sm);color:var(--muted);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
 .mt-drop[data-sure="1"]{color:#b3261e;font-weight:600}
 #myThema .saved .item .meta span:last-child{color:var(--gr)}
 html body #card #saveBtn:disabled{color:var(--muted);text-decoration:none;cursor:default}
+
+/* Mehrere Treffen gleichzeitig: Datum explizit wählen, kleiner Popup statt Vollbild */
+.tr-pop-wrap{position:fixed;inset:0;background:rgba(34,46,102,.4);display:none;align-items:center;justify-content:center;padding:20px;z-index:45}
+.tr-pop-wrap:not([hidden]){display:flex}
+.tr-pop-card{width:100%;max-width:320px;max-height:70vh;overflow-y:auto;background:var(--card);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 48px rgba(34,46,102,.25)}
+.tr-pop-head{display:flex;align-items:center;justify-content:space-between}
+.tr-pop-head h3{font-size:14px;font-weight:700;margin:0;color:var(--ink)}
+.tr-pop-head button{font-size:18px;color:var(--muted);line-height:1;background:none;border:0;padding:0;cursor:pointer}
+.tr-pop-nav{display:flex;align-items:center;justify-content:space-between}
+.tr-pop-nav b{font-size:13px;color:var(--ink)}
+.tr-pop-navbtn{width:28px;height:28px;border-radius:8px;background:var(--soft);font-size:16px;font-weight:700;color:var(--ink);border:0;cursor:pointer}
+.tr-pop-navbtn:disabled{color:#c9ccd6;cursor:default}
+.tr-pop-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.tr-pop-wd{font-size:10px;text-align:center;color:var(--muted);padding-bottom:2px}
+.tr-pop-day{aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--muted);background:none;border:0;padding:0}
+.tr-pop-day.has{background:var(--blue-soft);color:var(--ink);cursor:pointer}
+.tr-pop-day.full{background:var(--soft);color:#9aa0ac}
+.tr-pop-day.mine{background:var(--peach);color:var(--orange-text)}
 /* Eine Aktion: Status oben, Knopf unten */
 html body #card #saveBtn{pointer-events:none;text-decoration:none!important;cursor:default;color:var(--gr)}
 html body #card #saveBtn[aria-pressed="false"] .ic{display:none}
@@ -1990,6 +2008,13 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
       </details>
     </section>
   </section>
+
+  <div class="tr-pop-wrap" id="trPop" hidden role="dialog" aria-modal="true" aria-labelledby="trPopTitle">
+    <div class="tr-pop-card">
+      <div class="tr-pop-head"><h3 id="trPopTitle">Für welches Treffen?</h3><button type="button" id="trPopClose" aria-label="Schließen">×</button></div>
+      <div id="trPopBody"></div>
+    </div>
+  </div>
 
   <div class="fc-wrap" id="fc" hidden role="dialog" aria-modal="true" aria-labelledby="fcFront">
     <div class="fc">
@@ -2987,7 +3012,7 @@ function paintMine(){
 $("myThema").addEventListener("click",async e=>{
  const li=e.target.closest(".item.tap");if(li){openSaved(li);return}
  const b=e.target.closest("[data-mt]");if(!b)return;
- if(b.dataset.mt==="draw"){show("draw");$("drawBtn").click();return}
+ if(b.dataset.mt==="draw"){trPopOpen();return}
  if(b.dataset.mt==="drop"){
   if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Wirklich abmelden?";setTimeout(()=>{if(b.isConnected){b.dataset.sure="";b.textContent="Abmelden"}},4000);return}
   const t=nextTreffen();if(!t)return;const m=trMine(TR.me);if(!m[t.id])return;delete m[t.id];TR.target=null;
@@ -2996,6 +3021,62 @@ $("myThema").addEventListener("click",async e=>{
  }
 });
 paintCount=function(){const {thema}=myThema();const ts=new Set(Object.keys(saved).filter(id=>BY.has(id)).map(id=>T[BY.get(id)].t));if(thema)ts.add(thema);$("count").textContent=ts.size};
+
+/* ---------- Mehrere Treffen gleichzeitig: Datum beim Ziehen explizit wählen statt zu raten ---------- */
+let trPopMonthIdx=null;
+function trPopKeys(){
+ const today=new Date().toISOString().slice(0,10);
+ return [...new Set(TR.list.filter(t=>t.datum>=today).map(t=>t.datum.slice(0,7)))].sort();
+}
+function trPopMonthGrid(mkey){
+ const [y,mm]=mkey.split("-").map(Number),first=new Date(y,mm-1,1),startPad=(first.getDay()+6)%7,days=new Date(y,mm,0).getDate();
+ const today=new Date().toISOString().slice(0,10);
+ let cells="";
+ for(let i=0;i<startPad;i++)cells+='<div class="tr-pop-day"></div>';
+ for(let dd=1;dd<=days;dd++){
+  const ds=`${y}-${String(mm).padStart(2,"0")}-${String(dd).padStart(2,"0")}`;
+  const t=ds>=today?TR.list.find(x=>x.datum===ds):null;
+  if(!t){cells+=`<div class="tr-pop-day">${dd}</div>`;continue}
+  const ppl=trPeople(t.id),cap=Math.max(1,+t.plaetze||1),myPos=ppl.findIndex(p=>p.id===TR.me),isMine=myPos>-1;
+  const full=!isMine&&ppl.filter(p=>p.id!==TR.me).length>=cap;
+  cells+=`<button type="button" class="tr-pop-day has${isMine?" mine":""}${full?" full":""}" data-trpop-day="${esc(t.id)}">${dd}</button>`;
+ }
+ return `<div class="tr-pop-grid">${WT.map(w=>`<div class="tr-pop-wd">${w}</div>`).join("")}${cells}</div>`;
+}
+function trPopRender(){
+ const keys=trPopKeys();
+ if(!keys.length){$("trPopBody").innerHTML='<p class="meta">Gerade sind keine Treffen geplant.</p>';return}
+ if(trPopMonthIdx===null){
+  const curKey=new Date().toISOString().slice(0,7);
+  let idx=keys.indexOf(curKey);if(idx<0)idx=keys.findIndex(k=>k>=curKey);
+  trPopMonthIdx=idx<0?0:idx;
+ }
+ const [y,mm]=keys[trPopMonthIdx].split("-").map(Number);
+ $("trPopBody").innerHTML=`<div class="tr-pop-nav">
+   <button type="button" class="tr-pop-navbtn" data-trpop-prev="1" ${trPopMonthIdx<=0?"disabled":""} aria-label="Vorheriger Monat">‹</button>
+   <b>${esc(MO[mm-1])} ${y}</b>
+   <button type="button" class="tr-pop-navbtn" data-trpop-next="1" ${trPopMonthIdx>=keys.length-1?"disabled":""} aria-label="Nächster Monat">›</button>
+  </div>${trPopMonthGrid(keys[trPopMonthIdx])}`;
+}
+function trPopGoTo(id){
+ $("trPop").hidden=true;TR.target=id;show("draw");
+ if(cur<0)$("drawBtn").click();
+ else{const c=$("card");c.hidden=false;paintTake();requestAnimationFrame(()=>c.scrollIntoView({block:"start"}))}
+ toast("Zieh ein Thema und tippe auf „nehmen“.");
+}
+function trPopOpen(){
+ const today=new Date().toISOString().slice(0,10);
+ const up=TR.list.filter(t=>t.datum>=today);
+ if(!up.length)return;
+ if(up.length===1){trPopGoTo(up[0].id);return}
+ trPopMonthIdx=null;$("trPop").hidden=false;trPopRender();
+}
+$("trPop").addEventListener("click",e=>{
+ if(e.target.id==="trPop"||e.target.closest("#trPopClose")){$("trPop").hidden=true;return}
+ const prev=e.target.closest("[data-trpop-prev]");if(prev&&!prev.disabled){trPopMonthIdx--;trPopRender();return}
+ const next=e.target.closest("[data-trpop-next]");if(next&&!next.disabled){trPopMonthIdx++;trPopRender();return}
+ const day=e.target.closest("[data-trpop-day]");if(day){trPopGoTo(day.dataset.trpopDay);return}
+});
 const _paintTreffenOld=paintTreffen;paintTreffen=async function(){await _paintTreffenOld();paintTake();paintMine();paintCount()};
 paintMine();
 
