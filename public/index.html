@@ -2649,6 +2649,7 @@ $("mineQ").addEventListener("input",()=>{paintList();paintLL()});
 function show(v){
  ["Draw","Club","Mine","Treffen","Faq","Ueben"].forEach(n=>{const on=n.toLowerCase()===v;$("view"+n).hidden=!on;$("tab"+n).setAttribute("aria-pressed",on?"true":"false")});
  confirmId=null;if(v==="treffen")paintTreffen();if(v==="mine"){paintList();paintLL();renderMineCal();renderWortschatz();renderLinkEmail();renderAdminDebug()}if(v==="club"){paintClub();setTimeout(()=>$("clubQ").focus(),50)}if(v==="ueben"&&window.PR_UEBEN_HUB_RESET)window.PR_UEBEN_HUB_RESET();
+ if(window.PR_TG_PLACE_WIDGET)window.PR_TG_PLACE_WIDGET();
  if(window.PR_SRS&&window.PR_SRS.logEvent)window.PR_SRS.logEvent("view",{v});
  window.scrollTo({top:0});
 }
@@ -3277,9 +3278,27 @@ paintWhere();paintAll();
   if(window.PR_WEB_LOGIN||window.PR_EMAIL_LOGIN){
    var w=document.getElementById("where");if(w){var b=document.createElement("button");b.className="pr-out";b.type="button";b.textContent="Ausloggen";b.onclick=function(){try{localStorage.removeItem("pr_tglogin");localStorage.removeItem("pr_email_session")}catch(e){}location.reload()};w.parentNode.insertBefore(b,w.nextSibling)}
    return}
-  var mk=function(){var d=document.createElement("div");d.className="pr-login";d.innerHTML="<b>Mit Telegram anmelden</b><p>Dann siehst du deine Themen auf allen Geräten und kannst dich für Treffen anmelden. Gleiches Konto wie in der Telegram-App.</p><div class=\"pr-w\"></div><p class=\"pr-mail-divider\">oder per E-Mail (ohne Telegram):</p>";return d};
-  var w=document.getElementById("where");if(w){var a=mk();w.parentNode.insertBefore(a,w.nextSibling);if(name)widget(a.querySelector(".pr-w"),name);else a.querySelector(".pr-w").remove();emailForm(a)}
-  var tl=document.getElementById("trList");if(tl){var c=mk();tl.parentNode.insertBefore(c,tl);if(name)widget(c.querySelector(".pr-w"),name);else c.querySelector(".pr-w").remove();emailForm(c)}
+  var mk=function(){var d=document.createElement("div");d.className="pr-login";d.innerHTML="<b>Mit Telegram anmelden</b><p>Dann siehst du deine Themen auf allen Geräten und kannst dich für Treffen anmelden. Gleiches Konto wie in der Telegram-App.</p><p class=\"pr-mail-divider\">oder per E-Mail (ohne Telegram):</p>";return d};
+  var cards={};
+  var w=document.getElementById("where");if(w){var a=mk();w.parentNode.insertBefore(a,w.nextSibling);cards.viewMine=a;emailForm(a)}
+  var tl=document.getElementById("trList");if(tl){var c=mk();tl.parentNode.insertBefore(c,tl);cards.viewTreffen=c;emailForm(c)}
+  /* Nur EIN echtes Telegram-Widget-Skript pro Seite (zwei gleichzeitig mit
+     demselben Bot-Namen lassen eins davon ohne iframe stehen - Race im
+     offiziellen telegram-widget.js). Der eine Knoten wandert physisch zur
+     gerade sichtbaren Karte, statt dass pro Karte ein eigenes Skript lädt. */
+  if(name){
+   var tgBox=document.createElement("div");tgBox.className="pr-w";
+   var placeTgWidget=function(){
+    var activeView=document.querySelector(".view:not([hidden])");
+    var card=(activeView&&cards[activeView.id])||cards.viewMine||cards.viewTreffen;
+    if(!card)return;
+    var divider=card.querySelector(".pr-mail-divider");
+    card.insertBefore(tgBox,divider||null);
+   };
+   placeTgWidget();
+   widget(tgBox,name);
+   window.PR_TG_PLACE_WIDGET=placeTgWidget;
+  }
  }
  function go(){fetch("/api/config").then(function(r){return r.ok?r.json():{}}).then(function(c){ui(c.botName||"")}).catch(function(){ui("")})}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();
