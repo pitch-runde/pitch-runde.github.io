@@ -2461,7 +2461,7 @@ function renderLinkEmail(){
    <p class="ddd-meta">Dann kannst du dich auch am Desktop per Link einloggen, mit demselben Konto wie hier - deine Treffen und Themen bleiben erhalten.</p>
    <form id="linkEmailForm" style="display:flex;flex-direction:column;gap:8px;width:100%">
      <input type="email" id="linkEmailInput" required placeholder="deine@email.de" style="font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:8px">
-     <button type="submit" class="draw" id="linkEmailBtn">Link senden</button>
+     <button type="submit" class="draw" id="linkEmailBtn" style="align-self:flex-start">Link senden</button>
      <p class="ddd-meta" id="linkEmailMsg" hidden></p>
    </form>
   </div>`;
@@ -3274,7 +3274,7 @@ paintWhere();paintAll();
   });
  }
  function ui(name){
-  var css=document.createElement("style");css.textContent=".pr-login{margin:4px 0 8px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--card);display:flex;flex-direction:column;gap:10px}.pr-login p{margin:0;font-size:var(--t-sm,13px);color:var(--muted)}.pr-login b{color:var(--gr);font-size:var(--t-md,15px)}.pr-out{font:inherit;font-size:13px;color:var(--muted);background:none;border:0;text-decoration:underline;cursor:pointer;padding:0;align-self:flex-start}.pr-mail-divider{font-size:var(--t-sm,13px);color:var(--muted);margin:2px 0}.pr-mail-form{display:flex;flex-direction:column;gap:8px}.pr-mail-input{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:8px}.pr-mail-btn{font:inherit;font-size:14px;font-weight:600;padding:10px 14px;border-radius:8px;border:0;background:var(--ink);color:#fff;cursor:pointer}.pr-mail-btn:disabled{opacity:.6;cursor:default}.pr-mail-msg{margin:0;font-size:var(--t-sm,13px);color:var(--muted)}";document.head.appendChild(css);
+  var css=document.createElement("style");css.textContent=".pr-login{margin:4px 0 8px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--card);display:flex;flex-direction:column;gap:10px}.pr-login p{margin:0;font-size:var(--t-sm,13px);color:var(--muted)}.pr-login b{color:var(--gr);font-size:var(--t-md,15px)}.pr-out{font:inherit;font-size:13px;color:var(--muted);background:none;border:0;text-decoration:underline;cursor:pointer;padding:0;align-self:flex-start}.pr-mail-divider{font-size:var(--t-sm,13px);color:var(--muted);margin:2px 0}.pr-mail-form{display:flex;flex-direction:column;gap:8px}.pr-mail-input{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:8px}.pr-mail-btn{font:inherit;font-size:14px;font-weight:600;padding:10px 14px;border-radius:8px;border:0;background:var(--ink);color:#fff;cursor:pointer;align-self:flex-start}.pr-mail-btn:disabled{opacity:.6;cursor:default}.pr-mail-msg{margin:0;font-size:var(--t-sm,13px);color:var(--muted)}";document.head.appendChild(css);
   if(window.PR_WEB_LOGIN||window.PR_EMAIL_LOGIN){
    var w=document.getElementById("where");if(w){var b=document.createElement("button");b.className="pr-out";b.type="button";b.textContent="Ausloggen";b.onclick=function(){try{localStorage.removeItem("pr_tglogin");localStorage.removeItem("pr_email_session")}catch(e){}location.reload()};w.parentNode.insertBefore(b,w.nextSibling)}
    return}
