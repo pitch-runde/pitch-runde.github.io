@@ -3278,7 +3278,7 @@ paintWhere();paintAll();
   if(window.PR_WEB_LOGIN||window.PR_EMAIL_LOGIN){
    var w=document.getElementById("where");if(w){var b=document.createElement("button");b.className="pr-out";b.type="button";b.textContent="Ausloggen";b.onclick=function(){try{localStorage.removeItem("pr_tglogin");localStorage.removeItem("pr_email_session")}catch(e){}location.reload()};w.parentNode.insertBefore(b,w.nextSibling)}
    return}
-  var mk=function(){var d=document.createElement("div");d.className="pr-login";d.innerHTML="<b>Mit Telegram anmelden</b><p>Dann siehst du deine Themen auf allen Geräten und kannst dich für Treffen anmelden. Gleiches Konto wie in der Telegram-App.</p><p class=\"pr-mail-divider\">oder per E-Mail (ohne Telegram):</p>";return d};
+  var mk=function(){var d=document.createElement("div");d.className="pr-login";d.innerHTML="<b>Mit Telegram anmelden</b><p>Dann siehst du deine Themen auf allen Geräten und kannst dich für Treffen anmelden. Gleiches Konto wie in der Telegram-App.</p>"+(name?"<p class=\"ddd-meta pr-tg-hint\">Falls sich kein Fenster öffnet: Pop-ups für diese Seite erlauben.</p>":"")+"<p class=\"pr-mail-divider\">oder per E-Mail (ohne Telegram):</p>";return d};
   var cards={};
   var w=document.getElementById("where");if(w){var a=mk();w.parentNode.insertBefore(a,w.nextSibling);cards.viewMine=a;emailForm(a)}
   var tl=document.getElementById("trList");if(tl){var c=mk();tl.parentNode.insertBefore(c,tl);cards.viewTreffen=c;emailForm(c)}
@@ -3292,8 +3292,8 @@ paintWhere();paintAll();
     var activeView=document.querySelector(".view:not([hidden])");
     var card=(activeView&&cards[activeView.id])||cards.viewMine||cards.viewTreffen;
     if(!card)return;
-    var divider=card.querySelector(".pr-mail-divider");
-    card.insertBefore(tgBox,divider||null);
+    var hint=card.querySelector(".pr-tg-hint")||card.querySelector(".pr-mail-divider");
+    card.insertBefore(tgBox,hint||null);
    };
    placeTgWidget();
    widget(tgBox,name);
