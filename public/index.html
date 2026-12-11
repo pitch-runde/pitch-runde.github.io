@@ -3256,7 +3256,7 @@ paintWhere();paintAll();
  function widget(box,name){if(!box||box.dataset.done)return;box.dataset.done=1;var s=document.createElement("script");s.async=true;s.src="https://telegram.org/js/telegram-widget.js?22";s.setAttribute("data-telegram-login",name);s.setAttribute("data-size","large");s.setAttribute("data-radius","8");s.setAttribute("data-onauth","onTelegramAuth(user)");s.setAttribute("data-request-access","write");box.appendChild(s)}
  function emailForm(box){
   var form=document.createElement("form");form.className="pr-mail-form";
-  form.innerHTML="<input type=\"email\" required placeholder=\"deine@email.de\" class=\"pr-mail-input\"><button type=\"submit\" class=\"pr-mail-btn\">Login-Link senden</button><p class=\"pr-mail-msg\" hidden></p>";
+  form.innerHTML="<p class=\"ddd-meta\">Hast du schon eine Pitch-Runde über Telegram? Melde dich damit an - sonst bekommst du ein zweites, leeres Konto.</p><input type=\"email\" required placeholder=\"deine@email.de\" class=\"pr-mail-input\"><button type=\"submit\" class=\"pr-mail-btn\">Login-Link senden</button><p class=\"pr-mail-msg\" hidden></p>";
   box.appendChild(form);
   var msg=form.querySelector(".pr-mail-msg"),btn=form.querySelector(".pr-mail-btn"),input=form.querySelector("input");
   form.addEventListener("submit",function(ev){
