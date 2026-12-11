@@ -38,6 +38,72 @@ export function verifyLoginWidget(raw, botToken, maxAgeSec = 60 * 60 * 24 * 30) 
   return { id: d.id, first_name: d.first_name || "", last_name: d.last_name || "", username: d.username || "", photo_url: d.photo_url || "" };
 }
 
+/* ---------- E-Mail-Login per Magic Link (ohne Telegram) ----------
+   Zwei Fälle, über dasselbe magiclink/-Token:
+   1) Login (linkUid=null): neue oder schon per E-Mail bekannte Person.
+      Erste Anfrage von dieser E-Mail -> neue uid (Hash der E-Mail).
+      Spätere Anfragen derselben E-Mail -> dieselbe uid (emaillink/-Lookup).
+   2) Verknüpfen (linkUid gesetzt): ein schon eingeloggter Telegram-Account
+      will dieselbe E-Mail auch am Desktop nutzen, OHNE neue/zweite Person
+      zu werden - legt emaillink/<email> -> {uid: <bestehende Telegram-uid>}
+      an, damit diese E-Mail ab sofort IMMER zu genau diesem Account führt.
+      Bestehende Telegram-Daten (Admin-Status, Treffen-Anmeldungen) bleiben
+      dabei unverändert, es wird nichts gelöscht oder überschrieben. */
+const MAGICLINK_TTL_MS = 15 * 60 * 1000;
+function emailUid(email) {
+  return crypto.createHash("sha256").update(String(email).toLowerCase().trim()).digest("hex").slice(0, 20);
+}
+export async function createMagicLink(store, email, linkUid = null) {
+  const token = crypto.randomBytes(24).toString("hex");
+  await store.setJSON("magiclink/" + token, { email, linkUid, createdAt: Date.now() });
+  return token;
+}
+export async function consumeMagicLink(store, token) {
+  if (!token) return null;
+  const rec = await store.get("magiclink/" + token, { type: "json" });
+  if (!rec) return null;
+  await store.delete("magiclink/" + token);
+  if (Date.now() - rec.createdAt > MAGICLINK_TTL_MS) return null;
+  return rec;
+}
+export async function resolveEmailUid(store, email) {
+  const link = await store.get("emaillink/" + email, { type: "json" });
+  return link ? link.uid : "em" + emailUid(email);
+}
+export async function linkEmailToUid(store, email, uid) {
+  await store.setJSON("emaillink/" + email, { uid, linkedAt: Date.now() });
+}
+export async function createSession(store, uid, email) {
+  const token = crypto.randomBytes(24).toString("hex");
+  await store.setJSON("session/" + token, { uid, email, createdAt: Date.now() });
+  return token;
+}
+export async function verifySessionToken(store, token) {
+  if (!token) return null;
+  const rec = await store.get("session/" + token, { type: "json" });
+  if (!rec) return null;
+  return { id: rec.uid, username: "", first_name: rec.email.split("@")[0], last_name: "", photo_url: "" };
+}
+export async function sendMagicLinkEmail(resendKey, email, link, { fetchImpl = fetch } = {}) {
+  if (!resendKey) { const e = new Error("not_configured"); e.code = "not_configured"; throw e; }
+  const r = await fetchImpl("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${resendKey}` },
+    body: JSON.stringify({
+      from: "Mundwerk Pitch-Runde <onboarding@resend.dev>",
+      to: [email],
+      subject: "Dein Login-Link für Pitch-Runde",
+      html: `<p>Hier ist dein Login-Link, 15 Minuten gültig:</p><p><a href="${link}">${link}</a></p><p>Wenn du das nicht angefragt hast, kannst du diese Mail ignorieren.</p>`,
+    }),
+  });
+  if (!r.ok) { const body = await r.text().catch(() => ""); const e = new Error("send_failed " + r.status + " " + body); e.code = "send_failed"; throw e; }
+  return true;
+}
+function bounceHtml(ok, token) {
+  if (!ok) return `<!doctype html><meta charset="utf-8"><body style="font-family:sans-serif;padding:40px;text-align:center"><h2>Link ungültig oder abgelaufen</h2><p>Fordere bitte einen neuen Login-Link an.</p></body>`;
+  return `<!doctype html><meta charset="utf-8"><body style="font-family:sans-serif;padding:40px;text-align:center"><h2>Eingeloggt …</h2><script>try{localStorage.setItem("pr_email_session",${JSON.stringify(token)})}catch(e){};location.replace("/")</script></body>`;
+}
+
 /* ---------- Pfade und Regeln ---------- */
 const SEG = /^[A-Za-z0-9_\-.~:@+]{1,200}$/;
 export function cleanPath(path) {
@@ -337,7 +403,7 @@ async function confirmedFor(store, tid, signups) {
 }
 
 /* ---------- API ---------- */
-export function makeApi({ store, botToken, adminIds = [], botLink = "", groupChatId = "", groupThreadId = "", anthropicKey = "", send = tgSend, tg = (m, b) => tgCall(botToken, m, b) }) {
+export function makeApi({ store, botToken, adminIds = [], botLink = "", groupChatId = "", groupThreadId = "", anthropicKey = "", resendKey = "", send = tgSend, tg = (m, b) => tgCall(botToken, m, b) }) {
   const nameOf = async (id) => { const p = await store.get("profiles/" + id, { type: "json" }); return (p && p.name) || "Jemand"; };
   // Link öffnet die Mini App direkt für dieses Treffen
   const appLink = (tid) => { if (!botLink) return ""; if (/t\.me\/[^/?]+\/[^/?]+/.test(botLink)) return botLink.split("?")[0] + "?startapp=" + tid; return botLink; };
@@ -380,11 +446,62 @@ export function makeApi({ store, botToken, adminIds = [], botLink = "", groupCha
     const url = new URL(req.url);
     const route = url.pathname.replace(/^\/api\/?/, "");
     if (route === "config") { const m = /t\.me\/([A-Za-z0-9_]+)/.exec(botLink || ""); return json({ botLink: botLink || "", botName: m ? m[1] : "" }); }
-    const user = verifyInitData(req.headers.get("x-telegram-init-data"), botToken) || verifyLoginWidget(req.headers.get("x-telegram-login"), botToken);
-    if (!user) return json({ error: "unauthorized" }, 401);
-    const uid = "tg" + user.id;
-    const isAdmin = adminIds.includes(String(user.id));
-    const name = [user.first_name, user.last_name].filter(Boolean).join(" ") || user.username || "Jemand";
+    if (route === "auth/magiclink" && req.method === "POST") {
+      let body = {}; try { body = await req.json(); } catch {}
+      const email = String(body.email || "").trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "bad_body" }, 400);
+      if (!resendKey) return json({ error: "not_configured" }, 503);
+      try {
+        const token = await createMagicLink(store, email);
+        const origin = process.env.URL || "https://pitchrunde.netlify.app";
+        await sendMagicLinkEmail(resendKey, email, `${origin}/api/auth/verify?token=${token}`);
+        return json({ ok: true });
+      } catch (e) {
+        if (e.code === "not_configured") return json({ error: "not_configured" }, 503);
+        return json({ error: "send_failed" }, 502);
+      }
+    }
+    if (route === "auth/verify" && req.method === "GET") {
+      const rec = await consumeMagicLink(store, url.searchParams.get("token") || "");
+      if (!rec) return new Response(bounceHtml(false), { status: 200, headers: { "content-type": "text/html; charset=utf-8" } });
+      let resolvedUid;
+      if (rec.linkUid) { await linkEmailToUid(store, rec.email, rec.linkUid); resolvedUid = rec.linkUid; }
+      else resolvedUid = await resolveEmailUid(store, rec.email);
+      const sessionToken = await createSession(store, resolvedUid, rec.email);
+      return new Response(bounceHtml(true, sessionToken), { status: 200, headers: { "content-type": "text/html; charset=utf-8" } });
+    }
+    const tgUser = verifyInitData(req.headers.get("x-telegram-init-data"), botToken) || verifyLoginWidget(req.headers.get("x-telegram-login"), botToken);
+    const emailUser = tgUser ? null : await verifySessionToken(store, req.headers.get("x-pr-session"));
+    if (!tgUser && !emailUser) return json({ error: "unauthorized" }, 401);
+    // emailUser.id ist schon die fertige uid ("tg..." bei verknüpftem Account, sonst "em...") -
+    // siehe resolveEmailUid/linkEmailToUid. Admin-Status hängt an der Telegram-ID, darum bei
+    // einer verknüpften E-Mail-Session die Telegram-ID aus der uid zurückgewinnen.
+    const uid = tgUser ? "tg" + tgUser.id : emailUser.id;
+    const adminTgId = tgUser ? String(tgUser.id) : (uid.startsWith("tg") ? uid.slice(2) : null);
+    const isAdmin = adminTgId ? adminIds.includes(adminTgId) : false;
+    const name = tgUser
+      ? ([tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") || tgUser.username || "Jemand")
+      : (emailUser.first_name || "Jemand");
+
+    // E-Mail mit dem GERADE eingeloggten Account verknüpfen (egal ob per Telegram
+    // oder schon per E-Mail eingeloggt) - macht aus dieser E-Mail künftig einen
+    // Login für GENAU dieses Konto, siehe auth/verify oben. Ändert nichts an
+    // bestehenden Daten dieses Kontos (Treffen-Anmeldungen, Admin-Status etc.).
+    if (route === "auth/link-email" && req.method === "POST") {
+      const body = await req.json().catch(() => null);
+      const email = String(body?.email || "").trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "bad_body" }, 400);
+      if (!resendKey) return json({ error: "not_configured" }, 503);
+      try {
+        const token = await createMagicLink(store, email, uid);
+        const origin = process.env.URL || "https://pitchrunde.netlify.app";
+        await sendMagicLinkEmail(resendKey, email, `${origin}/api/auth/verify?token=${token}`);
+        return json({ ok: true });
+      } catch (e) {
+        if (e.code === "not_configured") return json({ error: "not_configured" }, 503);
+        return json({ error: "send_failed" }, 502);
+      }
+    }
 
     // Argumentieren: eigene Frage -> Szenario-Entwurf per Claude (nur Admin,
     // Entwurf ist nie sofort live - erst nach ihrer Prüfung/"Freigeben").
@@ -443,14 +560,14 @@ export function makeApi({ store, botToken, adminIds = [], botLink = "", groupCha
       const body = await req.json().catch(() => null);
       const text = typeof body?.text === "string" ? body.text.trim().slice(0, 2000) : "";
       if (!text) return json({ error: "bad_body" }, 400);
-      const who = `${esc(name)}${user.username ? ` (@${esc(user.username)})` : ""}`;
+      const who = `${esc(name)}${tgUser && tgUser.username ? ` (@${esc(tgUser.username)})` : ""}`;
       let ok = 0;
       for (const id of adminIds) if (await send(botToken, id, `💬 <b>Feedback zur Pitch-Runde</b>\nVon: ${who}\n\n${esc(text)}`)) ok++;
       return ok ? json({ ok: true }) : json({ error: "unavailable" }, 503);
     }
     if (route === "me" && req.method === "GET") {
-      await store.setJSON("profiles/" + uid, { name, username: user.username || "", photo: user.photo_url || "", seen: new Date().toISOString() });
-      return json({ id: uid, tgId: String(user.id), name, username: user.username || "", photo: user.photo_url || "", isAdmin });
+      await store.setJSON("profiles/" + uid, { name, username: (tgUser && tgUser.username) || "", photo: (tgUser && tgUser.photo_url) || "", seen: new Date().toISOString() });
+      return json({ id: uid, tgId: adminTgId, name, username: (tgUser && tgUser.username) || "", photo: (tgUser && tgUser.photo_url) || "", isAdmin });
     }
     if (route === "profiles" && req.method === "GET") {
       const ids = (url.searchParams.get("ids") || "").split(",").filter(Boolean).slice(0, 200);

@@ -3,15 +3,19 @@
 /* Pitch-Runde · Telegram Mini App: Anmeldung und Daten über /api */
 (function(){
  var tg=window.Telegram&&window.Telegram.WebApp, init=tg&&tg.initData;
- var login=null;try{login=localStorage.getItem("pr_tglogin")}catch(e){}
- window.PR_TG=!!init; window.PR_WEBAPP=init?tg:null; window.PR_WEB_LOGIN=!init&&!!login;
- if(!init&&!login) return;
+ var login=null,emailSession=null;
+ try{login=localStorage.getItem("pr_tglogin")}catch(e){}
+ try{emailSession=!init&&!login?localStorage.getItem("pr_email_session"):null}catch(e){}
+ window.PR_TG=!!init; window.PR_WEBAPP=init?tg:null; window.PR_WEB_LOGIN=!init&&!!login; window.PR_EMAIL_LOGIN=!init&&!login&&!!emailSession;
+ if(!init&&!login&&!emailSession) return;
  if(init)try{tg.ready();tg.expand();tg.setHeaderColor&&tg.setHeaderColor("#f5f6f8");tg.setBackgroundColor&&tg.setBackgroundColor("#f5f6f8")}catch(e){}
- var H=init?{"x-telegram-init-data":init,"content-type":"application/json"}:{"x-telegram-login":login,"content-type":"application/json"};
+ var H=init?{"x-telegram-init-data":init,"content-type":"application/json"}
+   :login?{"x-telegram-login":login,"content-type":"application/json"}
+   :{"x-pr-session":emailSession,"content-type":"application/json"};
  async function api(method,route,params,body){
   var u=new URL("/api/"+route,location.origin);for(var k in (params||{}))u.searchParams.set(k,params[k]);
   var r=await fetch(u,{method:method,headers:H,body:body?JSON.stringify(body):undefined});
-  if(r.status===401&&!init){try{localStorage.removeItem("pr_tglogin")}catch(_){}}
+  if(r.status===401&&!init){try{if(login)localStorage.removeItem("pr_tglogin");else if(emailSession)localStorage.removeItem("pr_email_session")}catch(_){}}
   if(!r.ok){var e=new Error("db "+r.status);e.code=r.status===409?"conflict":r.status===403||r.status===400?"invalid_argument":r.status===401?"unauthenticated":"unavailable";e.status=r.status;throw e}
   return r.json();
  }
@@ -2004,6 +2008,8 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
 
       <div id="mineWortschatz" hidden></div>
 
+      <div id="mineLinkEmail"></div>
+
       <details class="ru-help mine-admin" id="mineDebugWrap" hidden>
         <summary>Admin-Diagnostik</summary>
         <div class="ru-body" id="mineDebug"></div>
@@ -2440,6 +2446,36 @@ async function renderWortschatz(){
   ${rows.length>50?`<p class="ddd-meta" style="margin-top:8px">+${rows.length-50} weitere.</p>`:""}`;
  box.querySelectorAll("[data-sort]").forEach(b=>b.addEventListener("click",()=>{wortschatzSort=b.dataset.sort;renderWortschatz()}));
 }
+/* E-Mail mit dem aktuellen (Telegram-)Konto verknüpfen, damit dasselbe Konto
+   auch am Desktop per Magic-Link erreichbar ist - ohne Telegram-App zu
+   brauchen. Nur sinnvoll, wenn man gerade per Telegram eingeloggt ist (App
+   oder Browser-Widget); bei E-Mail-Login selbst gibt es nichts zu verknüpfen. */
+function renderLinkEmail(){
+ const box=$("mineLinkEmail");if(!box)return;
+ if(window.PR_EMAIL_LOGIN||!window.PR_API){box.innerHTML="";return}
+ box.innerHTML=`<div class="mt-box">
+   <p><b>E-Mail verknüpfen</b></p>
+   <p class="ddd-meta">Dann kannst du dich auch am Desktop per Link einloggen, mit demselben Konto wie hier - deine Treffen und Themen bleiben erhalten.</p>
+   <form id="linkEmailForm" style="display:flex;flex-direction:column;gap:8px;width:100%">
+     <input type="email" id="linkEmailInput" required placeholder="deine@email.de" style="font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:8px">
+     <button type="submit" class="draw" id="linkEmailBtn">Link senden</button>
+     <p class="ddd-meta" id="linkEmailMsg" hidden></p>
+   </form>
+  </div>`;
+ const form=$("linkEmailForm"),msg=$("linkEmailMsg"),btn=$("linkEmailBtn"),input=$("linkEmailInput");
+ form.addEventListener("submit",async e=>{
+  e.preventDefault();const email=input.value.trim();if(!email)return;
+  btn.disabled=true;const old=btn.textContent;btn.textContent="Wird gesendet …";msg.hidden=true;
+  try{
+   await window.PR_API("POST","auth/link-email",null,{email});
+   msg.hidden=false;msg.textContent="Link gesendet - prüf dein Postfach (auch Spam) und klick ihn am Desktop an.";input.value="";
+  }catch(err){
+   msg.hidden=false;
+   msg.textContent=err&&err.status===503?"E-Mail-Login ist noch nicht eingerichtet.":"Das hat nicht geklappt. Versuch's gleich noch mal.";
+  }
+  btn.textContent=old;btn.disabled=false;
+ });
+}
 /* Fehler & Nutzung: nur für den Admin sichtbar (gleicher Check wie bei den
    Wort-Übungen). Zeigt nur, was in DIESEM Browser passiert ist - es gibt
    keinen Server, der das über alle Nutzer zusammenführt (siehe EVENTS_KEY
@@ -2609,7 +2645,7 @@ $("mineQ").addEventListener("input",()=>{paintList();paintLL()});
 /* ---------- Ansichten ---------- */
 function show(v){
  ["Draw","Club","Mine","Treffen","Faq","Ueben"].forEach(n=>{const on=n.toLowerCase()===v;$("view"+n).hidden=!on;$("tab"+n).setAttribute("aria-pressed",on?"true":"false")});
- confirmId=null;if(v==="treffen")paintTreffen();if(v==="mine"){paintList();paintLL();renderMineCal();renderWortschatz();renderAdminDebug()}if(v==="club"){paintClub();setTimeout(()=>$("clubQ").focus(),50)}if(v==="ueben"&&window.PR_UEBEN_HUB_RESET)window.PR_UEBEN_HUB_RESET();
+ confirmId=null;if(v==="treffen")paintTreffen();if(v==="mine"){paintList();paintLL();renderMineCal();renderWortschatz();renderLinkEmail();renderAdminDebug()}if(v==="club"){paintClub();setTimeout(()=>$("clubQ").focus(),50)}if(v==="ueben"&&window.PR_UEBEN_HUB_RESET)window.PR_UEBEN_HUB_RESET();
  if(window.PR_SRS&&window.PR_SRS.logEvent)window.PR_SRS.logEvent("view",{v});
  window.scrollTo({top:0});
 }
@@ -3206,20 +3242,41 @@ paintWhere();paintAll();
 </script>
 
 <script>
-/* Anmelden mit Telegram im normalen Browser */
+/* Anmelden mit Telegram ODER per Magic-Link-E-Mail im normalen Browser (ohne
+   Telegram-App). Beide führen zu /api mit einem eigenen Auth-Header (siehe
+   Bootstrap-Skript oben) - der Rest der App unterscheidet nicht, wie jemand
+   eingeloggt ist. */
 (function(){
  if(window.PR_TG)return;
  window.onTelegramAuth=function(u){try{localStorage.setItem("pr_tglogin",encodeURIComponent(JSON.stringify(u)))}catch(e){}location.reload()};
  function widget(box,name){if(!box||box.dataset.done)return;box.dataset.done=1;var s=document.createElement("script");s.async=true;s.src="https://telegram.org/js/telegram-widget.js?22";s.setAttribute("data-telegram-login",name);s.setAttribute("data-size","large");s.setAttribute("data-radius","8");s.setAttribute("data-onauth","onTelegramAuth(user)");s.setAttribute("data-request-access","write");box.appendChild(s)}
+ function emailForm(box){
+  var form=document.createElement("form");form.className="pr-mail-form";
+  form.innerHTML="<input type=\"email\" required placeholder=\"deine@email.de\" class=\"pr-mail-input\"><button type=\"submit\" class=\"pr-mail-btn\">Login-Link senden</button><p class=\"pr-mail-msg\" hidden></p>";
+  box.appendChild(form);
+  var msg=form.querySelector(".pr-mail-msg"),btn=form.querySelector(".pr-mail-btn"),input=form.querySelector("input");
+  form.addEventListener("submit",function(ev){
+   ev.preventDefault();var email=input.value.trim();if(!email)return;
+   btn.disabled=true;var old=btn.textContent;btn.textContent="Wird gesendet …";msg.hidden=true;
+   fetch("/api/auth/magiclink",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:email})})
+    .then(function(r){return r.json().then(function(j){return {ok:r.ok,body:j}})})
+    .then(function(res){
+     msg.hidden=false;
+     if(res.ok){msg.textContent="Link gesendet - prüf dein Postfach (auch Spam).";input.value="";btn.textContent=old;btn.disabled=false;return}
+     msg.textContent=res.body&&res.body.error==="not_configured"?"E-Mail-Login ist noch nicht eingerichtet.":"Das hat nicht geklappt. Versuch's gleich noch mal.";
+     btn.textContent=old;btn.disabled=false;
+    })
+    .catch(function(){msg.hidden=false;msg.textContent="Das hat nicht geklappt. Versuch's gleich noch mal.";btn.textContent=old;btn.disabled=false});
+  });
+ }
  function ui(name){
-  var css=document.createElement("style");css.textContent=".pr-login{margin:4px 0 8px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--card);display:flex;flex-direction:column;gap:10px}.pr-login p{margin:0;font-size:var(--t-sm,13px);color:var(--muted)}.pr-login b{color:var(--gr);font-size:var(--t-md,15px)}.pr-out{font:inherit;font-size:13px;color:var(--muted);background:none;border:0;text-decoration:underline;cursor:pointer;padding:0;align-self:flex-start}";document.head.appendChild(css);
-  if(window.PR_WEB_LOGIN){
-   var w=document.getElementById("where");if(w){var b=document.createElement("button");b.className="pr-out";b.type="button";b.textContent="Ausloggen";b.onclick=function(){try{localStorage.removeItem("pr_tglogin")}catch(e){}location.reload()};w.parentNode.insertBefore(b,w.nextSibling)}
+  var css=document.createElement("style");css.textContent=".pr-login{margin:4px 0 8px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--card);display:flex;flex-direction:column;gap:10px}.pr-login p{margin:0;font-size:var(--t-sm,13px);color:var(--muted)}.pr-login b{color:var(--gr);font-size:var(--t-md,15px)}.pr-out{font:inherit;font-size:13px;color:var(--muted);background:none;border:0;text-decoration:underline;cursor:pointer;padding:0;align-self:flex-start}.pr-mail-divider{font-size:var(--t-sm,13px);color:var(--muted);margin:2px 0}.pr-mail-form{display:flex;flex-direction:column;gap:8px}.pr-mail-input{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:8px}.pr-mail-btn{font:inherit;font-size:14px;font-weight:600;padding:10px 14px;border-radius:8px;border:0;background:var(--ink);color:#fff;cursor:pointer}.pr-mail-btn:disabled{opacity:.6;cursor:default}.pr-mail-msg{margin:0;font-size:var(--t-sm,13px);color:var(--muted)}";document.head.appendChild(css);
+  if(window.PR_WEB_LOGIN||window.PR_EMAIL_LOGIN){
+   var w=document.getElementById("where");if(w){var b=document.createElement("button");b.className="pr-out";b.type="button";b.textContent="Ausloggen";b.onclick=function(){try{localStorage.removeItem("pr_tglogin");localStorage.removeItem("pr_email_session")}catch(e){}location.reload()};w.parentNode.insertBefore(b,w.nextSibling)}
    return}
-  if(!name)return;
-  var mk=function(id){var d=document.createElement("div");d.className="pr-login";d.innerHTML="<b>Mit Telegram anmelden</b><p>Dann siehst du deine Themen auf allen Geräten und kannst dich für Treffen anmelden. Gleiches Konto wie in der Telegram-App.</p><div class=\"pr-w\"></div>";return d};
-  var w=document.getElementById("where");if(w){var a=mk();w.parentNode.insertBefore(a,w.nextSibling);widget(a.querySelector(".pr-w"),name)}
-  var tl=document.getElementById("trList");if(tl){var c=mk();tl.parentNode.insertBefore(c,tl);widget(c.querySelector(".pr-w"),name)}
+  var mk=function(){var d=document.createElement("div");d.className="pr-login";d.innerHTML="<b>Mit Telegram anmelden</b><p>Dann siehst du deine Themen auf allen Geräten und kannst dich für Treffen anmelden. Gleiches Konto wie in der Telegram-App.</p><div class=\"pr-w\"></div><p class=\"pr-mail-divider\">oder per E-Mail (ohne Telegram):</p>";return d};
+  var w=document.getElementById("where");if(w){var a=mk();w.parentNode.insertBefore(a,w.nextSibling);if(name)widget(a.querySelector(".pr-w"),name);else a.querySelector(".pr-w").remove();emailForm(a)}
+  var tl=document.getElementById("trList");if(tl){var c=mk();tl.parentNode.insertBefore(c,tl);if(name)widget(c.querySelector(".pr-w"),name);else c.querySelector(".pr-w").remove();emailForm(c)}
  }
  function go(){fetch("/api/config").then(function(r){return r.ok?r.json():{}}).then(function(c){ui(c.botName||"")}).catch(function(){ui("")})}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();
