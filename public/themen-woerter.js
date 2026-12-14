@@ -432,6 +432,25 @@
  function srsKey(){return "pr_thm_srs"}
  function loadSrs(){try{return JSON.parse(localStorage.getItem(srsKey())||"{}")}catch(_){return{}}}
  function saveSrs(data){try{localStorage.setItem(srsKey(),JSON.stringify(data))}catch(_){/* kein localStorage */}}
+ /* Eigene Phrasen (Mein Wortschatz -> "Eigene Phrase hinzufügen"): flache Liste,
+    unabhängig von TOPICS/DDD_WORDS/ARG_SCENARIOS, weil sie nicht aus festem
+    Code kommen, sondern von ihr selbst eingetippt + per KI übersetzt/korrigiert
+    werden. Namespace "own:<id>" - Regel 1 (DESIGN-NOTES.md) gilt auch hier:
+    siehe srsDueItems/activityLabel/resolveSrsId unten. */
+ function ownKey(){return "pr_own_phrases"}
+ function loadOwnPhrases(){try{return JSON.parse(localStorage.getItem(ownKey())||"[]")}catch(_){return[]}}
+ function saveOwnPhrases(list){try{localStorage.setItem(ownKey(),JSON.stringify(list))}catch(_){/* kein localStorage */}}
+ /* Zählt sofort als Begegnung UND landet in der normalen SRS-Rotation (Box 0->1,
+    morgen fällig) - genau wie sie es beschrieben hat: "eingetippt = schon mal
+    angeschaut", nicht erst nach einer bestandenen Übung. */
+ function addOwnPhrase(de,ru){
+  const id="own:"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const list=loadOwnPhrases();
+  list.push({id,de,ru,createdAt:new Date().toISOString()});
+  saveOwnPhrases(list);
+  srsRecordResult(id,true);
+  return id;
+ }
  function todayStr(){return new Date().toISOString().slice(0,10)}
  /* srsId ist jetzt eine einzige feste Kennung pro Phrase (siehe getDayPhrases) -
     bei Haupt-Phrasen "topicId:dayIdx:index", bei getauschten Reserve-Phrasen deren
@@ -487,6 +506,7 @@
  function activityLabel(srsId){
   if(srsId.indexOf("ddd:")===0)return"Der, die oder das?";
   if(srsId.indexOf("arg:")===0)return"Argumentieren";
+  if(srsId.indexOf("own:")===0)return"Eigene Wörter";
   const topicId=srsId.split(":")[0];
   return(TOPICS[topicId]&&TOPICS[topicId].title)||"Wörter nach Themen";
  }
@@ -509,7 +529,7 @@
  /* Nach außen freigeben, damit andere Wort-Übungen (z. B. "Der, die oder das?")
     sich an dieselbe Hausaufgabe anschließen können, statt eine eigene,
     unsichtbare Wiederholung zu erfinden (Regel 5 im Lernsystem-Regelwerk). */
- window.PR_SRS={recordResult:srsRecordResult,dueItems:srsDueItems,isAdminUnlocked:checkAdminUnlock,allRecords:loadSrs,activityLog:loadActivity,activityStreak:activityStreak,logEvent:logEvent,events:loadEvents,resolveSrsId:resolveSrsId,logModality:logModality,logEncounter:logEncounter};
+ window.PR_SRS={recordResult:srsRecordResult,dueItems:srsDueItems,isAdminUnlocked:checkAdminUnlock,allRecords:loadSrs,activityLog:loadActivity,activityStreak:activityStreak,logEvent:logEvent,events:loadEvents,resolveSrsId:resolveSrsId,logModality:logModality,logEncounter:logEncounter,addOwnPhrase:addOwnPhrase};
  /* Regel 1 aus dem Lernsystem-Regelwerk (DESIGN-NOTES.md): JEDES Wort aus JEDER
     Übung gehört in dieselbe Hausaufgabe, nicht nur die Themen-Phrasen. "Der, die
     oder das?" (ueben-ddd.js) legt DDD_WORDS als einfaches globales const an (kein
@@ -551,6 +571,10 @@
     });
    });
   }
+  loadOwnPhrases().forEach(p=>{
+   const rec=data[p.id];
+   if(rec&&rec.nextDue&&rec.nextDue<=today)items.push({phrase:{phrase:p.de,meaning:p.ru},srsId:p.id,attempts:0});
+  });
   items.sort((a,b)=>{
    const da=(data[a.srsId]&&data[a.srsId].nextDue)||"",db=(data[b.srsId]&&data[b.srsId].nextDue)||"";
    return da<db?-1:da>db?1:0;
@@ -1288,6 +1312,10 @@
     nach einem Tausch (siehe getDayPhrases), darum hier direkt über TOPICS
     nachschlagen statt über den AKTUELLEN Tages-Stand. */
  function resolveSrsId(srsId){
+  if(srsId.indexOf("own:")===0){
+   const own=loadOwnPhrases().find(p=>p.id===srsId);
+   return own?{text:own.de,meaning:own.ru,topic:"Eigene Wörter"}:null;
+  }
   const parts=srsId.split(":"),topicId=parts[0],dayIdx=+parts[1],slot=parts[2],topic=TOPICS[topicId];
   if(!topic||!topic.days[dayIdx])return null;
   if(/^x/.test(slot)){
