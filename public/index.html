@@ -2546,7 +2546,7 @@ function wireOwnPhraseForm(){
    msg.hidden=false;msg.textContent=res.reason||"Das war wohl zu vage - versuch eine konkretere Formulierung.";
   }catch(err){
    msg.hidden=false;
-   msg.textContent=err&&err.status===503?"Übersetzen ist noch nicht eingerichtet (kein API-Key).":err&&err.status===400?"Bitte erst einen Text eingeben.":"Das hat nicht geklappt. Versuch's gleich noch mal.";
+   msg.textContent=err&&err.status===503?"Übersetzen ist noch nicht eingerichtet (kein API-Key).":err&&err.status===400?"Bitte erst einen Text eingeben.":err&&err.status===403?"Nur für Admin - bist du gerade über dein Telegram-Konto eingeloggt?":err&&err.status===502?"Die KI-Antwort war ungültig. Versuch's nochmal oder mit einer anderen Formulierung.":`Das hat nicht geklappt (${err&&err.status||"?"}). Versuch's gleich noch mal.`;
   }
   btn.disabled=false;btn.textContent=old;
  });
