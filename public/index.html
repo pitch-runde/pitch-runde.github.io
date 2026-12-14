@@ -751,17 +751,17 @@ h1{font-size:34px}
 .mine-cal-navbtn:disabled{opacity:.35;background:transparent;cursor:default}
 .mine-cal-navlabel{font-size:13px;font-weight:700;color:var(--muted)}
 .mine-cal-grid{display:flex;justify-content:space-between;gap:2px}
-.mine-cal-day{border:0;background:none;cursor:pointer;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:5px;font:inherit;color:var(--gr);border-radius:8px;transition:background .15s}
+.mine-cal-day{position:relative;border:0;background:none;cursor:pointer;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:5px;font:inherit;color:var(--gr);border-radius:8px;transition:background .15s}
 .mine-cal-day:hover{background:var(--blue-soft)}
 .mine-cal-day:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .mine-cal-wd{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 .mine-cal-num{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 .mine-cal-mark{width:16px;height:3px;border-radius:999px;background:transparent}
+.mine-cal-badge{position:absolute;top:0;right:0;min-width:15px;height:15px;padding:0 3px;border-radius:999px;background:var(--orange);color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1;box-sizing:border-box}
 .mine-cal-day.is-done .mine-cal-num{color:#1f7a3a}
 .mine-cal-day.is-today .mine-cal-mark{background:var(--muted)}
 .mine-cal-day.is-sel .mine-cal-mark{background:var(--orange)}
-.mine-cal-day.is-future{opacity:.35;cursor:default}
-.mine-cal-day.is-future:hover{background:none}
+.mine-cal-day.is-future .mine-cal-wd,.mine-cal-day.is-future .mine-cal-num{opacity:.4}
 .mine-cal-date{font-size:14px;font-weight:700;margin:4px 0 0;color:var(--gr)}
 .mine-cal-detail{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
 .mine-cal-detail li{padding:4px 0;border-bottom:1px solid #f0eeea}
@@ -2415,6 +2415,7 @@ function renderMineCal(){
  const box=$("mineCal");if(!box)return;
  if(!window.PR_SRS||typeof window.PR_SRS.activityLog!=="function"){box.innerHTML="";return}
  const log=window.PR_SRS.activityLog(),streak=window.PR_SRS.activityStreak();
+ const dueCounts=typeof window.PR_SRS.dueCountsByDate==="function"?window.PR_SRS.dueCountsByDate():{};
  const todayStr=new Date().toISOString().slice(0,10);
  const dow=(new Date(todayStr+"T00:00:00Z").getUTCDay()+6)%7; // 0=Montag … 6=Sonntag
  const mondayStr=(()=>{const d=new Date(todayStr+"T00:00:00Z");d.setUTCDate(d.getUTCDate()-dow-mineCalWeekOffset*7);return d.toISOString().slice(0,10)})();
@@ -2428,13 +2429,25 @@ function renderMineCal(){
   if(day===mineCalDay)cls.push("is-sel");
   if(day===todayStr)cls.push("is-today");
   if(isFuture)cls.push("is-future");
-  return `<button type="button" class="${cls.join(" ")}" data-day="${day}" aria-label="${day}"${isFuture?" disabled":""}><span class="mine-cal-wd">${weekdayLabels[i]}</span><span class="mine-cal-num">${+day.slice(8,10)}</span><span class="mine-cal-mark"></span></button>`;
+  const due=day>=todayStr?(dueCounts[day]||0):0;
+  const badge=due?`<span class="mine-cal-badge">${due>9?"9+":due}</span>`:"";
+  return `<button type="button" class="${cls.join(" ")}" data-day="${day}" aria-label="${day}">${badge}<span class="mine-cal-wd">${weekdayLabels[i]}</span><span class="mine-cal-num">${+day.slice(8,10)}</span><span class="mine-cal-mark"></span></button>`;
  }).join("");
  const fmtShort=d=>new Date(d+"T00:00:00").toLocaleDateString("de-DE",{day:"numeric",month:"short"});
  const sameMonth=days[0].slice(0,7)===days[6].slice(0,7);
  const weekLabel=(sameMonth?`${+days[0].slice(8,10)}.–${fmtShort(days[6])}`:`${fmtShort(days[0])} – ${fmtShort(days[6])}`)+(mineCalWeekOffset===0?" · diese Woche":"");
+ /* Für einen zukünftigen Tag gibt es noch kein "geübt" - stattdessen zeigt
+    die Detailzeile, wie viele Karten an GENAU diesem Tag fällig werden
+    (dueCounts), damit "Hausaufgabe für die nächsten Tage" sichtbar ist,
+    nicht nur die Rückschau auf bereits geübte Tage. */
  const picked=log[mineCalDay]||{};
- const detail=Object.keys(picked).length?`<ul class="mine-cal-detail">${Object.entries(picked).map(([label,s])=>`<li>${esc(label)}: ${s.correct}/${s.total} richtig</li>`).join("")}</ul>`:`<p class="mine-cal-empty">An diesem Tag nichts geübt.</p>`;
+ let detail;
+ if(mineCalDay>todayStr){
+  const n=dueCounts[mineCalDay]||0;
+  detail=n?`<p class="mine-cal-empty">${n} Karte${n===1?"":"n"} werden an diesem Tag fällig.</p>`:`<p class="mine-cal-empty">Für diesen Tag ist noch nichts geplant.</p>`;
+ }else{
+  detail=Object.keys(picked).length?`<ul class="mine-cal-detail">${Object.entries(picked).map(([label,s])=>`<li>${esc(label)}: ${s.correct}/${s.total} richtig</li>`).join("")}</ul>`:`<p class="mine-cal-empty">An diesem Tag nichts geübt.</p>`;
+ }
  box.innerHTML=`<p class="mine-cal-streak${streak>0?" is-active":""}">${streak>0?`🔥 ${streak} Tag${streak===1?"":"e"} in Folge`:"Noch keine Serie - heute starten?"}</p>
   <div class="mine-cal-nav">
    <button type="button" class="mine-cal-navbtn" id="mineCalPrev" aria-label="Vorherige Woche">‹</button>
@@ -2444,7 +2457,7 @@ function renderMineCal(){
   <div class="mine-cal-grid">${grid}</div>
   <p class="mine-cal-date">${new Date(mineCalDay+"T00:00:00").toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})}</p>
   ${detail}`;
- box.querySelectorAll(".mine-cal-day:not([disabled])").forEach(b=>b.addEventListener("click",()=>{mineCalDay=b.dataset.day;renderMineCal()}));
+ box.querySelectorAll(".mine-cal-day").forEach(b=>b.addEventListener("click",()=>{mineCalDay=b.dataset.day;renderMineCal()}));
  $("mineCalPrev").addEventListener("click",()=>{mineCalWeekOffset++;mineCalDay=null;renderMineCal()});
  const nextBtn=$("mineCalNext");
  if(mineCalWeekOffset>0)nextBtn.addEventListener("click",()=>{mineCalWeekOffset--;mineCalDay=null;renderMineCal()});
