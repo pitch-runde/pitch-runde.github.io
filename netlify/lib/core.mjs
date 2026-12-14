@@ -217,7 +217,7 @@ export async function generateThemaFragen(anthropicKey, topic, { fetchImpl = fet
   }).catch(() => null);
   if (!r || !r.ok) { const e = new Error("generation_failed"); e.code = "generation_failed"; throw e; }
   const data = await r.json().catch(() => null);
-  const text = data?.content?.[0]?.text;
+  const text = extractText(data);
   if (typeof text !== "string") { const e = new Error("generation_failed"); e.code = "generation_failed"; throw e; }
   let parsed;
   try { parsed = stripToJson(text); } catch { const e = new Error("generation_failed"); e.code = "generation_failed"; throw e; }
@@ -229,6 +229,17 @@ function stripToJson(text) {
   const start = text.indexOf("{"), end = text.lastIndexOf("}");
   if (start === -1 || end === -1 || end < start) throw new Error("no_json");
   return JSON.parse(text.slice(start, end + 1));
+}
+
+/* Claude antwortet manchmal mit einem "thinking"-Block VOR dem eigentlichen
+   Text (content[0].type==="thinking", nicht "text") - content[0].text war
+   darum in jeder generate*-Funktion hier blind falsch (immer undefined,
+   sobald ein Thinking-Block dabei ist). Diese Funktion sucht gezielt den
+   ERSTEN Block mit type:"text", egal an welcher Position er steht. */
+function extractText(data) {
+  const blocks = Array.isArray(data?.content) ? data.content : [];
+  const block = blocks.find((b) => b && b.type === "text" && typeof b.text === "string");
+  return block ? block.text : undefined;
 }
 
 /* Mein Wortschatz: eigene Phrase -> Übersetzung/Korrektur per Claude. Erfindet
@@ -280,7 +291,7 @@ export async function generatePhraseTranslate(anthropicKey, text, { fetchImpl = 
   } catch (err) { fail("fetch_error", err && err.message); }
   if (!r.ok) { const body = await r.text().catch(() => ""); fail("anthropic_http_" + r.status, body); }
   const data = await r.json().catch(() => null);
-  const t = data?.content?.[0]?.text;
+  const t = extractText(data);
   if (typeof t !== "string") fail("no_text", JSON.stringify(data));
   let parsed;
   try { parsed = stripToJson(t); } catch { fail("bad_json", t); }
@@ -327,7 +338,7 @@ export async function generateArgScenario(anthropicKey, question, { fetchImpl = 
   }).catch(() => null);
   if (!r || !r.ok) { const e = new Error("generation_failed"); e.code = "generation_failed"; throw e; }
   const data = await r.json().catch(() => null);
-  const text = data?.content?.[0]?.text;
+  const text = extractText(data);
   if (typeof text !== "string") { const e = new Error("generation_failed"); e.code = "generation_failed"; throw e; }
   let parsed;
   try { parsed = stripToJson(text); } catch { const e = new Error("generation_failed"); e.code = "generation_failed"; throw e; }
@@ -398,7 +409,7 @@ export async function generateArgFeedback(anthropicKey, params, { fetchImpl = fe
   }).catch(() => null);
   if (!r || !r.ok) { const e = new Error("generation_failed"); e.code = "generation_failed"; throw e; }
   const data = await r.json().catch(() => null);
-  const text = data?.content?.[0]?.text;
+  const text = extractText(data);
   if (typeof text !== "string") { const e = new Error("generation_failed"); e.code = "generation_failed"; throw e; }
   let parsed;
   try { parsed = stripToJson(text); } catch { const e = new Error("generation_failed"); e.code = "generation_failed"; throw e; }
