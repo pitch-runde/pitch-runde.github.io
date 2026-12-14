@@ -2432,20 +2432,21 @@ function ownPhraseFormHtml(){
  if(!window.PR_API||!window.PR_SRS||!window.PR_SRS.addOwnPhrase)return"";
  return `<form id="ownPhraseForm" style="display:flex;flex-direction:column;gap:8px;margin:12px 0">
    <input type="text" id="ownPhraseInput" required placeholder="Phrase auf Deutsch oder Russisch …" maxlength="200" style="font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:8px">
+   <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)"><input type="checkbox" id="ownPhraseKnown"> Kenne ich schon – nicht wiederholen</label>
    <button type="submit" class="draw" id="ownPhraseBtn" style="align-self:flex-start">Übersetzen &amp; hinzufügen</button>
    <p class="ddd-meta" id="ownPhraseMsg" hidden></p>
   </form>`;
 }
 function wireOwnPhraseForm(){
  const form=$("ownPhraseForm");if(!form)return;
- const input=$("ownPhraseInput"),btn=$("ownPhraseBtn"),msg=$("ownPhraseMsg");
+ const input=$("ownPhraseInput"),btn=$("ownPhraseBtn"),msg=$("ownPhraseMsg"),known=$("ownPhraseKnown");
  form.addEventListener("submit",async e=>{
   e.preventDefault();
   const text=input.value.trim();if(!text)return;
   btn.disabled=true;const old=btn.textContent;btn.textContent="Wird übersetzt …";msg.hidden=true;
   try{
    const res=await window.PR_API("POST","phrase/translate",null,{text});
-   if(res.ok){wortschatzSort="recent";window.PR_SRS.addOwnPhrase(res.de,res.ru);input.value="";renderWortschatz();return}
+   if(res.ok){wortschatzSort="recent";window.PR_SRS.addOwnPhrase(res.de,res.ru,known&&known.checked);input.value="";renderWortschatz();return}
    msg.hidden=false;msg.textContent=res.reason||"Das war wohl zu vage - versuch eine konkretere Formulierung.";
   }catch(err){
    msg.hidden=false;
@@ -2473,7 +2474,7 @@ async function renderWortschatz(){
   ${addForm}
   <p class="ddd-meta">${rows.length} Wörter/Sätze geübt. Ziel laut Forschung: ~16 Begegnungen für aktive Sprache.</p>
   <div class="thm-dir-switch">${sortBtn("freq","Nach Häufigkeit")}${sortBtn("recent","Zuletzt geübt")}</div>
-  <ul class="mine-cal-detail" style="margin-top:12px">${shown.map(r=>`<li><b>${esc(r.text)}</b> – ${esc(r.meaning)} <span class="ddd-meta">· ${r.seen}× gesehen${r.seen>=16?" ✓":""}</span></li>`).join("")}</ul>
+  <ul class="mine-cal-detail" style="margin-top:12px">${shown.map(r=>`<li><b>${esc(r.text)}</b> – ${esc(r.meaning)} <span class="ddd-meta">· ${r.seen}× gesehen${r.seen>=16?" ✓":""}${r.known?" · nicht in der Wiederholung":""}</span></li>`).join("")}</ul>
   ${rows.length>50?`<p class="ddd-meta" style="margin-top:8px">+${rows.length-50} weitere.</p>`:""}`;
  box.querySelectorAll("[data-sort]").forEach(b=>b.addEventListener("click",()=>{wortschatzSort=b.dataset.sort;renderWortschatz()}));
  wireOwnPhraseForm();

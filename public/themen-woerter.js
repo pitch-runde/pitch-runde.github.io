@@ -442,13 +442,17 @@
  function saveOwnPhrases(list){try{localStorage.setItem(ownKey(),JSON.stringify(list))}catch(_){/* kein localStorage */}}
  /* Zählt sofort als Begegnung UND landet in der normalen SRS-Rotation (Box 0->1,
     morgen fällig) - genau wie sie es beschrieben hat: "eingetippt = schon mal
-    angeschaut", nicht erst nach einer bestandenen Übung. */
- function addOwnPhrase(de,ru){
+    angeschaut", nicht erst nach einer bestandenen Übung.
+    alreadyKnown=true (Checkbox "Kenne ich schon"): bleibt in Mein Wortschatz
+    sichtbar, aber OHNE box/nextDue - dasselbe Prinzip wie "none" bei den
+    Themen-Overrides (siehe loadOverrides oben), nur ohne Tausch-Option, weil
+    es hier keine Reserve-Phrase gibt, die das Wort ersetzen könnte. */
+ function addOwnPhrase(de,ru,alreadyKnown){
   const id="own:"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const list=loadOwnPhrases();
-  list.push({id,de,ru,createdAt:new Date().toISOString()});
+  list.push({id,de,ru,createdAt:new Date().toISOString(),known:!!alreadyKnown});
   saveOwnPhrases(list);
-  srsRecordResult(id,true);
+  if(alreadyKnown)logEncounter(id);else srsRecordResult(id,true);
   return id;
  }
  function todayStr(){return new Date().toISOString().slice(0,10)}
@@ -1314,7 +1318,7 @@
  function resolveSrsId(srsId){
   if(srsId.indexOf("own:")===0){
    const own=loadOwnPhrases().find(p=>p.id===srsId);
-   return own?{text:own.de,meaning:own.ru,topic:"Eigene Wörter"}:null;
+   return own?{text:own.de,meaning:own.ru,topic:"Eigene Wörter",known:!!own.known}:null;
   }
   const parts=srsId.split(":"),topicId=parts[0],dayIdx=+parts[1],slot=parts[2],topic=TOPICS[topicId];
   if(!topic||!topic.days[dayIdx])return null;
