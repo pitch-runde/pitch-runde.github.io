@@ -742,31 +742,47 @@ h1{font-size:34px}
 /* Meine Serie: Karte mit wärmerem Streak-Badge, 7-Spalten-Wochenraster,
    erledigt/ausgewählt/heute klar unterscheidbar (Referenz: Duolingo/GitHub-
    artige Streak-Grids). Logik in renderMineCal() bleibt unverändert. */
-.mine-cal{display:flex;flex-direction:column;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
-.mine-cal-streak{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;margin:0;padding:8px 16px;border-radius:999px;font-size:16px;font-weight:700;background:var(--card);border:1px solid var(--line);color:var(--muted)}
-.mine-cal-streak.is-active{background:var(--peach);border-color:var(--peach-line);color:var(--orange-text)}
+.mine-cal{display:flex;flex-direction:column;gap:12px;background:var(--soft,#f5f6fb);border-radius:16px;padding:20px}
+.mine-cal-streak{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;margin:0;padding:8px 16px;border-radius:999px;font-size:16px;font-weight:700;background:var(--white,#fff);color:var(--muted)}
+.mine-cal-streak.is-active{background:var(--peach);color:var(--orange-text)}
 .mine-cal-nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.mine-cal-navbtn{font:inherit;font-size:18px;line-height:1;color:var(--gr);background:var(--blue-soft);border:0;border-radius:8px;width:30px;height:30px;cursor:pointer}
+.mine-cal-navbtn{font:inherit;font-size:18px;line-height:1;color:var(--gr);background:var(--white,#fff);border:0;border-radius:8px;width:30px;height:30px;cursor:pointer}
 .mine-cal-navbtn:hover{filter:brightness(.95)}
 .mine-cal-navbtn:disabled{opacity:.35;background:transparent;cursor:default}
 .mine-cal-navlabel{font-size:13px;font-weight:700;color:var(--muted)}
 .mine-cal-grid{display:flex;justify-content:space-between;gap:2px}
 .mine-cal-day{position:relative;border:0;background:none;cursor:pointer;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:5px;font:inherit;color:var(--gr);border-radius:8px;transition:background .15s}
-.mine-cal-day:hover{background:var(--blue-soft)}
+.mine-cal-day:hover{background:var(--white,#fff)}
 .mine-cal-day:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .mine-cal-wd{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
-.mine-cal-num{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
-.mine-cal-mark{width:16px;height:3px;border-radius:999px;background:transparent}
-.mine-cal-badge{position:absolute;top:0;right:0;min-width:15px;height:15px;padding:0 3px;border-radius:999px;background:var(--orange);color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1;box-sizing:border-box}
-.mine-cal-day.is-done .mine-cal-num{color:#1f7a3a}
-.mine-cal-day.is-today .mine-cal-mark{background:var(--muted)}
-.mine-cal-day.is-sel .mine-cal-mark{background:var(--orange)}
-.mine-cal-day.is-future .mine-cal-wd,.mine-cal-day.is-future .mine-cal-num{opacity:.4}
+.mine-cal-num{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:999px}
+.mine-cal-day.is-today .mine-cal-num{background:var(--ink);color:#fff}
+.mine-cal-pills{display:flex;flex-direction:column;gap:3px;width:100%;min-height:38px}
+.mine-cal-pill{font-size:10px;font-weight:700;line-height:1.3;border-radius:6px;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mine-cal-pill.is-done{background:#e3f3e8;color:#1f7a3a}
+.mine-cal-pill.is-due{background:var(--peach);color:var(--orange-text)}
+.mine-cal-day.is-sel{background:var(--white,#fff)}
+.mine-cal-day.is-future .mine-cal-wd{opacity:.4}
 .mine-cal-date{font-size:14px;font-weight:700;margin:4px 0 0;color:var(--gr)}
 .mine-cal-detail{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
 .mine-cal-detail li{padding:4px 0;border-bottom:1px solid #f0eeea}
 .mine-cal-detail li:last-child{border-bottom:0}
 .mine-cal-empty{font-size:13px;color:var(--muted);margin:0}
+.mine-cal-viewtoggle{align-self:flex-start;background:none;border:0;color:var(--orange-text);font-size:14px;font-weight:600;padding:4px 0;cursor:pointer}
+.mine-cal-legend{display:flex;gap:16px;font-size:12px;color:var(--muted)}
+.mine-cal-legend-item{display:inline-flex;align-items:center;gap:6px}
+.mine-cal-legend-swatch{width:14px;height:14px;border-radius:4px;display:inline-block}
+.mine-cal-legend-swatch.is-done{background:#e3f3e8}
+.mine-cal-legend-swatch.is-due{background:var(--peach)}
+.mine-cal-cta{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;background:var(--blue,#d6def2);border:0;border-radius:14px;padding:16px;font:inherit;cursor:pointer;transition:filter .15s}
+.mine-cal-cta:hover{filter:brightness(.97)}
+.mine-cal-cta-chev{flex:none;font-size:20px;color:var(--muted)}
+.mine-cal-mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.mine-cal-mday{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:13px;font-weight:600;color:var(--gr)}
+.mine-cal-mday.is-done{background:#e3f3e8;color:#1f7a3a}
+.mine-cal-mday.is-due{background:var(--peach);color:var(--orange-text)}
+.mine-cal-mday.is-today{box-shadow:inset 0 0 0 2px var(--ink)}
+.mine-cal-mwd{font-size:10px;font-weight:700;color:var(--muted);text-align:center}
 .saved{display:grid;gap:12px}
 .saved .item.tap{cursor:pointer;transition:border-color .15s,transform .15s}
 .saved .item.tap:hover{border-color:var(--ink)}
@@ -2417,18 +2433,71 @@ let confirmId=null,llFilter="alle";
    immer die aktuelle Woche; "‹" zählt hoch (weiter zurück), "›" runter bis 0
    (zurück zur Gegenwart) - bewusst kein Limit nach hinten, ihre Aktivitäts-
    Historie wächst unbegrenzt, also auch die Navigation. */
-let mineCalDay=null,mineCalWeekOffset=0;
+let mineCalDay=null,mineCalWeekOffset=0,mineCalMonthView=false;
 /* Alles über den UTC-Datumsstring rechnen, nie über today.getDay() (lokale
    Zeitzone) - sonst können Wochentag-Spalte und Datumsstring je nach
    Tageszeit/Zeitzone um einen Tag auseinanderlaufen (Bug beim ersten Entwurf
    gefunden: Raster fing an einem Montag an, zeigte aber die Zahlen eine
    Spalte zu weit rechts). */
+/* Jeder Tag zeigt bis zu zwei Kacheln statt nur einer Zahl: grün = an dem
+   Tag geübt (Label = Aktivität aus activityLog), pfirsich = an diesem -
+   auch zukünftigen - Tag fällige Wiederholungen. "Heute: X Wiederholungen"
+   darunter nutzt bewusst dueItems() (>=heute fällig, wie bei "Meine
+   Hausaufgabe"), nicht dueCounts[heute] (nur EXAKT heute, würde Rückstände
+   aus Vortagen verschweigen). Monatsansicht ist bewusst nur ein Überblick
+   ohne eigene Klick-Navigation (kein Tag-Button, nur eine Kachel) - sonst
+   müsste man auch für zukünftige Monate eine Wochen-Offset-Logik bauen, die
+   es für "Meine Serie" bisher nicht gibt. */
+function mineCalPills(day,log,dueCounts,todayStr){
+ const pills=[],picked=log[day]||{};
+ Object.keys(picked).slice(0,2).forEach(label=>pills.push({cls:"is-done",text:label}));
+ const due=day>=todayStr?(dueCounts[day]||0):0;
+ if(pills.length<2&&due>0)pills.push({cls:"is-due",text:`${due>9?"9+":due} Wdh.`});
+ return pills.slice(0,2);
+}
+function renderMineCalMonth(log,dueCounts,todayStr){
+ const base=new Date((mineCalDay||todayStr)+"T00:00:00Z"),y=base.getUTCFullYear(),m=base.getUTCMonth();
+ const firstDow=(new Date(Date.UTC(y,m,1)).getUTCDay()+6)%7,daysInMonth=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+ const cells=[];
+ for(let i=0;i<firstDow;i++)cells.push(null);
+ for(let d=1;d<=daysInMonth;d++)cells.push(new Date(Date.UTC(y,m,d)).toISOString().slice(0,10));
+ const monthLabel=base.toLocaleDateString("de-DE",{month:"long",year:"numeric"});
+ const wdHtml=["Mo","Di","Mi","Do","Fr","Sa","So"].map(l=>`<span class="mine-cal-mwd">${l}</span>`).join("");
+ const cellsHtml=cells.map(day=>{
+  if(!day)return `<span></span>`;
+  const due=day>=todayStr?(dueCounts[day]||0):0,done=!!log[day],cls=["mine-cal-mday"];
+  if(done)cls.push("is-done");else if(due)cls.push("is-due");
+  if(day===todayStr)cls.push("is-today");
+  return `<span class="${cls.join(" ")}">${+day.slice(8,10)}</span>`;
+ }).join("");
+ return `<p class="mine-cal-navlabel" style="text-align:center">${esc(monthLabel)}</p>
+  <div class="mine-cal-mgrid">${wdHtml}${cellsHtml}</div>`;
+}
 function renderMineCal(){
  const box=$("mineCal");if(!box)return;
  if(!window.PR_SRS||typeof window.PR_SRS.activityLog!=="function"){box.innerHTML="";return}
  const log=window.PR_SRS.activityLog(),streak=window.PR_SRS.activityStreak();
  const dueCounts=typeof window.PR_SRS.dueCountsByDate==="function"?window.PR_SRS.dueCountsByDate():{};
+ const dueToday=typeof window.PR_SRS.dueItems==="function"?window.PR_SRS.dueItems().length:0;
  const todayStr=new Date().toISOString().slice(0,10);
+ const toggleRow=`<div class="mine-cal-nav">
+   <p class="mine-cal-streak${streak>0?" is-active":""}">${streak>0?`🔥 ${streak} Tag${streak===1?"":"e"} in Folge`:"Noch keine Serie - heute starten?"}</p>
+   <button type="button" class="mine-cal-viewtoggle" id="mineCalViewToggle">${mineCalMonthView?"Woche":"Monat"} ›</button>
+  </div>`;
+ const legend=`<div class="mine-cal-legend">
+   <span class="mine-cal-legend-item"><span class="mine-cal-legend-swatch is-done"></span>erledigt</span>
+   <span class="mine-cal-legend-item"><span class="mine-cal-legend-swatch is-due"></span>zu wiederholen</span>
+  </div>`;
+ const cta=`<button type="button" class="mine-cal-cta" id="mineCalCta">
+   <span class="v-txt"><span class="v-title">Heute: ${dueToday} Wiederholung${dueToday===1?"":"en"}</span><span class="v-src">${dueToday?"Fällige Sätze aus Wörter nach Themen und Argumentieren":"Nichts fällig – schon alles erledigt"}</span></span>
+   <span class="mine-cal-cta-chev">›</span>
+  </button>`;
+ if(mineCalMonthView){
+  box.innerHTML=`${toggleRow}${renderMineCalMonth(log,dueCounts,todayStr)}${legend}${cta}`;
+  $("mineCalViewToggle").addEventListener("click",()=>{mineCalMonthView=false;renderMineCal()});
+  $("mineCalCta").addEventListener("click",()=>{mineCalMonthView=false;mineCalWeekOffset=0;mineCalDay=todayStr;renderMineCal()});
+  return;
+ }
  const dow=(new Date(todayStr+"T00:00:00Z").getUTCDay()+6)%7; // 0=Montag … 6=Sonntag
  const mondayStr=(()=>{const d=new Date(todayStr+"T00:00:00Z");d.setUTCDate(d.getUTCDate()-dow-mineCalWeekOffset*7);return d.toISOString().slice(0,10)})();
  const days=[];
@@ -2437,13 +2506,12 @@ function renderMineCal(){
  const weekdayLabels=["Mo","Di","Mi","Do","Fr","Sa","So"];
  const grid=days.map((day,i)=>{
   const isFuture=day>todayStr,cls=["mine-cal-day"];
-  if(log[day])cls.push("is-done");
   if(day===mineCalDay)cls.push("is-sel");
   if(day===todayStr)cls.push("is-today");
   if(isFuture)cls.push("is-future");
-  const due=day>=todayStr?(dueCounts[day]||0):0;
-  const badge=due?`<span class="mine-cal-badge">${due>9?"9+":due}</span>`:"";
-  return `<button type="button" class="${cls.join(" ")}" data-day="${day}" aria-label="${day}">${badge}<span class="mine-cal-wd">${weekdayLabels[i]}</span><span class="mine-cal-num">${+day.slice(8,10)}</span><span class="mine-cal-mark"></span></button>`;
+  const pills=mineCalPills(day,log,dueCounts,todayStr);
+  const pillsHtml=`<div class="mine-cal-pills">${pills.map(p=>`<span class="mine-cal-pill ${p.cls}">${esc(p.text)}</span>`).join("")}</div>`;
+  return `<button type="button" class="${cls.join(" ")}" data-day="${day}" aria-label="${day}"><span class="mine-cal-wd">${weekdayLabels[i]}</span><span class="mine-cal-num">${+day.slice(8,10)}</span>${pillsHtml}</button>`;
  }).join("");
  const fmtShort=d=>new Date(d+"T00:00:00").toLocaleDateString("de-DE",{day:"numeric",month:"short"});
  const sameMonth=days[0].slice(0,7)===days[6].slice(0,7);
@@ -2456,11 +2524,11 @@ function renderMineCal(){
  let detail;
  if(mineCalDay>todayStr){
   const n=dueCounts[mineCalDay]||0;
-  detail=n?`<p class="mine-cal-empty">${n} Karte${n===1?"":"n"} werden an diesem Tag fällig.</p>`:`<p class="mine-cal-empty">Für diesen Tag ist noch nichts geplant.</p>`;
+  detail=n?`<p class="mine-cal-empty">${n} Karte${n===1?"":"n"} ${n===1?"wird":"werden"} an diesem Tag fällig.</p>`:`<p class="mine-cal-empty">Für diesen Tag ist noch nichts geplant.</p>`;
  }else{
   detail=Object.keys(picked).length?`<ul class="mine-cal-detail">${Object.entries(picked).map(([label,s])=>`<li>${esc(label)}: ${s.correct}/${s.total} richtig</li>`).join("")}</ul>`:`<p class="mine-cal-empty">An diesem Tag nichts geübt.</p>`;
  }
- box.innerHTML=`<p class="mine-cal-streak${streak>0?" is-active":""}">${streak>0?`🔥 ${streak} Tag${streak===1?"":"e"} in Folge`:"Noch keine Serie - heute starten?"}</p>
+ box.innerHTML=`${toggleRow}
   <div class="mine-cal-nav">
    <button type="button" class="mine-cal-navbtn" id="mineCalPrev" aria-label="Vorherige Woche">‹</button>
    <span class="mine-cal-navlabel">${weekLabel}</span>
@@ -2468,8 +2536,12 @@ function renderMineCal(){
   </div>
   <div class="mine-cal-grid">${grid}</div>
   <p class="mine-cal-date">${new Date(mineCalDay+"T00:00:00").toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})}</p>
-  ${detail}`;
+  ${detail}
+  ${legend}
+  ${cta}`;
  box.querySelectorAll(".mine-cal-day").forEach(b=>b.addEventListener("click",()=>{mineCalDay=b.dataset.day;renderMineCal()}));
+ $("mineCalViewToggle").addEventListener("click",()=>{mineCalMonthView=true;renderMineCal()});
+ $("mineCalCta").addEventListener("click",()=>{mineCalWeekOffset=0;mineCalDay=todayStr;renderMineCal()});
  $("mineCalPrev").addEventListener("click",()=>{mineCalWeekOffset++;mineCalDay=null;renderMineCal()});
  const nextBtn=$("mineCalNext");
  if(mineCalWeekOffset>0)nextBtn.addEventListener("click",()=>{mineCalWeekOffset--;mineCalDay=null;renderMineCal()});
