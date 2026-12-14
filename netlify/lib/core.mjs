@@ -283,10 +283,13 @@ Gib:
 - 12 bis 15 zentrale Substantive zum Thema, IMMER mit Artikel (der/die/das).
 - 8 bis 10 zentrale Verben zum Thema, jeweils mit der Perfekt-Form in Klammern, z. B. "drehen (hat gedreht)".
 - 6 bis 8 zentrale Adjektive zum Thema.
-Jeder Eintrag bekommt zusätzlich eine natürliche russische Übersetzung.
+Jeder Eintrag bekommt zusätzlich eine natürliche russische Übersetzung UND eine kurze,
+natürliche Beispiel-Wendung mit genau diesem Wort (max. ca. 6 Wörter) - nie das Wort isoliert
+lassen, immer im Kontext einer echten Wendung zeigen, z. B. zu "der Regisseur" nicht nur das
+Wort, sondern "der Regisseur führt Regie".
 
 Gib GENAU EIN JSON-Objekt zurück - keine Markdown-Codeumzäunung (kein \`\`\`), kein Text davor oder danach:
-{"nouns": [{"de": "der Regisseur", "ru": "режиссёр"}], "verbs": [{"de": "drehen (hat gedreht)", "ru": "снимать (фильм)"}], "adjectives": [{"de": "spannend", "ru": "захватывающий"}]}`;
+{"nouns": [{"de": "der Regisseur", "ru": "режиссёр", "example": "Der Regisseur führt Regie."}], "verbs": [{"de": "drehen (hat gedreht)", "ru": "снимать (фильм)", "example": "Wir drehen eine neue Szene."}], "adjectives": [{"de": "spannend", "ru": "захватывающий", "example": "Der Film ist wirklich spannend."}]}`;
 }
 
 export function validateTopicVocab(obj) {
@@ -296,6 +299,7 @@ export function validateTopicVocab(obj) {
     for (const it of list) {
       if (typeof it?.de !== "string" || !it.de.trim() || it.de.length > 100) throw new Error("invalid_shape");
       if (typeof it?.ru !== "string" || !it.ru.trim() || it.ru.length > 100) throw new Error("invalid_shape");
+      if (typeof it?.example !== "string" || !it.example.trim() || it.example.length > 140) throw new Error("invalid_shape");
     }
   };
   checkList(obj.nouns, 8, 20);

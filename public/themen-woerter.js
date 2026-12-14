@@ -844,8 +844,8 @@
    btn.disabled=true;const old=btn.textContent;btn.textContent="Wird generiert …";result.hidden=true;
    try{
     const res=await window.PR_API("POST","topic/vocab",null,{topic});
-    const all=[...res.nouns,...res.verbs,...res.adjectives];
-    const newDays=chunkArray(all,5).map(group=>group.map(w=>({phrase:w.de,meaning:w.ru,words:[]})));
+    const all=[...res.nouns.map(w=>({...w,type:"noun"})),...res.verbs.map(w=>({...w,type:"verb"})),...res.adjectives.map(w=>({...w,type:"adjective"}))];
+    const newDays=chunkArray(all,5).map(group=>group.map(w=>({phrase:w.de,meaning:w.ru,words:[],example:w.example,type:w.type})));
     const id=customTopicId(topic),data=loadCustomTopics(),existing=data[id];
     const wasNew=!existing;
     data[id]=existing?{...existing,days:existing.days.concat(newDays)}:{id,title:topic,days:newDays};
@@ -930,6 +930,7 @@
     <b>Thema geschafft 🎉</b>
     <p class="ddd-meta">Alle ${total} Redewendungen einmal von vorn erinnern, dann geht's ans Sprechen.</p>
     <button type="button" class="draw" id="thmFinalRecallBtn">Alles erinnern</button>
+    <button type="button" class="thm-choice-secondary" id="thmFreiUebenBtn">Frei üben – alle ${total} gemischt</button>
    </div>`:"";
   const testOffer=(completedDays===0&&!loadPretest(topic)&&!topic.id.startsWith("ct-"))?`
    <div class="thm-word-card thm-test-offer">
@@ -941,6 +942,8 @@
   app().querySelectorAll(".thm-day").forEach(b=>b.addEventListener("click",()=>openDay(+b.dataset.day)));
   const finalBtn=document.getElementById("thmFinalRecallBtn");
   if(finalBtn)finalBtn.addEventListener("click",()=>openFinalRecall());
+  const freiBtn=document.getElementById("thmFreiUebenBtn");
+  if(freiBtn)freiBtn.addEventListener("click",()=>renderFreiUebenListe());
   const testBtn=document.getElementById("thmTopicTestBtn");
   if(testBtn)testBtn.addEventListener("click",()=>renderPretest(topic));
   const closeBtn=document.getElementById("thmTestOfferClose");
@@ -1057,7 +1060,8 @@
  function cardSideHtml(p,isGerman){
   const text=isGerman?p.phrase:p.meaning;
   return `${isGerman?`<button type="button" class="thm-listen thm-flip-listen" id="thmFlipSay" aria-label="Anhören">${ICON_SPEAKER}</button>`:""}
-   <b class="thm-flip-phrase">${esc(text)}</b>`;
+   <b class="thm-flip-phrase">${esc(text)}</b>
+   ${isGerman&&p.example?`<p class="thm-word-example">${esc(p.example)}</p>`:""}`;
  }
  function renderKennenlernen(){
   knIndex=0;knLoggedIndex=-1;
@@ -1123,6 +1127,7 @@
     ${phrases.map(ph=>`<div class="thm-word-card">
       <div class="thm-word-head"><b>${esc(ph.phrase)}</b><button type="button" class="thm-listen" data-say="${esc(ph.phrase)}" aria-label="Anhören">${ICON_SPEAKER}</button></div>
       <span class="thm-word-meaning">${esc(ph.meaning)}</span>
+      ${ph.example?`<p class="thm-word-example">${esc(ph.example)}</p>`:""}
       ${(ph.words||[]).length?`<ul class="thm-chips">${ph.words.map(wordChip).join("")}</ul>`:""}
      </div>`).join("")}
     <button type="button" class="draw" id="thmGoCloze">Weiter zum Text</button>
@@ -1384,6 +1389,175 @@
     ${speakingEndHtml(topic)}
    </div>`;
   wireSpeakingEnd();
+ }
+
+ /* ---------- Frei üben: der gesamte bisherige Wortschatz eines Themas, adaptiv
+    nach SRS-Box statt tagesweise in 5er-Blöcken (ihr Wunsch: nicht wieder "5
+    fallen rein" wie beim normalen Abrufen, sondern über alle Tage gemischt).
+    Aufgabentyp hängt vom Lernstand jedes Wortes ab, nicht am Zufall: Box 0
+    "Neu" -> Multiple-Choice (Erkennen), Box 1 "Lernt gerade" -> Lücke im Satz,
+    Box 2 "Bekannt" -> Hören -> schreiben, Box 3+ "Sicher" -> Abrufen (freie
+    Produktion). Begründung (siehe Chat): Testing-/Generation-Effekt + desirable
+    difficulties - schwerere, produktive Aufgaben erst, wenn das Wort schon
+    sitzt, nicht von Anfang an überfordern. Jede Antwort läuft weiter über
+    srsRecordResult() - kein eigener, paralleler Fortschritt. ---------- */
+ const FREI_UEBEN_STUFEN=["Neu","Lernt gerade","Bekannt","Sicher"];
+ const FREI_UEBEN_STUFE_CLS=["neu","lernt","bekannt","sicher"];
+ const FREI_UEBEN_TYPE_LABELS={mc:"Multiple-choice",cloze:"Lücke im Satz",listen:"Hören → schreiben",recall:"Abrufen"};
+ function freiUebenTypForBox(box){
+  const b=Math.min(3,box||0);
+  return b===0?"mc":b===1?"cloze":b===2?"listen":"recall";
+ }
+ /* Zielwort zum Blanken: zuerst words[0].text (feste Themen mit Wortaufschlüsselung),
+    sonst das letzte Wort ohne Satzzeichen - pragmatische Heuristik statt echtem
+    NLP, reicht für kurze Wendungen/Beispielsätze. */
+ /* Liefert {target,start,end} - start/end sind exakte Indizes im Originaltext,
+    aus den Token-Grenzen von matchAll() selbst, NICHT aus einem zweiten
+    indexOf()-Suchlauf. Ein indexOf() auf das reine Zielwort fand sonst z. B.
+    "da" am Anfang von "Das ...", statt das eigentliche letzte Wort "da." am
+    Satzende - Token-Position ist eindeutig, eine Teilstring-Suche nicht. */
+ function freiUebenBlankTarget(text,words){
+  const clean=(text||"").trim(),stripPunct=s=>s.replace(/^[„“"'.,!?;:]+|[„“"'.,!?;:]+$/g,"");
+  const tokens=[...clean.matchAll(/\S+/g)];
+  if(!tokens.length)return{target:clean,start:0,end:clean.length};
+  let pick=tokens[tokens.length-1];
+  const wantText=(words||[])[0]&&words[0].text;
+  if(wantText){
+   const want=wantText.toLowerCase(),found=tokens.find(t=>stripPunct(t[0]).toLowerCase()===want);
+   if(found)pick=found;
+  }
+  const start=pick.index,target=stripPunct(pick[0]);
+  return{target,start,end:start+target.length};
+ }
+ function allTopicPhrases(topicId){
+  const topic=TOPICS[topicId],out=[];
+  topic.days.forEach((_,dayIdx)=>out.push(...getDayPhrases(topicId,dayIdx)));
+  return out;
+ }
+ function freiUebenWordCard(ph){
+  return `<div class="thm-word-card">
+    <div class="thm-word-head"><b>${esc(ph.phrase)}</b><button type="button" class="thm-listen" data-say="${esc(ph.phrase)}" aria-label="Anhören">${ICON_SPEAKER}</button></div>
+    <span class="thm-word-meaning">${esc(ph.meaning)}</span>
+    ${ph.example?`<p class="thm-word-example">${esc(ph.example)}</p>`:""}
+   </div>`;
+ }
+ function renderFreiUebenListe(){
+  const topic=currentTopic(),all=allTopicPhrases(topic.id),hasTypes=all.some(p=>p.type);
+  const listHtml=hasTypes
+   ?[["noun","Substantive"],["verb","Verben"],["adjective","Adjektive"]].map(([type,label])=>{
+     const items=all.filter(p=>p.type===type);
+     return items.length?`<p class="thm-freiueben-group-label">${label}</p>${items.map(freiUebenWordCard).join("")}`:"";
+    }).join("")
+   :all.map(freiUebenWordCard).join("");
+  app().innerHTML=`<div class="thm-card">
+    <div class="mine-head"><h2 class="mine-sec">${esc(topic.title)}: ${all.length} Wörter kennst du jetzt</h2>
+    <p class="ddd-meta">Das ist dein Grundwortschatz zu diesem Thema. Für freies Sprechen helfen eher 100+ – üb sie jetzt gemischt durcheinander, nicht mehr Tag für Tag.</p></div>
+    ${listHtml}
+    <button type="button" class="draw" id="thmFreiUebenStart">Jetzt frei üben</button>
+   </div>`;
+  app().querySelectorAll("[data-say]").forEach(b=>b.addEventListener("click",()=>speak(b.dataset.say)));
+  document.getElementById("thmFreiUebenStart").addEventListener("click",()=>startFreiUeben(all));
+  setBack(`← ${topic.title}`,()=>renderList());
+ }
+ let freiUebenQueue=[],freiUebenTotal=0,freiUebenCorrect=0,freiUebenAnswered=false;
+ function startFreiUeben(all){
+  freiUebenQueue=shuffleThm(all).slice(0,Math.min(20,all.length));
+  freiUebenTotal=freiUebenQueue.length;freiUebenCorrect=0;
+  paintFreiUeben();
+ }
+ function freiUebenDistractors(correct,pool,n){
+  return shuffleThm(pool.filter(p=>p.phrase!==correct.phrase)).slice(0,n).map(p=>p.phrase);
+ }
+ function paintFreiUeben(){
+  if(!freiUebenQueue.length){finishFreiUeben();return}
+  freiUebenAnswered=false;
+  const topic=currentTopic(),ph=freiUebenQueue[0],done=freiUebenTotal-freiUebenQueue.length;
+  const data=loadSrs(),box=(data[ph.srsId]&&data[ph.srsId].box)||0,stufeIdx=Math.min(3,box),type=freiUebenTypForBox(box);
+  const head=`<div class="mine-head"><h2 class="mine-sec">Frei üben</h2>
+    <p class="ddd-meta">Frage ${done+1} von ${freiUebenTotal}</p></div>
+    <div class="thm-freiueben-meta">
+     <span class="thm-freiueben-stufe thm-freiueben-stufe-${FREI_UEBEN_STUFE_CLS[stufeIdx]}">${FREI_UEBEN_STUFEN[stufeIdx]}</span>
+     <span class="ddd-meta">${FREI_UEBEN_TYPE_LABELS[type]}</span>
+    </div>`;
+  let body;
+  if(type==="mc"){
+   const pool=allTopicPhrases(topic.id),opts=shuffleThm([ph.phrase,...freiUebenDistractors(ph,pool,2)]);
+   body=`<div class="ddd-stage"><span class="ddd-tile" aria-hidden="true">${esc(ph.meaning)}</span></div>
+    <div class="thm-mc-opts" id="thmFreiMc">${opts.map(o=>`<button type="button" class="thm-mc-opt" data-opt="${esc(o)}">${esc(o)}</button>`).join("")}</div>
+    <p class="ddd-meta" id="thmFreiHint" role="status"></p>`;
+  }else if(type==="cloze"){
+   const source=ph.example||ph.phrase,blank=freiUebenBlankTarget(source,ph.words);
+   const pre=source.slice(0,blank.start),post=source.slice(blank.end);
+   body=`<p class="ddd-meta">${esc(ph.meaning)}</p>
+    <p class="thm-cloze-text">${esc(pre)}<input type="text" class="thm-cloze-input" id="thmFreiClozeInput" data-answer="${esc(blank.target)}" autocomplete="off" autocapitalize="none" spellcheck="false" size="${Math.max(4,blank.target.length)}">${esc(post)}</p>
+    <button type="button" class="draw" id="thmFreiClozeCheck">Prüfen</button>
+    <p class="ddd-meta" id="thmFreiHint" role="status"></p>`;
+  }else if(type==="listen"){
+   body=`<div style="display:flex;justify-content:center;margin-bottom:12px"><button type="button" class="thm-listen" id="thmFreiPlay" aria-label="Anhören" style="width:56px;height:56px;border-radius:50%">${ICON_SPEAKER}</button></div>
+    <p class="ddd-meta">Hinweis: ${esc(ph.meaning)}</p>
+    <form class="ddd-recall-row" id="thmFreiListenForm">
+     <label for="thmFreiListenInput" class="sr">Was hast du gehört?</label>
+     <input id="thmFreiListenInput" type="text" lang="de" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="140" placeholder="Was hast du gehört?">
+     <button type="submit" class="draw">Prüfen</button>
+    </form>
+    <p class="ddd-meta" id="thmFreiHint" role="status"></p>`;
+  }else{
+   body=`<div class="ddd-stage"><span class="ddd-tile" aria-hidden="true">${esc(ph.meaning)}</span></div>
+    <div class="ddd-recall">
+     <form class="ddd-recall-row" id="thmFreiRecallForm">
+      <label for="thmFreiRecallInput" class="sr">Deutscher Satz</label>
+      <input id="thmFreiRecallInput" type="text" lang="de" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="140" placeholder="z. B. Wo ist …?">
+      <button type="submit" class="draw">Prüfen</button>
+     </form>
+     ${speechSupported()?'<button type="button" class="ddd-mic" id="thmFreiMic" aria-pressed="false">🎤 Sprechen</button>':""}
+     <p class="ddd-meta" id="thmFreiHint" role="status"></p>
+    </div>`;
+  }
+  app().innerHTML=`<div class="thm-card">${head}${body}</div>`;
+  wireFreiUebenAnswer(type,ph);
+  setBack(`← ${topic.title}`,()=>renderList());
+ }
+ function freiUebenNext(ok,ph){
+  if(freiUebenAnswered)return;
+  freiUebenAnswered=true;
+  thmStopMic();
+  srsRecordResult(ph.srsId,ok);
+  if(ok)freiUebenCorrect++;
+  document.querySelectorAll(".thm-card button,.thm-card input").forEach(el=>el.disabled=true);
+  freiUebenQueue.shift();
+  const nextLabel=freiUebenQueue.length?"Nächste Frage":"Fertig";
+  document.getElementById("thmFreiHint").insertAdjacentHTML("afterend",`<p class="qz-fb">${ok?"<b>Richtig!</b>":"<b>Das war:</b>"} ${esc(ph.phrase)} – ${esc(ph.meaning)}</p><button type="button" class="qz-next" id="thmFreiNext">${nextLabel}</button>`);
+  document.getElementById("thmFreiNext").addEventListener("click",()=>paintFreiUeben());
+ }
+ function wireFreiUebenAnswer(type,ph){
+  if(type==="mc"){
+   document.getElementById("thmFreiMc").querySelectorAll("[data-opt]").forEach(b=>b.addEventListener("click",()=>freiUebenNext(b.dataset.opt===ph.phrase,ph)));
+  }else if(type==="cloze"){
+   const input=document.getElementById("thmFreiClozeInput");
+   document.getElementById("thmFreiClozeCheck").addEventListener("click",()=>freiUebenNext(normalizePhrase(input.value)===normalizePhrase(input.dataset.answer),ph));
+   input.focus();
+  }else if(type==="listen"){
+   const playSrc=ph.example||ph.phrase;
+   document.getElementById("thmFreiPlay").addEventListener("click",()=>speak(playSrc));
+   const form=document.getElementById("thmFreiListenForm"),input=document.getElementById("thmFreiListenInput");
+   form.addEventListener("submit",e=>{e.preventDefault();freiUebenNext(abrufenMatches(input.value,playSrc),ph)});
+   input.focus();
+  }else{
+   const form=document.getElementById("thmFreiRecallForm"),input=document.getElementById("thmFreiRecallInput"),mic=document.getElementById("thmFreiMic"),hint=document.getElementById("thmFreiHint");
+   form.addEventListener("submit",e=>{e.preventDefault();freiUebenNext(abrufenMatches(input.value,ph.phrase),ph)});
+   if(mic)mic.addEventListener("click",()=>thmToggleMic(mic,input,hint,text=>freiUebenNext(abrufenMatches(text,ph.phrase),ph)));
+   input.focus();
+  }
+ }
+ function finishFreiUeben(){
+  const topic=currentTopic();
+  app().innerHTML=`<div class="thm-card">
+    <div class="mine-head"><h2 class="mine-sec">Frei üben: ${esc(topic.title)}</h2></div>
+    <p class="qz-fb"><b>${freiUebenCorrect} von ${freiUebenTotal} richtig.</b></p>
+    <button type="button" class="draw" id="thmFreiDone">Zurück zum Thema</button>
+   </div>`;
+  document.getElementById("thmFreiDone").addEventListener("click",()=>renderList());
+  setBack(`← ${topic.title}`,()=>renderList());
  }
 
  /* Löst eine srsId einer Phrase (nicht "ddd:..." - das liest die Wortschatz-
