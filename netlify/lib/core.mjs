@@ -269,18 +269,22 @@ export function validatePhraseTranslate(obj) {
 
 export async function generatePhraseTranslate(anthropicKey, text, { fetchImpl = fetch } = {}) {
   if (!anthropicKey) { const e = new Error("not_configured"); e.code = "not_configured"; throw e; }
-  const r = await fetchImpl("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-api-key": anthropicKey, "anthropic-version": "2023-06-01" },
-    body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 250, messages: [{ role: "user", content: buildPhraseTranslatePrompt(text) }] }),
-  }).catch(() => null);
-  if (!r || !r.ok) { const e = new Error("generation_failed"); e.code = "generation_failed"; throw e; }
+  function fail(stage, detail) { const e = new Error("generation_failed"); e.code = "generation_failed"; e.stage = stage; e.detail = String(detail || "").slice(0, 400); throw e; }
+  let r;
+  try {
+    r = await fetchImpl("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-api-key": anthropicKey, "anthropic-version": "2023-06-01" },
+      body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 300, messages: [{ role: "user", content: buildPhraseTranslatePrompt(text) }] }),
+    });
+  } catch (err) { fail("fetch_error", err && err.message); }
+  if (!r.ok) { const body = await r.text().catch(() => ""); fail("anthropic_http_" + r.status, body); }
   const data = await r.json().catch(() => null);
   const t = data?.content?.[0]?.text;
-  if (typeof t !== "string") { const e = new Error("generation_failed"); e.code = "generation_failed"; throw e; }
+  if (typeof t !== "string") fail("no_text", JSON.stringify(data));
   let parsed;
-  try { parsed = stripToJson(t); } catch { const e = new Error("generation_failed"); e.code = "generation_failed"; throw e; }
-  try { validatePhraseTranslate(parsed); } catch { const e = new Error("generation_failed"); e.code = "generation_failed"; throw e; }
+  try { parsed = stripToJson(t); } catch { fail("bad_json", t); }
+  try { validatePhraseTranslate(parsed); } catch { fail("invalid_shape", JSON.stringify(parsed)); }
   return parsed;
 }
 
@@ -599,8 +603,10 @@ export function makeApi({ store, botToken, adminIds = [], botLink = "", groupCha
       try {
         const result = await generatePhraseTranslate(anthropicKey, text);
         return json(result.ok ? { ok: true, de: result.de, ru: result.ru } : { ok: false, reason: result.reason });
-      } catch {
-        return json({ error: "generation_failed" }, 502);
+      } catch (e) {
+        // Stage/Detail nur zur Fehlersuche (nur Admin erreicht diese Route) -
+        // sobald der echte Fehler gefunden ist, wieder auf { error } kürzen.
+        return json({ error: "generation_failed", stage: e.stage || "unknown", detail: e.detail || "" }, 502);
       }
     }
 

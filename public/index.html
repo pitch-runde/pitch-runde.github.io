@@ -16,7 +16,7 @@
   var u=new URL("/api/"+route,location.origin);for(var k in (params||{}))u.searchParams.set(k,params[k]);
   var r=await fetch(u,{method:method,headers:H,body:body?JSON.stringify(body):undefined});
   if(r.status===401&&!init){try{if(login)localStorage.removeItem("pr_tglogin");else if(emailSession)localStorage.removeItem("pr_email_session")}catch(_){}}
-  if(!r.ok){var e=new Error("db "+r.status);e.code=r.status===409?"conflict":r.status===403||r.status===400?"invalid_argument":r.status===401?"unauthenticated":"unavailable";e.status=r.status;throw e}
+  if(!r.ok){var e=new Error("db "+r.status);e.code=r.status===409?"conflict":r.status===403||r.status===400?"invalid_argument":r.status===401?"unauthenticated":"unavailable";e.status=r.status;try{e.body=await r.json()}catch(_){e.body=null}throw e}
   return r.json();
  }
  window.PR_API=api;
@@ -2546,7 +2546,7 @@ function wireOwnPhraseForm(){
    msg.hidden=false;msg.textContent=res.reason||"Das war wohl zu vage - versuch eine konkretere Formulierung.";
   }catch(err){
    msg.hidden=false;
-   msg.textContent=err&&err.status===503?"Übersetzen ist noch nicht eingerichtet (kein API-Key).":err&&err.status===400?"Bitte erst einen Text eingeben.":err&&err.status===403?"Nur für Admin - bist du gerade über dein Telegram-Konto eingeloggt?":err&&err.status===502?"Die KI-Antwort war ungültig. Versuch's nochmal oder mit einer anderen Formulierung.":`Das hat nicht geklappt (${err&&err.status||"?"}). Versuch's gleich noch mal.`;
+   msg.textContent=err&&err.status===503?"Übersetzen ist noch nicht eingerichtet (kein API-Key).":err&&err.status===400?"Bitte erst einen Text eingeben.":err&&err.status===403?"Nur für Admin - bist du gerade über dein Telegram-Konto eingeloggt?":err&&err.status===502?`Fehlgeschlagen bei: ${(err.body&&err.body.stage)||"?"}${err.body&&err.body.detail?" – "+err.body.detail:""}`:`Das hat nicht geklappt (${err&&err.status||"?"}). Versuch's gleich noch mal.`;
   }
   btn.disabled=false;btn.textContent=old;
  });
