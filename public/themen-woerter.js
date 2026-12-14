@@ -545,21 +545,20 @@
     Portion; die am längsten überfälligen Karten zuerst (nach nextDue
     sortiert), der Rest bleibt einfach bis morgen liegen. */
  const HAUSAUFGABE_MAX=20;
- function srsDueItems(){
-  const today=todayStr(),data=loadSrs(),items=[];
+ /* Alle bekannten srsIds+Anzeigetext über alle Quellen hinweg - geteilt
+    zwischen srsDueItems() (was ist HEUTE fällig) und srsDueCountsByDate()
+    (was ist an KOMMENDEN Tagen fällig), damit beide garantiert dieselbe
+    Quellenliste sehen (Regel 1, DESIGN-NOTES.md) und nicht auseinanderlaufen -
+    exakt dieselbe Aufzählung, die vorher nur in srsDueItems() selbst stand. */
+ function allSrsEntries(){
+  const out=[];
   TOPIC_ORDER.forEach(topicId=>{
    TOPICS[topicId].days.forEach((_,dayIdx)=>{
-    getDayPhrases(topicId,dayIdx).forEach(ph=>{
-     const rec=data[ph.srsId];
-     if(rec&&rec.nextDue&&rec.nextDue<=today)items.push({phrase:ph,srsId:ph.srsId,attempts:0});
-    });
+    getDayPhrases(topicId,dayIdx).forEach(ph=>out.push({srsId:ph.srsId,phrase:ph}));
    });
   });
   if(typeof DDD_WORDS!=="undefined"){
-   DDD_WORDS.forEach(([word,article,meaning])=>{
-    const srsId=`ddd:${word}`,rec=data[srsId];
-    if(rec&&rec.nextDue&&rec.nextDue<=today)items.push({phrase:{phrase:`${article} ${word}`,meaning},srsId,attempts:0});
-   });
+   DDD_WORDS.forEach(([word,article,meaning])=>out.push({srsId:`ddd:${word}`,phrase:{phrase:`${article} ${word}`,meaning}}));
   }
   /* Regel 1 (Lernsystem-Regelwerk) gilt genauso für "Argumentieren"
      (ueben-argumentieren.js): window.PR_ARG.allScenarios() liefert sowohl die
@@ -568,22 +567,33 @@
      freigegebene eigene Szenarien hier genau wie in ueben-argumentieren.js
      selbst. */
   if(window.PR_ARG&&typeof window.PR_ARG.allScenarios==="function"){
-   window.PR_ARG.allScenarios().forEach(sc=>{
-    (sc.neuePhrasen||[]).forEach(p=>{
-     const rec=data[p.id];
-     if(rec&&rec.nextDue&&rec.nextDue<=today)items.push({phrase:{phrase:p.de,meaning:p.ru},srsId:p.id,attempts:0});
-    });
-   });
+   window.PR_ARG.allScenarios().forEach(sc=>(sc.neuePhrasen||[]).forEach(p=>out.push({srsId:p.id,phrase:{phrase:p.de,meaning:p.ru}})));
   }
-  loadOwnPhrases().forEach(p=>{
-   const rec=data[p.id];
-   if(rec&&rec.nextDue&&rec.nextDue<=today)items.push({phrase:{phrase:p.de,meaning:p.ru},srsId:p.id,attempts:0});
-  });
+  loadOwnPhrases().forEach(p=>out.push({srsId:p.id,phrase:{phrase:p.de,meaning:p.ru}}));
+  return out;
+ }
+ function srsDueItems(){
+  const today=todayStr(),data=loadSrs();
+  const items=allSrsEntries().map(e=>{
+   const rec=data[e.srsId];
+   return rec&&rec.nextDue&&rec.nextDue<=today?{phrase:e.phrase,srsId:e.srsId,attempts:0}:null;
+  }).filter(Boolean);
   items.sort((a,b)=>{
    const da=(data[a.srsId]&&data[a.srsId].nextDue)||"",db=(data[b.srsId]&&data[b.srsId].nextDue)||"";
    return da<db?-1:da>db?1:0;
   });
   return items.slice(0,HAUSAUFGABE_MAX);
+ }
+ /* Für den Wochenkalender (Meine Serie): wie viele Karten sind an einem
+    bestimmten - auch zukünftigen - Tag fällig. Bewusst OHNE HAUSAUFGABE_MAX-
+    Deckel, sonst würde die Vorschau an vollen Tagen unehrlich niedrig wirken. */
+ function srsDueCountsByDate(){
+  const data=loadSrs(),counts={};
+  allSrsEntries().forEach(e=>{
+   const rec=data[e.srsId];
+   if(rec&&rec.nextDue)counts[rec.nextDue]=(counts[rec.nextDue]||0)+1;
+  });
+  return counts;
  }
 
  /* ---------- "Schon bekannt?": pro Tag kann jede Haupt-Phrase gegen eine

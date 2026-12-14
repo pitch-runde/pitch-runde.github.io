@@ -897,9 +897,9 @@ h1{font-size:34px}
 /* Schritt-Tabs (Test) */
 .steptabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:8px;padding:4px;margin-bottom:4px}
 .steptabs::-webkit-scrollbar{display:none}
-.steptabs button{flex:1 0 auto;background:transparent;border:0;border-radius:6px;padding:8px 12px;min-height:40px;font-size:14px;font-weight:500;color:var(--gr);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.steptabs button{flex:1 0 auto;background:transparent;border:1.5px solid var(--outline-blue);border-radius:6px;padding:8px 12px;min-height:40px;font-size:14px;font-weight:500;color:var(--gr);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 .steptabs button .n{font-size:11px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
-.steptabs button[aria-selected="true"]{background:var(--ink);color:var(--card)}
+.steptabs button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:var(--card)}
 .steptabs button[aria-selected="true"] .n{color:var(--blue-line)}
 .panel.blue .steptabs{background:rgba(255,255,255,.55);border-color:rgba(34,46,102,.12)}
 body:not(.pdf-mode) .off{display:none!important}
@@ -974,11 +974,8 @@ body:not(.pdf-mode) .off{display:none!important}
 #card .say .mark[aria-pressed="true"]{background:var(--ink);border-color:var(--ink)}
 #card.t-new .panel.blue .sosagt del{text-decoration-color:var(--orange)}
 
-/* Mein Bereich: zwei gleich große Haupt-Tabs, volle Breite statt der sonst
-   üblichen schmalen Pille (siehe .steptabs.stepper direkt darunter für das
-   gleiche Muster bei einem anderen Modifier). */
-.steptabs.mine-tabs{align-self:stretch;width:auto}
-.steptabs.mine-tabs button{flex:1 1 0;justify-content:center}
+/* Mein Bereich: Tabs NICHT mehr auf volle Breite gestreckt (Regel,
+   2026-12-14) - normale schmale Pille wie überall sonst bei .steptabs. */
 .mine-pane{display:flex;flex-direction:column;gap:28px}
 
 /* Test: Stepper im Plan */
@@ -1171,7 +1168,7 @@ html body #viewMine .mt-ort .pin{width:16px;height:16px}
 .ru-body ol,.ru-body ul{margin:0;padding-left:20px;display:grid;gap:4px}
 .ru-body a{color:var(--orange-text);font-weight:600}
 .ru-fb{display:grid;gap:8px;margin-top:10px}
-.ru-fb textarea{font:inherit;font-size:var(--t-md);color:var(--gr);border:1px solid #ece7de;border-radius:10px;padding:10px 12px;background:#fff;resize:vertical;min-height:80px}
+.ru-fb textarea{font:inherit;font-size:var(--t-md);color:var(--gr);border:1.5px solid var(--outline-blue);border-radius:10px;padding:10px 12px;background:#fff;resize:vertical;min-height:80px}
 .ru-fb .save{justify-self:start}
 .ru-fb-note{margin:0;color:var(--muted)}
 .ru-body ol{list-style:decimal}.ru-body ul{list-style:disc}.ru-body li{display:list-item}.ru-body li::marker{color:var(--orange-text)}
@@ -1187,7 +1184,7 @@ html body #viewMine .mt-ort .pin{width:16px;height:16px}
 .tr-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px;align-items:end}
 .tr-form label{display:flex;flex-direction:column;gap:6px;font-size:var(--t-sm);font-weight:600;color:var(--gr)}
 .tr-form label.wide{grid-column:span 2}
-.tr-form input{font:inherit;font-size:var(--t-md);font-weight:400;color:var(--gr);border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;min-width:0}
+.tr-form input{font:inherit;font-size:var(--t-md);font-weight:400;color:var(--gr);border:1.5px solid var(--outline-blue);border-radius:10px;padding:10px 12px;background:#fff;min-width:0}
 .tr-form .save{justify-self:start}
 @media (max-width:560px){
  .tr-item{grid-template-columns:auto minmax(0,1fr);padding:16px}
@@ -1214,7 +1211,7 @@ html body #viewMine .mt-ort .pin{width:16px;height:16px}
 .tr-kick{font:inherit;font-size:var(--t-sm);color:var(--muted);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
 .tr-kick:hover{color:#b3261e}
 .tr-thema{display:flex;flex-direction:column;gap:6px;margin-top:14px;font-size:var(--t-sm);font-weight:600;color:var(--gr);max-width:420px}
-.tr-thema select{font:inherit;font-size:var(--t-md);font-weight:400;color:var(--gr);border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;max-width:100%}
+.tr-thema select{font:inherit;font-size:var(--t-md);font-weight:400;color:var(--gr);border:1.5px solid var(--outline-blue);border-radius:10px;padding:10px 12px;background:#fff;max-width:100%}
 .tr-mod{display:flex;gap:14px}
 .tr-fbtn{display:flex;align-items:center;gap:16px}
 
@@ -1233,7 +1230,7 @@ html body .draw-sec.has-find{display:grid;grid-template-columns:minmax(0,1fr) mi
 .find-body{display:flex;flex-direction:column;gap:14px;min-width:0;padding-left:36px;border-left:1px solid var(--line)}
 .find-in{position:relative}
 .find-in svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round}
-.find-in input{width:100%;box-sizing:border-box;font:inherit;font-size:var(--t-md);color:var(--gr);border:1px solid var(--line);border-radius:10px;padding:11px 14px 11px 42px;background:#fff}
+.find-in input{width:100%;box-sizing:border-box;font:inherit;font-size:var(--t-md);color:var(--gr);border:1.5px solid var(--outline-blue);border-radius:10px;padding:11px 14px 11px 42px;background:#fff}
 .find-in input:focus{outline:2px solid var(--gr);outline-offset:1px}
 .find-res{list-style:none;margin:0;padding:0;display:grid;gap:0}
 .find-res li button{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;background:none;border:0;border-bottom:1px solid #f0eeea;padding:12px 2px;cursor:pointer;font:inherit;color:var(--gr)}
@@ -1375,10 +1372,12 @@ html body .tr-who li.me{background:var(--peach);margin:0 -10px;padding:10px;bord
 @media (max-width:560px){.savebar .sb-acts{width:100%;display:grid;grid-template-columns:1fr auto auto;gap:8px}.savebar.is-saved .sb-acts{grid-template-columns:1fr auto}}
 
 /* ---------- Weicher Look: viel Weiß, Flächen statt Rahmen, ein heller Akzent ---------- */
-:root{--paper:#fff;--white:#fff;--card:#fff;--orange:#e8711a;--orange-btn:#e8711a;--orange-text:#a64b0a;--on-orange:#2b1300;--peach:#fcebdc;--soft:#f5f6fb;--soft-2:#eceef7;--line:transparent;--blue-line:transparent;--peach-line:transparent}
+:root{--paper:#fff;--white:#fff;--card:#fff;--orange:#e8711a;--orange-btn:#e8711a;--orange-text:#a64b0a;--on-orange:#2b1300;--peach:#fcebdc;--soft:#f5f6fb;--soft-2:#eceef7;--line:transparent;--blue-line:transparent;--peach-line:transparent;--outline-blue:#2f6fb0}
 body{background:#fff}
-/* Keine Rahmen und Trennlinien mehr */
-html body :is(#nsOpen,#findQ,#clubQ,#mineQ,.find-res,.ru-help,.draw-sec,.filter-btn,.filter-pop,.chip,.save,.dw-go,.video,.panel,.steptabs,.steptabs button,.tl-dot,.mark,.kon-row,.savebar,.sb-pdf,.pdf-btn,.mt-box,.empty,.ll,.fc-card,.status,.tr-item,.tr-who,.tr-who li,.item,.item-del,.qz-opts button,.tr-form input,.ru-fb textarea,#noteField,#card li,.ll li,.navbar){border:0!important}
+/* Keine Rahmen und Trennlinien mehr - AUSSER Tabs und Eingabefelder (Regel,
+   2026-12-14): die verschmelzen sonst unsichtbar mit dem Hintergrund, siehe
+   .steptabs button/input/textarea/select weiter unten mit --outline-blue. */
+html body :is(#nsOpen,#findQ,#clubQ,#mineQ,.find-res,.ru-help,.draw-sec,.filter-btn,.filter-pop,.chip,.save,.dw-go,.video,.panel,.tl-dot,.mark,.kon-row,.savebar,.sb-pdf,.pdf-btn,.mt-box,.empty,.ll,.fc-card,.status,.tr-item,.tr-who,.tr-who li,.item,.item-del,.qz-opts button,#card li,.ll li,.navbar){border:0!important}
 html body .navbar .tab{border-top:0;border-left:0;border-right:0}
 html body .navbar .tab[aria-pressed="true"]{border-bottom-color:var(--orange)}
 /* Flächen statt Rahmen */
@@ -2470,7 +2469,7 @@ let wortschatzSort="freq";
 function ownPhraseFormHtml(){
  if(!window.PR_API||!window.PR_SRS||!window.PR_SRS.addOwnPhrase)return"";
  return `<form id="ownPhraseForm" style="display:flex;flex-direction:column;gap:8px;margin:12px 0">
-   <input type="text" id="ownPhraseInput" required placeholder="Phrase auf Deutsch oder Russisch …" maxlength="200" style="font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:8px">
+   <input type="text" id="ownPhraseInput" required placeholder="Phrase auf Deutsch oder Russisch …" maxlength="200" style="font:inherit;font-size:14px;padding:10px 12px;border:1.5px solid var(--outline-blue);border-radius:8px">
    <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)"><input type="checkbox" id="ownPhraseKnown"> Kenne ich schon – nicht wiederholen</label>
    <button type="submit" class="draw" id="ownPhraseBtn" style="align-self:flex-start">Übersetzen &amp; hinzufügen</button>
    <p class="ddd-meta" id="ownPhraseMsg" hidden></p>
@@ -2529,7 +2528,7 @@ function renderLinkEmail(){
    <p><b>E-Mail verknüpfen</b></p>
    <p class="ddd-meta">Dann kannst du dich auch am Desktop per Link einloggen, mit demselben Konto wie hier - deine Treffen und Themen bleiben erhalten.</p>
    <form id="linkEmailForm" style="display:flex;flex-direction:column;gap:8px;width:100%">
-     <input type="email" id="linkEmailInput" required placeholder="deine@email.de" style="font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:8px">
+     <input type="email" id="linkEmailInput" required placeholder="deine@email.de" style="font:inherit;font-size:14px;padding:10px 12px;border:1.5px solid var(--outline-blue);border-radius:8px">
      <button type="submit" class="draw" id="linkEmailBtn" style="align-self:flex-start">Link senden</button>
      <p class="ddd-meta" id="linkEmailMsg" hidden></p>
    </form>
@@ -3343,7 +3342,7 @@ paintWhere();paintAll();
   });
  }
  function ui(name){
-  var css=document.createElement("style");css.textContent=".pr-login{margin:4px 0 8px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--card);display:flex;flex-direction:column;gap:10px}.pr-login p{margin:0;font-size:var(--t-sm,13px);color:var(--muted)}.pr-login b{color:var(--gr);font-size:var(--t-md,15px)}.pr-out{font:inherit;font-size:13px;color:var(--muted);background:none;border:0;text-decoration:underline;cursor:pointer;padding:0;align-self:flex-start}.pr-mail-divider{font-size:var(--t-sm,13px);color:var(--muted);margin:2px 0}.pr-mail-form{display:flex;flex-direction:column;gap:8px}.pr-mail-input{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:8px}.pr-mail-btn{font:inherit;font-size:14px;font-weight:600;padding:10px 14px;border-radius:8px;border:0;background:var(--ink);color:#fff;cursor:pointer;align-self:flex-start}.pr-mail-btn:disabled{opacity:.6;cursor:default}.pr-mail-msg{margin:0;font-size:var(--t-sm,13px);color:var(--muted)}";document.head.appendChild(css);
+  var css=document.createElement("style");css.textContent=".pr-login{margin:4px 0 8px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--card);display:flex;flex-direction:column;gap:10px}.pr-login p{margin:0;font-size:var(--t-sm,13px);color:var(--muted)}.pr-login b{color:var(--gr);font-size:var(--t-md,15px)}.pr-out{font:inherit;font-size:13px;color:var(--muted);background:none;border:0;text-decoration:underline;cursor:pointer;padding:0;align-self:flex-start}.pr-mail-divider{font-size:var(--t-sm,13px);color:var(--muted);margin:2px 0}.pr-mail-form{display:flex;flex-direction:column;gap:8px}.pr-mail-input{font:inherit;font-size:14px;padding:10px 12px;border:1.5px solid var(--outline-blue);border-radius:8px}.pr-mail-btn{font:inherit;font-size:14px;font-weight:600;padding:10px 14px;border-radius:8px;border:0;background:var(--ink);color:#fff;cursor:pointer;align-self:flex-start}.pr-mail-btn:disabled{opacity:.6;cursor:default}.pr-mail-msg{margin:0;font-size:var(--t-sm,13px);color:var(--muted)}";document.head.appendChild(css);
   if(window.PR_WEB_LOGIN||window.PR_EMAIL_LOGIN){
    var w=document.getElementById("where");if(w){var b=document.createElement("button");b.className="pr-out";b.type="button";b.textContent="Ausloggen";b.onclick=function(){try{localStorage.removeItem("pr_tglogin");localStorage.removeItem("pr_email_session")}catch(e){}location.reload()};w.parentNode.insertBefore(b,w.nextSibling)}
    return}
