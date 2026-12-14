@@ -1064,6 +1064,7 @@ button.nav-brand{background:none;border:0;padding:16px 0;cursor:pointer;font-fam
 .tl-q li::before{content:"?";position:absolute;left:0;font-weight:700;color:var(--orange-text)}
 #tabClub[hidden],#viewClub[hidden]{display:none!important}
 #tabUeben[hidden],#viewUeben[hidden]{display:none!important}
+#tabWortschatz[hidden],#viewWortschatz[hidden]{display:none!important}
 #uebenMineHead[hidden]{display:none!important}
 
 /* Akkordeon */
@@ -1434,6 +1435,7 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
     <button type="button" class="tab" id="tabUeben" aria-pressed="false" hidden><span class="lg">Üben</span><span class="sm">Üben</span></button>
     <button type="button" class="tab" id="tabTreffen" aria-pressed="false"><span class="lg">Treffen</span><span class="sm">Treffen</span></button>
     <button type="button" class="tab" id="tabFaq" aria-pressed="false"><span class="lg">FAQ</span><span class="sm">FAQ</span></button>
+    <button type="button" class="tab" id="tabWortschatz" aria-pressed="false" hidden><span class="lg">Mein Wörterbuch</span><span class="sm">Wörterbuch</span></button>
     <button type="button" class="tab" id="tabMine" aria-pressed="false"><img class="ava" id="ava" alt="" hidden><span class="lg">Mein Bereich</span><span class="sm">Mein Bereich</span><span class="count" id="count">0</span></button>
   </nav>
 
@@ -2017,7 +2019,9 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
       <h2 class="mine-sec">Meine Serie</h2>
       <div class="mine-cal" id="mineCal"></div>
 
-      <div id="mineWortschatz" hidden></div>
+      <div id="mineOverview"></div>
+
+      <div id="mineNotesBox"></div>
 
       <div id="mineLinkEmail"></div>
 
@@ -2026,6 +2030,14 @@ html body .lang-btn[aria-pressed="true"]{background:var(--ink);color:#fff}
         <div class="ru-body" id="mineDebug"></div>
       </details>
     </section>
+  </section>
+
+  <section id="viewWortschatz" class="view wortschatz" hidden aria-labelledby="wortschatzH">
+    <div class="mine-head">
+      <h1 id="wortschatzH">Mein Wörterbuch</h1>
+      <p class="mine-lead">Jede Phrase, die du schon geübt hast oder selbst hinzugefügt hast.</p>
+    </div>
+    <div id="mineWortschatz" hidden></div>
   </section>
 
   <div class="tr-pop-wrap" id="trPop" hidden role="dialog" aria-modal="true" aria-labelledby="trPopTitle">
@@ -2474,6 +2486,39 @@ function resolveVocabEntry(srsId){
  }
  return window.PR_SRS&&window.PR_SRS.resolveSrsId?window.PR_SRS.resolveSrsId(srsId):null;
 }
+/* Übersicht (Fortschritt): kein Tag, sondern ALLE Tage zusammen pro Bereich -
+   "in welchen Abschnitten war ich überhaupt", nicht nur "was habe ich heute
+   gemacht" (das zeigt schon der Kalender darüber). Dieselbe Aktivitäts-
+   Quelle wie der Kalender (loadActivity ist in diesem Fall über
+   window.PR_SRS.activityLog zugänglich), nur über alle Tage aufsummiert. */
+function renderOverview(){
+ const box=$("mineOverview");if(!box)return;
+ if(!window.PR_SRS||typeof window.PR_SRS.activityLog!=="function"){box.innerHTML="";return}
+ const log=window.PR_SRS.activityLog(),totals={};
+ Object.values(log).forEach(day=>{
+  Object.entries(day).forEach(([label,s])=>{
+   const t=totals[label]=totals[label]||{correct:0,total:0};
+   t.correct+=s.correct;t.total+=s.total;
+  });
+ });
+ const labels=Object.keys(totals);
+ if(!labels.length){box.innerHTML=`<h2 class="mine-sec">Übersicht</h2><p class="ddd-meta">Noch keine Übungen - taucht hier auf, sobald du anfängst.</p>`;return}
+ labels.sort((a,b)=>totals[b].total-totals[a].total);
+ box.innerHTML=`<h2 class="mine-sec">Übersicht</h2>
+  <ul class="mine-cal-detail">${labels.map(l=>{const t=totals[l],pct=t.total?Math.round(100*t.correct/t.total):0;return `<li><b>${esc(l)}</b> – ${t.total} Übung${t.total===1?"":"en"}, ${pct}% richtig</li>`}).join("")}</ul>`;
+}
+/* Meine Notizen zu Themen (Fortschritt): dieselben Notizen, die schon unter
+   "Meine Themen" an der jeweiligen Karte hängen (saved[id].note) - hier nur
+   gebündelt an einem Ort, ohne die restliche Themen-Karte drumherum, damit
+   sie sich vor einem Treffen alle auf einen Blick durchlesen lassen. */
+function renderNotesBox(){
+ const box=$("mineNotesBox");if(!box)return;
+ const ids=Object.keys(saved).filter(id=>BY.has(id)&&saved[id].note&&saved[id].note.trim());
+ if(!ids.length){box.innerHTML="";return}
+ ids.sort((a,b)=>(saved[b].savedAt||"").localeCompare(saved[a].savedAt||""));
+ box.innerHTML=`<h2 class="mine-sec">Meine Notizen zu Themen</h2>
+  <ul class="mine-cal-detail">${ids.map(id=>`<li><b>${esc(T[BY.get(id)].t)}</b><br>${esc(saved[id].note)}</li>`).join("")}</ul>`;
+}
 /* Mein Wortschatz: jede je geübte Phrase/jedes Wort mit "wie oft gesehen" -
    wie bei LingQ/Anki, wo genau diese Zahl Teil der Lernerfahrung ist, nicht
    nur im Hintergrund mitläuft. Admin-gated wie die Wort-Übungen selbst
@@ -2728,8 +2773,8 @@ $("mineQ").addEventListener("input",()=>{paintList();paintLL()});
 
 /* ---------- Ansichten ---------- */
 function show(v){
- ["Draw","Club","Mine","Treffen","Faq","Ueben"].forEach(n=>{const on=n.toLowerCase()===v;$("view"+n).hidden=!on;$("tab"+n).setAttribute("aria-pressed",on?"true":"false")});
- confirmId=null;if(v==="treffen")paintTreffen();if(v==="mine"){paintList();paintLL();renderMineCal();renderWortschatz();renderLinkEmail();renderAdminDebug()}if(v==="club"){paintClub();setTimeout(()=>$("clubQ").focus(),50)}if(v==="ueben"&&window.PR_UEBEN_HUB_RESET)window.PR_UEBEN_HUB_RESET();
+ ["Draw","Club","Mine","Treffen","Faq","Ueben","Wortschatz"].forEach(n=>{const on=n.toLowerCase()===v;$("view"+n).hidden=!on;$("tab"+n).setAttribute("aria-pressed",on?"true":"false")});
+ confirmId=null;if(v==="treffen")paintTreffen();if(v==="mine"){paintList();paintLL();renderMineCal();renderOverview();renderNotesBox();renderLinkEmail();renderAdminDebug()}if(v==="wortschatz")renderWortschatz();if(v==="club"){paintClub();setTimeout(()=>$("clubQ").focus(),50)}if(v==="ueben"&&window.PR_UEBEN_HUB_RESET)window.PR_UEBEN_HUB_RESET();
  if(window.PR_TG_PLACE_WIDGET)window.PR_TG_PLACE_WIDGET();
  if(window.PR_SRS&&window.PR_SRS.logEvent)window.PR_SRS.logEvent("view",{v});
  window.scrollTo({top:0});
@@ -2738,6 +2783,7 @@ $("tabDraw").addEventListener("click",()=>show("draw"));
 $("tabClub").addEventListener("click",()=>show("club"));
 $("tabMine").addEventListener("click",()=>show("mine"));
 $("tabUeben").addEventListener("click",()=>show("ueben"));
+$("tabWortschatz").addEventListener("click",()=>show("wortschatz"));
 $("tabTreffen").addEventListener("click",()=>show("treffen"));
 $("tabFaq").addEventListener("click",()=>show("faq"));
 $("faqOpen").addEventListener("click",()=>show("faq"));
@@ -3292,7 +3338,7 @@ paintWhere();paintAll();
 (async()=>{
  try{
   const unlocked=window.PR_SRS&&typeof window.PR_SRS.isAdminUnlocked==="function"?await window.PR_SRS.isAdminUnlocked():false;
-  if(unlocked)$("tabUeben").hidden=false;
+  if(unlocked){$("tabUeben").hidden=false;$("tabWortschatz").hidden=false}
  }catch(e){}
 })();
 </script>
