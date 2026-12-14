@@ -455,6 +455,19 @@
   if(alreadyKnown)logEncounter(id);else srsRecordResult(id,true);
   return id;
  }
+ /* Für den Kernwortschatz-Workflow (Eigenes Thema -> Übungen): legt das Wort
+    erst GENAU DANN an, wenn sie die Übungsfrage dazu beantwortet hat - mit
+    dem ECHTEN Ergebnis statt der blind angenommenen "richtig" von
+    addOwnPhrase() oben. Solange die Übung läuft, existiert das Wort
+    nirgends in localStorage - bricht sie vorher ab, bleibt nichts zurück. */
+ function addOwnPhraseWithResult(de,ru,correct){
+  const id="own:"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const list=loadOwnPhrases();
+  list.push({id,de,ru,createdAt:new Date().toISOString(),known:false});
+  saveOwnPhrases(list);
+  srsRecordResult(id,correct);
+  return id;
+ }
  function todayStr(){return new Date().toISOString().slice(0,10)}
  /* srsId ist jetzt eine einzige feste Kennung pro Phrase (siehe getDayPhrases) -
     bei Haupt-Phrasen "topicId:dayIdx:index", bei getauschten Reserve-Phrasen deren
@@ -533,7 +546,7 @@
  /* Nach außen freigeben, damit andere Wort-Übungen (z. B. "Der, die oder das?")
     sich an dieselbe Hausaufgabe anschließen können, statt eine eigene,
     unsichtbare Wiederholung zu erfinden (Regel 5 im Lernsystem-Regelwerk). */
- window.PR_SRS={recordResult:srsRecordResult,dueItems:srsDueItems,isAdminUnlocked:checkAdminUnlock,allRecords:loadSrs,activityLog:loadActivity,activityStreak:activityStreak,logEvent:logEvent,events:loadEvents,resolveSrsId:resolveSrsId,logModality:logModality,logEncounter:logEncounter,addOwnPhrase:addOwnPhrase,dueCountsByDate:srsDueCountsByDate};
+ window.PR_SRS={recordResult:srsRecordResult,dueItems:srsDueItems,isAdminUnlocked:checkAdminUnlock,allRecords:loadSrs,activityLog:loadActivity,activityStreak:activityStreak,logEvent:logEvent,events:loadEvents,resolveSrsId:resolveSrsId,logModality:logModality,logEncounter:logEncounter,addOwnPhrase:addOwnPhrase,addOwnPhraseWithResult:addOwnPhraseWithResult,dueCountsByDate:srsDueCountsByDate};
  /* Regel 1 aus dem Lernsystem-Regelwerk (DESIGN-NOTES.md): JEDES Wort aus JEDER
     Übung gehört in dieselbe Hausaufgabe, nicht nur die Themen-Phrasen. "Der, die
     oder das?" (ueben-ddd.js) legt DDD_WORDS als einfaches globales const an (kein
@@ -781,9 +794,13 @@
  /* Kernwortschatz zu einem Thema: nicht nur die festen Tagesphrasen, sondern
     12-15 Substantive/8-10 Verben/6-8 Adjektive per Claude - genug, um frei
     über das Thema zu sprechen (ihre Anforderung: die Tagesphrasen allein
-    fühlen sich "zu eng" an). Jedes Wort läuft über addOwnPhrase() in
-    dieselbe Hausaufgabe/Mein-Wortschatz-Rotation wie jedes andere Wort -
-    kein eigener SRS-Pfad nötig (Regel 1, DESIGN-NOTES.md). */
+    fühlen sich "zu eng" an).
+    Bewusst NICHT sofort in Mein Wortschatz: erst nach ihrem Wunsch
+    ("alles landet sofort im Wörterbuch - zu viel") geht ein Wort erst
+    durch addOwnPhraseWithResult() (unten), sobald sie es in der Übung
+    tatsächlich beantwortet hat - mit dem ECHTEN Ergebnis statt einer
+    blind angenommenen "richtig". Bis dahin ist der Entwurf (kwQueue) rein
+    im Speicher, nirgends gespeichert - bricht sie ab, bleibt nichts zurück. */
  function renderCustomTopicForm(){
   app().innerHTML=`<div class="thm-card">
     <div class="mine-head"><h2 class="mine-sec">Eigenes Thema</h2>
@@ -807,12 +824,12 @@
    btn.disabled=true;const old=btn.textContent;btn.textContent="Wird generiert …";result.hidden=true;
    try{
     const res=await window.PR_API("POST","topic/vocab",null,{topic});
-    const all=[...res.nouns.map(w=>w.de+" – "+w.ru),...res.verbs.map(w=>w.de+" – "+w.ru),...res.adjectives.map(w=>w.de+" – "+w.ru)];
-    [...res.nouns,...res.verbs,...res.adjectives].forEach(w=>addOwnPhrase(w.de,w.ru,false));
+    const all=[...res.nouns,...res.verbs,...res.adjectives];
     result.hidden=false;
-    result.innerHTML=`<b>„${esc(topic)}" – ${all.length} Wörter hinzugefügt</b>
-     <p class="ddd-meta">Findest du jetzt in Mein Wortschatz und deiner Hausaufgabe.</p>
-     <ul class="mine-cal-detail">${all.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`;
+    result.innerHTML=`<b>„${esc(topic)}" – ${all.length} Wörter als Kern-Wortschatz</b>
+     <p class="ddd-meta">Noch nirgends gespeichert. Übe sie durch - jedes Wort landet erst dann in Mein Wortschatz, mit dem Ergebnis aus der Übung.</p>
+     <button type="button" class="draw" id="thmKwStart">Zu den Übungen</button>`;
+    document.getElementById("thmKwStart").addEventListener("click",()=>startKernwortschatzUebung(topic,all));
     input.value="";
    }catch(err){
     result.hidden=false;
@@ -821,6 +838,53 @@
    btn.disabled=false;btn.textContent=old;
   });
   setBack("← Alle Themen",()=>{currentTopicId=null;renderTopicChooser()});
+ }
+ /* Kernwortschatz-Übung: dieselbe Multiple-Choice-Mechanik wie bei
+    Argumentieren (.qz-opts, ein Punkt pro Frage, sofortiges Feedback) -
+    keine neue Übungsart erfunden, nur dieselbe auf den generierten
+    Wörtern. Falsche Optionen kommen aus den ANDEREN Wörtern derselben
+    Charge, kein zweiter KI-Aufruf nötig. */
+ let kwQueue=[],kwIndex=0,kwCorrect=0,kwTopic="";
+ function startKernwortschatzUebung(topic,items){
+  kwTopic=topic;kwQueue=shuffleThm(items);kwIndex=0;kwCorrect=0;
+  paintKwUebung();
+ }
+ function paintKwUebung(){
+  if(kwIndex>=kwQueue.length){finishKwUebung();return}
+  const item=kwQueue[kwIndex];
+  const distractors=shuffleThm(kwQueue.filter(w=>w!==item)).slice(0,2).map(w=>w.ru);
+  const options=shuffleThm([{text:item.ru,ok:true},...distractors.map(d=>({text:d,ok:false}))]);
+  app().innerHTML=`<div class="thm-card">
+    <div class="qz-top"><span class="qz-n">Übung ${kwIndex+1} von ${kwQueue.length}</span></div>
+    <p class="qz-q">${esc(item.de)}</p>
+    <div class="qz-opts">${options.map((o,i)=>`<button type="button" data-i="${i}">${esc(o.text)}</button>`).join("")}</div>
+    <div id="kwExFb"></div>
+   </div>`;
+  app().querySelectorAll(".qz-opts button").forEach(b=>b.addEventListener("click",()=>answerKwUebung(item,options,+b.dataset.i)));
+  setBack("← Abbrechen",()=>{currentTopicId=null;renderTopicChooser()});
+ }
+ function answerKwUebung(item,options,i){
+  const chosen=options[i],okIndex=options.findIndex(o=>o.ok);
+  app().querySelectorAll(".qz-opts button").forEach((b,idx)=>{
+   b.disabled=true;
+   if(idx===okIndex)b.classList.add("ok");
+   else if(idx===i)b.classList.add("no");
+   else b.classList.add("dim");
+  });
+  const good=!!chosen.ok;
+  if(good)kwCorrect++;
+  addOwnPhraseWithResult(item.de,item.ru,good);
+  const last=kwIndex===kwQueue.length-1;
+  document.getElementById("kwExFb").innerHTML=`<p class="qz-fb"><b>${good?"Richtig!":"Nicht ganz."}</b> ${esc(options[okIndex].text)}</p><button type="button" class="qz-next" id="kwExNext">${last?"Ergebnis zeigen":"Weiter"}</button>`;
+  document.getElementById("kwExNext").addEventListener("click",()=>{kwIndex++;paintKwUebung()});
+ }
+ function finishKwUebung(){
+  app().innerHTML=`<div class="thm-card">
+    <h2 class="mine-sec">Fertig!</h2>
+    <p class="ddd-meta">${kwCorrect} von ${kwQueue.length} richtig bei „${esc(kwTopic)}". Alle Wörter sind jetzt in Mein Wortschatz und deiner Hausaufgabe.</p>
+    <button type="button" class="draw" id="kwDone">Fertig</button>
+   </div>`;
+  document.getElementById("kwDone").addEventListener("click",()=>{currentTopicId=null;renderTopicChooser()});
  }
  function renderHomework(){
   isHomeworkMode=true;
