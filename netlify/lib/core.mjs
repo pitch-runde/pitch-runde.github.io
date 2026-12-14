@@ -258,6 +258,9 @@ Regeln:
 - Ist der Text auf Deutsch: korrigiere Grammatik/Deklination/Artikel, falls nötig, und übersetze ihn ins Russische.
 - Ist der Text auf Russisch (oder gemischt): übersetze ihn ins Deutsche, in einer natürlichen, alltagstauglichen Formulierung.
 - Übersetze/korrigiere NUR, was wirklich dasteht. Wenn der Text keine konkrete Phrase ist, sondern nur eine vage Beschreibung einer Idee (z. B. "irgendwas über Müdigkeit sagen"), erfinde KEINE eigene Phrase - melde das stattdessen zurück.
+- Ist das Ergebnis ein Substantiv: IMMER mit Artikel (der/die/das) - nie ohne Artikel.
+- Ist die Eingabe nur ein einzelnes Wort (kein Satz, keine Wendung): forme daraus einen kurzen, natürlichen Chunk mit diesem Wort, statt es isoliert stehen zu lassen (z. B. "Termin" -> "einen Termin vereinbaren", nicht nur "der Termin").
+- Ist das Ergebnis ein Verb (im Infinitiv oder als zentrales Verb im Chunk): ergänze danach in Klammern die Perfekt-Form, z. B. "einen Termin vereinbaren (hat vereinbart)".
 
 Gib GENAU EIN JSON-Objekt zurück - keine Markdown-Codeumzäunung (kein \`\`\`), kein Text davor oder danach:
 - Bei Erfolg: {"ok": true, "de": "...", "ru": "..."}
