@@ -745,14 +745,23 @@ h1{font-size:34px}
 .mine-cal{display:flex;flex-direction:column;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
 .mine-cal-streak{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;margin:0;padding:8px 16px;border-radius:999px;font-size:16px;font-weight:700;background:var(--card);border:1px solid var(--line);color:var(--muted)}
 .mine-cal-streak.is-active{background:var(--peach);border-color:var(--peach-line);color:var(--orange-text)}
-.mine-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
-.mine-cal-day{aspect-ratio:1;position:relative;border:0;border-radius:8px;background:var(--blue-soft);cursor:pointer;padding:0;transition:transform .15s,filter .15s}
-.mine-cal-day:hover{filter:brightness(.95)}
+.mine-cal-nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mine-cal-navbtn{font:inherit;font-size:18px;line-height:1;color:var(--gr);background:var(--blue-soft);border:0;border-radius:8px;width:30px;height:30px;cursor:pointer}
+.mine-cal-navbtn:hover{filter:brightness(.95)}
+.mine-cal-navbtn:disabled{opacity:.35;background:transparent;cursor:default}
+.mine-cal-navlabel{font-size:13px;font-weight:700;color:var(--muted)}
+.mine-cal-grid{display:flex;justify-content:space-between;gap:2px}
+.mine-cal-day{border:0;background:none;cursor:pointer;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:5px;font:inherit;color:var(--gr);border-radius:8px;transition:background .15s}
+.mine-cal-day:hover{background:var(--blue-soft)}
 .mine-cal-day:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.mine-cal-day.is-done{background:#1f7a3a}
-.mine-cal-day.is-done::after{content:"";position:absolute;inset:0;margin:auto;width:8px;height:6px;border:solid #fff;border-width:0 0 2px 2px;transform:rotate(-45deg) translateY(-1px)}
-.mine-cal-day.is-sel{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--orange)}
-.mine-cal-day:last-child::before{content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 1.5px var(--card)}
+.mine-cal-wd{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.mine-cal-num{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.mine-cal-mark{width:16px;height:3px;border-radius:999px;background:transparent}
+.mine-cal-day.is-done .mine-cal-num{color:#1f7a3a}
+.mine-cal-day.is-today .mine-cal-mark{background:var(--muted)}
+.mine-cal-day.is-sel .mine-cal-mark{background:var(--orange)}
+.mine-cal-day.is-future{opacity:.35;cursor:default}
+.mine-cal-day.is-future:hover{background:none}
 .mine-cal-date{font-size:14px;font-weight:700;margin:4px 0 0;color:var(--gr)}
 .mine-cal-detail{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
 .mine-cal-detail li{padding:4px 0;border-bottom:1px solid #f0eeea}
@@ -2391,25 +2400,55 @@ function paintCard(){
 const fmtDate=iso=>{try{return new Date(iso).toLocaleDateString("de-DE",{day:"numeric",month:"long"})}catch(_){return ""}};
 const norm=s=>(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ß/g,"ss");
 let confirmId=null,llFilter="alle";
-/* Meine Serie: letzte 28 Tage als Kalender-Gitter (Streak oben), Klick auf
-   einen Tag zeigt darunter, was an dem Tag geübt wurde (window.PR_SRS kommt
-   aus themen-woerter.js, siehe Lernsystem-Regelwerk). */
-let mineCalDay=null;
+/* Meine Serie: EINE Woche (Mo-So) als Kalenderzeile, Klick auf einen Tag
+   zeigt darunter, was an dem Tag geübt wurde (window.PR_SRS kommt aus
+   themen-woerter.js, siehe Lernsystem-Regelwerk). mineCalWeekOffset=0 ist
+   immer die aktuelle Woche; "‹" zählt hoch (weiter zurück), "›" runter bis 0
+   (zurück zur Gegenwart) - bewusst kein Limit nach hinten, ihre Aktivitäts-
+   Historie wächst unbegrenzt, also auch die Navigation. */
+let mineCalDay=null,mineCalWeekOffset=0;
+/* Alles über den UTC-Datumsstring rechnen, nie über today.getDay() (lokale
+   Zeitzone) - sonst können Wochentag-Spalte und Datumsstring je nach
+   Tageszeit/Zeitzone um einen Tag auseinanderlaufen (Bug beim ersten Entwurf
+   gefunden: Raster fing an einem Montag an, zeigte aber die Zahlen eine
+   Spalte zu weit rechts). */
 function renderMineCal(){
  const box=$("mineCal");if(!box)return;
  if(!window.PR_SRS||typeof window.PR_SRS.activityLog!=="function"){box.innerHTML="";return}
  const log=window.PR_SRS.activityLog(),streak=window.PR_SRS.activityStreak();
+ const todayStr=new Date().toISOString().slice(0,10);
+ const dow=(new Date(todayStr+"T00:00:00Z").getUTCDay()+6)%7; // 0=Montag … 6=Sonntag
+ const mondayStr=(()=>{const d=new Date(todayStr+"T00:00:00Z");d.setUTCDate(d.getUTCDate()-dow-mineCalWeekOffset*7);return d.toISOString().slice(0,10)})();
  const days=[];
- for(let i=27;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d.toISOString().slice(0,10))}
- if(!mineCalDay||!days.includes(mineCalDay))mineCalDay=days[days.length-1];
- const grid=days.map(day=>`<button type="button" class="mine-cal-day${log[day]?" is-done":""}${day===mineCalDay?" is-sel":""}" data-day="${day}" aria-label="${day}"></button>`).join("");
+ for(let i=0;i<7;i++){const d=new Date(mondayStr+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+i);days.push(d.toISOString().slice(0,10))}
+ if(!mineCalDay||!days.includes(mineCalDay))mineCalDay=days.includes(todayStr)?todayStr:days[days.length-1];
+ const weekdayLabels=["Mo","Di","Mi","Do","Fr","Sa","So"];
+ const grid=days.map((day,i)=>{
+  const isFuture=day>todayStr,cls=["mine-cal-day"];
+  if(log[day])cls.push("is-done");
+  if(day===mineCalDay)cls.push("is-sel");
+  if(day===todayStr)cls.push("is-today");
+  if(isFuture)cls.push("is-future");
+  return `<button type="button" class="${cls.join(" ")}" data-day="${day}" aria-label="${day}"${isFuture?" disabled":""}><span class="mine-cal-wd">${weekdayLabels[i]}</span><span class="mine-cal-num">${+day.slice(8,10)}</span><span class="mine-cal-mark"></span></button>`;
+ }).join("");
+ const fmtShort=d=>new Date(d+"T00:00:00").toLocaleDateString("de-DE",{day:"numeric",month:"short"});
+ const sameMonth=days[0].slice(0,7)===days[6].slice(0,7);
+ const weekLabel=(sameMonth?`${+days[0].slice(8,10)}.–${fmtShort(days[6])}`:`${fmtShort(days[0])} – ${fmtShort(days[6])}`)+(mineCalWeekOffset===0?" · diese Woche":"");
  const picked=log[mineCalDay]||{};
  const detail=Object.keys(picked).length?`<ul class="mine-cal-detail">${Object.entries(picked).map(([label,s])=>`<li>${esc(label)}: ${s.correct}/${s.total} richtig</li>`).join("")}</ul>`:`<p class="mine-cal-empty">An diesem Tag nichts geübt.</p>`;
  box.innerHTML=`<p class="mine-cal-streak${streak>0?" is-active":""}">${streak>0?`🔥 ${streak} Tag${streak===1?"":"e"} in Folge`:"Noch keine Serie - heute starten?"}</p>
+  <div class="mine-cal-nav">
+   <button type="button" class="mine-cal-navbtn" id="mineCalPrev" aria-label="Vorherige Woche">‹</button>
+   <span class="mine-cal-navlabel">${weekLabel}</span>
+   <button type="button" class="mine-cal-navbtn" id="mineCalNext" aria-label="Nächste Woche"${mineCalWeekOffset===0?" disabled":""}>›</button>
+  </div>
   <div class="mine-cal-grid">${grid}</div>
   <p class="mine-cal-date">${new Date(mineCalDay+"T00:00:00").toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})}</p>
   ${detail}`;
- box.querySelectorAll(".mine-cal-day").forEach(b=>b.addEventListener("click",()=>{mineCalDay=b.dataset.day;renderMineCal()}));
+ box.querySelectorAll(".mine-cal-day:not([disabled])").forEach(b=>b.addEventListener("click",()=>{mineCalDay=b.dataset.day;renderMineCal()}));
+ $("mineCalPrev").addEventListener("click",()=>{mineCalWeekOffset++;mineCalDay=null;renderMineCal()});
+ const nextBtn=$("mineCalNext");
+ if(mineCalWeekOffset>0)nextBtn.addEventListener("click",()=>{mineCalWeekOffset--;mineCalDay=null;renderMineCal()});
 }
 /* Löst eine srsId auf Text+Übersetzung auf - "ddd:Wort" direkt über DDD_WORDS
    (globale Variable aus ueben-ddd.js, das vor diesem Skript lädt), alles
