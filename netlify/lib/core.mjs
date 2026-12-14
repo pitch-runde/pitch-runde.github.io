@@ -316,7 +316,7 @@ export async function generateTopicVocab(anthropicKey, topic, { fetchImpl = fetc
     r = await fetchImpl("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": anthropicKey, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 2200, messages: [{ role: "user", content: buildTopicVocabPrompt(topic) }] }),
+      body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 4000, messages: [{ role: "user", content: buildTopicVocabPrompt(topic) }] }),
     });
   } catch (err) { fail("fetch_error", err && err.message); }
   if (!r.ok) { const body = await r.text().catch(() => ""); fail("anthropic_http_" + r.status, body); }
@@ -324,10 +324,13 @@ export async function generateTopicVocab(anthropicKey, topic, { fetchImpl = fetc
   const t = extractText(data);
   if (typeof t !== "string") fail("no_text", JSON.stringify(data));
   /* 1200 war bei abstrakten/zivilgesellschaftlichen Themen ("Politik") schon
-     mal zu knapp - das Modell bricht mitten im JSON ab, lastIndexOf("}")
-     findet trotzdem irgendeine schließende Klammer, aber der Rest ist kein
-     gültiges JSON mehr (bad_json). detail zeigt deshalb hier das ENDE von t,
-     nicht den Anfang - ein Abbruch zeigt sich am Ende, nicht am Anfang. */
+     mal zu knapp (→ 2200). Das dritte Feld "example" (Beispiel-Wendung pro
+     Wort, s. buildTopicVocabPrompt) hat den Output pro Wort nochmal spürbar
+     verlängert, darum jetzt 4000 - sonst bricht das Modell bei genau "Politik"
+     wieder mitten im JSON ab, lastIndexOf("}") findet trotzdem irgendeine
+     schließende Klammer, aber der Rest ist kein gültiges JSON mehr (bad_json).
+     detail zeigt deshalb hier das ENDE von t, nicht den Anfang - ein Abbruch
+     zeigt sich am Ende, nicht am Anfang. */
   let parsed;
   try { parsed = stripToJson(t); } catch { fail("bad_json", t.slice(-400)); }
   try { validateTopicVocab(parsed); } catch { fail("invalid_shape", JSON.stringify(parsed)); }
