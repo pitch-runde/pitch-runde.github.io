@@ -778,26 +778,47 @@
    const groups=document.getElementById("uebenGroups");if(groups)groups.hidden=false;
   });
  }
- /* UI-Platzhalter: Formular ist schon da, generiert aber noch nichts - braucht
-    einen echten LLM-API-Zugang (wie das KI-Prüfungsgespräch, siehe EXAM_SCRIPTS). */
+ /* Kernwortschatz zu einem Thema: nicht nur die festen Tagesphrasen, sondern
+    12-15 Substantive/8-10 Verben/6-8 Adjektive per Claude - genug, um frei
+    über das Thema zu sprechen (ihre Anforderung: die Tagesphrasen allein
+    fühlen sich "zu eng" an). Jedes Wort läuft über addOwnPhrase() in
+    dieselbe Hausaufgabe/Mein-Wortschatz-Rotation wie jedes andere Wort -
+    kein eigener SRS-Pfad nötig (Regel 1, DESIGN-NOTES.md). */
  function renderCustomTopicForm(){
   app().innerHTML=`<div class="thm-card">
     <div class="mine-head"><h2 class="mine-sec">Eigenes Thema</h2>
-    <p class="ddd-meta">Schreib ein Thema, über das du gern auf Deutsch sprechen können möchtest - z. B. Kino, Philosophie, Sport.</p></div>
+    <p class="ddd-meta">Schreib ein Thema, über das du gern auf Deutsch sprechen können möchtest - z. B. Kino, Philosophie, Sport. Du bekommst einen Kern-Wortschatz (Substantive, Verben, Adjektive), keine fertigen Sätze.</p></div>
     <form class="ddd-recall-row" id="thmCustomForm">
      <label for="thmCustomInput" class="sr">Thema</label>
-     <input id="thmCustomInput" type="text" autocomplete="off" maxlength="60" placeholder="z. B. Philosophie">
-     <button type="submit" class="draw">Generieren</button>
+     <input id="thmCustomInput" type="text" autocomplete="off" maxlength="60" placeholder="z. B. Kino">
+     <button type="submit" class="draw" id="thmCustomBtn">Generieren</button>
     </form>
     <div class="thm-word-card" id="thmCustomResult" hidden></div>
    </div>`;
-  const form=document.getElementById("thmCustomForm"),input=document.getElementById("thmCustomInput"),result=document.getElementById("thmCustomResult");
-  form.addEventListener("submit",e=>{
+  const form=document.getElementById("thmCustomForm"),input=document.getElementById("thmCustomInput"),result=document.getElementById("thmCustomResult"),btn=document.getElementById("thmCustomBtn");
+  form.addEventListener("submit",async e=>{
    e.preventDefault();
-   const topic=(input.value||"").trim();
-   result.hidden=false;
-   result.innerHTML=`<b>„${esc(topic||"Dein Thema")}" – bald verfügbar</b>
-    <p class="ddd-meta">Platzhalter: eigene Themen live zu generieren braucht eine KI-Anbindung, die hier noch fehlt (wie beim KI-Prüfungsgespräch). Bis dahin werden neue Themen von Hand nach festem Muster gebaut.</p>`;
+   const topic=(input.value||"").trim();if(!topic)return;
+   if(!window.PR_API){
+    result.hidden=false;
+    result.innerHTML=`<p class="ddd-meta">Nur in Telegram/eingeloggt verfügbar.</p>`;
+    return;
+   }
+   btn.disabled=true;const old=btn.textContent;btn.textContent="Wird generiert …";result.hidden=true;
+   try{
+    const res=await window.PR_API("POST","topic/vocab",null,{topic});
+    const all=[...res.nouns.map(w=>w.de+" – "+w.ru),...res.verbs.map(w=>w.de+" – "+w.ru),...res.adjectives.map(w=>w.de+" – "+w.ru)];
+    [...res.nouns,...res.verbs,...res.adjectives].forEach(w=>addOwnPhrase(w.de,w.ru,false));
+    result.hidden=false;
+    result.innerHTML=`<b>„${esc(topic)}" – ${all.length} Wörter hinzugefügt</b>
+     <p class="ddd-meta">Findest du jetzt in Mein Wortschatz und deiner Hausaufgabe.</p>
+     <ul class="mine-cal-detail">${all.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`;
+    input.value="";
+   }catch(err){
+    result.hidden=false;
+    result.innerHTML=`<p class="ddd-meta">${err&&err.status===503?"Noch nicht eingerichtet (kein API-Key).":err&&err.status===403?"Nur für Admin.":err&&err.status===502?`Fehlgeschlagen bei: ${esc((err.body&&err.body.stage)||"?")}`:"Das hat nicht geklappt. Versuch's gleich noch mal."}</p>`;
+   }
+   btn.disabled=false;btn.textContent=old;
   });
   setBack("← Alle Themen",()=>{currentTopicId=null;renderTopicChooser()});
  }
