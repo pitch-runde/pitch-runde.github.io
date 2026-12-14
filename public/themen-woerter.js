@@ -847,9 +847,13 @@
     /* Jeder Eintrag kommt jetzt in genau der Form zurück, die auch die festen
        Themen nutzen (phrase+meaning+words[]) - kein separates "nur Wörter"-
        Datenmodell mehr (Vika: "вот наш Vorschau вот таким способом и надо
-       генерить" - ein ganzer Satz pro Wort, kein isoliertes Wort). */
+       генерить" - ein ganzer Satz pro Wort, kein isoliertes Wort).
+       collocation ist zusätzlich die kurze 2-4-Wort-Form fürs Überblicks-
+       Listing ("Dein Wortschatz zu diesem Thema") - die langen Sätze (phrase)
+       bleiben Vorschau/Kennenlernen/Text/Abrufen vorbehalten (Vika: "длинные
+       предложения потом человек делает в задачах"). */
     const toPhrase=(w,type)=>({
-     phrase:w.phrase,meaning:w.meaning,type,
+     phrase:w.phrase,meaning:w.meaning,type,collocation:w.collocation,
      words:[type==="noun"?{text:w.word,article:w.article,meaning:w.wordMeaning,plural:w.plural}
       :type==="verb"?{text:w.word,meaning:w.wordMeaning,tenses:{praesens:w.praesens,perfekt:w.perfekt}}
       :{text:w.word,meaning:w.wordMeaning}]
@@ -1069,15 +1073,25 @@
   const plural=w.plural?`<div class="thm-chip-tenses">Plural: <b>die ${esc(w.plural)}</b></div>`:"";
   return `<li class="thm-chip"><span class="thm-chip-txt"><b>${label}</b> – ${esc(w.meaning)}</span>${tenses}${plural}</li>`;
  }
- /* Eine Phrase als Karte: Satz fett + 🔊, Übersetzung, Wort-Aufschlüsselung
-    (wordChip). Gemeinsam genutzt von der Tages-Zusammenfassung
-    (renderKennenlernenSummary) UND der Themen-Überblicksliste/Frei-Üben-Liste
-    (renderList-Übersicht, renderFreiUebenListe) - eine Phrase sieht überall
-    gleich aus, keine zwei Kartenvorlagen für dasselbe Datenmodell. */
+ /* Eine Phrase als Karte: ganzer Satz fett + 🔊, Übersetzung, Wort-
+    Aufschlüsselung (wordChip). Nur für die Tages-Zusammenfassung
+    (renderKennenlernenSummary) - dort gehört der volle Satz hin ("задачи"). */
  function phraseCardHtml(ph){
   return `<div class="thm-word-card">
     <div class="thm-word-head"><b>${esc(ph.phrase)}</b><button type="button" class="thm-listen" data-say="${esc(ph.phrase)}" aria-label="Anhören">${ICON_SPEAKER}</button></div>
     <span class="thm-word-meaning">${esc(ph.meaning)}</span>
+    ${(ph.words||[]).length?`<ul class="thm-chips">${ph.words.map(wordChip).join("")}</ul>`:""}
+   </div>`;
+ }
+ /* Dieselbe Karte, aber fürs reine Wortschatz-Überblicken (Themen-
+    Überblicksliste vor Tag 1, Frei-Üben-Liste) - da will Vika nur die kurze
+    Kollokation sehen, keinen ganzen Satz (Vika: "в Dein Wortschatz zu diesem
+    Thema мы помещаем короткие словосочетания"). Feste Themen haben kein
+    collocation-Feld - dann fällt das auf die (ohnehin kurze) phrase zurück. */
+ function collocationCardHtml(ph){
+  const head=ph.collocation||ph.phrase;
+  return `<div class="thm-word-card">
+    <div class="thm-word-head"><b>${esc(head)}</b><button type="button" class="thm-listen" data-say="${esc(head)}" aria-label="Anhören">${ICON_SPEAKER}</button></div>
     ${(ph.words||[]).length?`<ul class="thm-chips">${ph.words.map(wordChip).join("")}</ul>`:""}
    </div>`;
  }
@@ -1468,9 +1482,9 @@
   return hasTypes
    ?[["noun","Substantive"],["verb","Verben"],["adjective","Adjektive"]].map(([type,label])=>{
      const items=all.filter(p=>p.type===type);
-     return items.length?`<p class="thm-freiueben-group-label">${label}</p>${items.map(phraseCardHtml).join("")}`:"";
+     return items.length?`<p class="thm-freiueben-group-label">${label}</p>${items.map(collocationCardHtml).join("")}`:"";
     }).join("")
-   :all.map(freiUebenWordCard).join("");
+   :all.map(collocationCardHtml).join("");
  }
  function renderFreiUebenListe(){
   const topic=currentTopic(),all=allTopicPhrases(topic.id);
