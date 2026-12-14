@@ -824,7 +824,7 @@
  function renderCustomTopicForm(){
   app().innerHTML=`<div class="thm-card">
     <div class="mine-head"><h2 class="mine-sec">Eigenes Thema</h2>
-    <p class="ddd-meta">Schreib ein Thema, über das du gern auf Deutsch sprechen können möchtest - z. B. Kino, Philosophie, Sport. Du bekommst einen Kern-Wortschatz (Substantive, Verben, Adjektive), keine fertigen Sätze.</p></div>
+    <p class="ddd-meta">Schreib ein Thema, über das du gern auf Deutsch sprechen können möchtest - z. B. Kino, Philosophie, Sport. Du bekommst kurze, natürliche Sätze zu den wichtigsten Wörtern dieses Themas (Substantive, Verben, Adjektive) - genau wie bei den fertigen Themen.</p></div>
     <form class="ddd-recall-row" id="thmCustomForm">
      <label for="thmCustomInput" class="sr">Thema</label>
      <input id="thmCustomInput" type="text" autocomplete="off" maxlength="60" placeholder="z. B. Kino">
@@ -844,8 +844,18 @@
    btn.disabled=true;const old=btn.textContent;btn.textContent="Wird generiert …";result.hidden=true;
    try{
     const res=await window.PR_API("POST","topic/vocab",null,{topic});
-    const all=[...res.nouns.map(w=>({...w,type:"noun"})),...res.verbs.map(w=>({...w,type:"verb"})),...res.adjectives.map(w=>({...w,type:"adjective"}))];
-    const newDays=chunkArray(all,5).map(group=>group.map(w=>({phrase:w.de,meaning:w.ru,words:[],example:w.example,type:w.type,plural:w.plural})));
+    /* Jeder Eintrag kommt jetzt in genau der Form zurück, die auch die festen
+       Themen nutzen (phrase+meaning+words[]) - kein separates "nur Wörter"-
+       Datenmodell mehr (Vika: "вот наш Vorschau вот таким способом и надо
+       генерить" - ein ganzer Satz pro Wort, kein isoliertes Wort). */
+    const toPhrase=(w,type)=>({
+     phrase:w.phrase,meaning:w.meaning,type,
+     words:[type==="noun"?{text:w.word,article:w.article,meaning:w.wordMeaning,plural:w.plural}
+      :type==="verb"?{text:w.word,meaning:w.wordMeaning,tenses:{praesens:w.praesens,perfekt:w.perfekt}}
+      :{text:w.word,meaning:w.wordMeaning}]
+    });
+    const all=[...res.nouns.map(w=>toPhrase(w,"noun")),...res.verbs.map(w=>toPhrase(w,"verb")),...res.adjectives.map(w=>toPhrase(w,"adjective"))];
+    const newDays=chunkArray(all,5);
     const id=customTopicId(topic),data=loadCustomTopics(),existing=data[id];
     const wasNew=!existing;
     data[id]=existing?{...existing,days:existing.days.concat(newDays)}:{id,title:topic,days:newDays};
@@ -853,7 +863,7 @@
     registerCustomTopic(id);
     window.UEBEN_TOPIC_TITLES[id]=TOPICS[id].title; /* sonst erst nach Reload aktuell (siehe registerCustomTopic) */
     result.hidden=false;
-    result.innerHTML=`<b>„${esc(topic)}" – ${all.length} Wörter als Kern-Wortschatz</b>
+    result.innerHTML=`<b>„${esc(topic)}" – ${all.length} Sätze als Kern-Wortschatz</b>
      <p class="ddd-meta">${wasNew?`${newDays.length} neue Tage angelegt.`:`${newDays.length} weitere Tage hinzugefügt (insgesamt ${data[id].days.length}).`}</p>
      <button type="button" class="draw" id="thmKwOpen">Zum Thema</button>`;
     document.getElementById("thmKwOpen").addEventListener("click",()=>openTopic(id));
@@ -915,7 +925,6 @@
 
  function renderList(){
   const topic=currentTopic(),completedDays=loadProgress(topic),total=topic.days.flat().length,isCustom=topic.id.startsWith("ct-");
-  const dayWord=isCustom?"Wörter":"Redewendungen";
   const rows=topic.days.map((phrases,i)=>{
    const done=i<completedDays,current=i===completedDays,locked=i>completedDays;
    const stateClass=done?"is-done":current?"is-current":"";
@@ -923,7 +932,7 @@
    const stateLabel=done?"Geschafft":current?"Weiter":"Noch gesperrt";
    return `<button type="button" class="thm-day ${stateClass}" data-day="${i}" ${locked?"disabled":""}>
      <span class="thm-day-dot">${dot}</span>
-     <span class="v-txt"><span class="v-title">Tag ${i+1}: ${esc(dayTheme(topic.id,i))}</span><span class="v-src">${phrases.length} ${dayWord} · ${stateLabel}</span></span>
+     <span class="v-txt"><span class="v-title">Tag ${i+1}: ${esc(dayTheme(topic.id,i))}</span><span class="v-src">${phrases.length} Redewendungen · ${stateLabel}</span></span>
     </button>`;
   }).join("");
   /* Ihr Wunsch: beim Kernwortschatz-Thema erst der GANZE Wortschatz auf einen
@@ -937,7 +946,7 @@
   const capstone=completedDays>=topic.days.length?`
    <div class="thm-word-card">
     <b>Thema geschafft 🎉</b>
-    <p class="ddd-meta">Alle ${total} ${dayWord} einmal von vorn erinnern, dann geht's ans Sprechen.</p>
+    <p class="ddd-meta">Alle ${total} Redewendungen einmal von vorn erinnern, dann geht's ans Sprechen.</p>
     <button type="button" class="draw" id="thmFinalRecallBtn">Alles erinnern</button>
     <button type="button" class="thm-choice-secondary" id="thmFreiUebenBtn">Frei üben – alle ${total} gemischt</button>
    </div>`:"";
@@ -1057,7 +1066,20 @@
  function wordChip(w){
   const label=w.article?`${w.article} ${esc(w.text)}`:esc(w.text);
   const tenses=w.tenses?`<div class="thm-chip-tenses">Präsens: <b>${esc(w.tenses.praesens)}</b> · Perfekt: <b>${esc(w.tenses.perfekt)}</b></div>`:"";
-  return `<li class="thm-chip"><span class="thm-chip-txt"><b>${label}</b> – ${esc(w.meaning)}</span>${tenses}</li>`;
+  const plural=w.plural?`<div class="thm-chip-tenses">Plural: <b>die ${esc(w.plural)}</b></div>`:"";
+  return `<li class="thm-chip"><span class="thm-chip-txt"><b>${label}</b> – ${esc(w.meaning)}</span>${tenses}${plural}</li>`;
+ }
+ /* Eine Phrase als Karte: Satz fett + 🔊, Übersetzung, Wort-Aufschlüsselung
+    (wordChip). Gemeinsam genutzt von der Tages-Zusammenfassung
+    (renderKennenlernenSummary) UND der Themen-Überblicksliste/Frei-Üben-Liste
+    (renderList-Übersicht, renderFreiUebenListe) - eine Phrase sieht überall
+    gleich aus, keine zwei Kartenvorlagen für dasselbe Datenmodell. */
+ function phraseCardHtml(ph){
+  return `<div class="thm-word-card">
+    <div class="thm-word-head"><b>${esc(ph.phrase)}</b><button type="button" class="thm-listen" data-say="${esc(ph.phrase)}" aria-label="Anhören">${ICON_SPEAKER}</button></div>
+    <span class="thm-word-meaning">${esc(ph.meaning)}</span>
+    ${(ph.words||[]).length?`<ul class="thm-chips">${ph.words.map(wordChip).join("")}</ul>`:""}
+   </div>`;
  }
  /* Karteikarte: eine Seite Deutsch (mit Anhören), die andere Russisch - ohne
     Wortaufschlüsselung (die steht vollständig in der Zusammenfassung nach der
@@ -1070,9 +1092,7 @@
  function cardSideHtml(p,isGerman){
   const text=isGerman?p.phrase:p.meaning;
   return `${isGerman?`<button type="button" class="thm-listen thm-flip-listen" id="thmFlipSay" aria-label="Anhören">${ICON_SPEAKER}</button>`:""}
-   <b class="thm-flip-phrase">${esc(text)}</b>
-   ${isGerman&&p.plural?`<span class="thm-word-plural">${esc(p.plural)}</span>`:""}
-   ${isGerman&&p.example?`<p class="thm-word-example">${esc(p.example)}</p>`:""}`;
+   <b class="thm-flip-phrase">${esc(text)}</b>`;
  }
  function renderKennenlernen(){
   knIndex=0;knLoggedIndex=-1;
@@ -1135,12 +1155,7 @@
   app().innerHTML=`${stepsHtml(1)}<div class="thm-card">
     <div class="mine-head"><h2 class="mine-sec">Tag ${currentDay+1}: Alle Sätze</h2>
     <p class="ddd-meta">${esc(dayTheme(topic.id,currentDay))} · Noch einmal im Überblick, bevor's weitergeht.</p></div>
-    ${phrases.map(ph=>`<div class="thm-word-card">
-      <div class="thm-word-head"><b>${esc(ph.phrase)}</b>${ph.plural?`<span class="thm-word-plural">${esc(ph.plural)}</span>`:""}<button type="button" class="thm-listen" data-say="${esc(ph.phrase)}" aria-label="Anhören">${ICON_SPEAKER}</button></div>
-      <span class="thm-word-meaning">${esc(ph.meaning)}</span>
-      ${ph.example?`<p class="thm-word-example">${esc(ph.example)}</p>`:""}
-      ${(ph.words||[]).length?`<ul class="thm-chips">${ph.words.map(wordChip).join("")}</ul>`:""}
-     </div>`).join("")}
+    ${phrases.map(phraseCardHtml).join("")}
     <button type="button" class="draw" id="thmGoCloze">Weiter zum Text</button>
     <button type="button" class="thm-ghost-btn" id="thmBackToKennenlernen">← Zurück zu den Karten</button>
    </div>`;
@@ -1445,13 +1460,6 @@
   topic.days.forEach((_,dayIdx)=>out.push(...getDayPhrases(topicId,dayIdx)));
   return out;
  }
- function freiUebenWordCard(ph){
-  return `<div class="thm-word-card">
-    <div class="thm-word-head"><b>${esc(ph.phrase)}</b>${ph.plural?`<span class="thm-word-plural">${esc(ph.plural)}</span>`:""}<button type="button" class="thm-listen" data-say="${esc(ph.phrase)}" aria-label="Anhören">${ICON_SPEAKER}</button></div>
-    <span class="thm-word-meaning">${esc(ph.meaning)}</span>
-    ${ph.example?`<p class="thm-word-example">${esc(ph.example)}</p>`:""}
-   </div>`;
- }
  /* Von renderList() (Überblick vor Tag 1, "ganzer Wortschatz zuerst sichtbar")
     UND renderFreiUebenListe() genutzt - dieselbe Gruppierung nach Wortart an
     beiden Stellen, kein zweites Mal von Hand nachgebaut. */
@@ -1460,7 +1468,7 @@
   return hasTypes
    ?[["noun","Substantive"],["verb","Verben"],["adjective","Adjektive"]].map(([type,label])=>{
      const items=all.filter(p=>p.type===type);
-     return items.length?`<p class="thm-freiueben-group-label">${label}</p>${items.map(freiUebenWordCard).join("")}`:"";
+     return items.length?`<p class="thm-freiueben-group-label">${label}</p>${items.map(phraseCardHtml).join("")}`:"";
     }).join("")
    :all.map(freiUebenWordCard).join("");
  }
@@ -1503,7 +1511,7 @@
     <div class="thm-mc-opts" id="thmFreiMc">${opts.map(o=>`<button type="button" class="thm-mc-opt" data-opt="${esc(o)}">${esc(o)}</button>`).join("")}</div>
     <p class="ddd-meta" id="thmFreiHint" role="status"></p>`;
   }else if(type==="cloze"){
-   const source=ph.example||ph.phrase,blank=freiUebenBlankTarget(source,ph.words);
+   const source=ph.phrase,blank=freiUebenBlankTarget(source,ph.words);
    const pre=source.slice(0,blank.start),post=source.slice(blank.end);
    body=`<p class="ddd-meta">${esc(ph.meaning)}</p>
     <p class="thm-cloze-text">${esc(pre)}<input type="text" class="thm-cloze-input" id="thmFreiClozeInput" data-answer="${esc(blank.target)}" autocomplete="off" autocapitalize="none" spellcheck="false" size="${Math.max(4,blank.target.length)}">${esc(post)}</p>
@@ -1554,7 +1562,7 @@
    document.getElementById("thmFreiClozeCheck").addEventListener("click",()=>freiUebenNext(normalizePhrase(input.value)===normalizePhrase(input.dataset.answer),ph));
    input.focus();
   }else if(type==="listen"){
-   const playSrc=ph.example||ph.phrase;
+   const playSrc=ph.phrase;
    document.getElementById("thmFreiPlay").addEventListener("click",()=>speak(playSrc));
    const form=document.getElementById("thmFreiListenForm"),input=document.getElementById("thmFreiListenInput");
    form.addEventListener("submit",e=>{e.preventDefault();freiUebenNext(abrufenMatches(input.value,playSrc),ph)});
