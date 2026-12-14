@@ -204,7 +204,6 @@
   }
  };
  const TOPIC_ORDER=["flughafen","amt","kino","philosophie"];
- window.UEBEN_TOPIC_TITLES=Object.fromEntries(TOPIC_ORDER.map(id=>[id,TOPICS[id].title])); /* für srcTitle() in Mein Bereich (Lernliste) */
 
  /* Jeder Tag hat ein eigenes Unterthema (nicht nur "Tag 1", "Tag 2") - zeigt sich in
     Tagesliste/Kennenlernen/Abrufen und ordnet später auch den Reserve-Pool (EXTRA_PHRASES)
@@ -405,6 +404,38 @@
   ]
  };
 
+ const ICON_CUSTOM='<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="#2f9e8f"/><path d="M24 15v18M15 24h18" stroke="#eafaf6" stroke-width="3.4" stroke-linecap="round"/></svg>';
+ /* Eigene Themen ("Eigenes Thema" -> Kern-Wortschatz per KI): leben in TOPICS wie
+    jedes echte Thema, nur zur Laufzeit aus localStorage eingehängt statt fest im
+    Quellcode zu stehen. ID-Präfix "ct-" ist Pflicht, nicht Geschmackssache:
+    (1) Kollisionsschutz - ohne Präfix würde ein Custom-Thema "Kino" TOPICS["kino"]
+    (das echte, handgeschriebene) überschreiben; (2) KEIN Doppelpunkt in der ID,
+    damit activityLabel()/resolveSrsId() (beide lesen srsId.split(":")[0] als
+    topicId) das Custom-Thema ohne eigene Sonderfälle auflösen.
+    Muss NACH TOPICS/DAY_THEMES/EXTRA_PHRASES/CLOZE_TEXTS/EXAM_SCRIPTS stehen -
+    registerCustomTopic() schreibt in DAY_THEMES, const ist aber erst ab seiner
+    eigenen Zeile nutzbar (temporal dead zone), nicht schon vorher im Modul. */
+ function customTopicId(name){
+  const s=(name||"").toLowerCase().trim().normalize("NFKD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+  return "ct-"+(s||"thema");
+ }
+ function customTopicsKey(){return "pr_thm_custom_topics"}
+ function loadCustomTopics(){try{return JSON.parse(localStorage.getItem(customTopicsKey())||"{}")}catch(_){return{}}}
+ function saveCustomTopics(data){try{localStorage.setItem(customTopicsKey(),JSON.stringify(data))}catch(_){/* kein localStorage */}}
+ let CUSTOM_TOPIC_ORDER=[];
+ /* Hängt ein gespeichertes Custom-Thema in TOPICS/DAY_THEMES ein - exakt dieselbe
+    Form wie ein echtes Thema, darum funktionieren Vorschau/Kennenlernen/Abrufen/
+    Pretest/"Alles erinnern" unverändert mit. DAY_THEMES bekommt nur neutrale
+    "Teil n"-Label (kein inhaltliches Unterthema wie bei den festen Themen nötig). */
+ function registerCustomTopic(id){
+  const entry=loadCustomTopics()[id];if(!entry)return;
+  TOPICS[id]={id,title:entry.title,icon:ICON_CUSTOM,days:entry.days};
+  DAY_THEMES[id]=entry.days.map((_,i)=>`Teil ${i+1}`);
+  if(CUSTOM_TOPIC_ORDER.indexOf(id)===-1)CUSTOM_TOPIC_ORDER.push(id);
+ }
+ Object.keys(loadCustomTopics()).forEach(registerCustomTopic);
+ window.UEBEN_TOPIC_TITLES=Object.fromEntries(TOPIC_ORDER.concat(CUSTOM_TOPIC_ORDER).map(id=>[id,TOPICS[id].title])); /* für srcTitle() in Mein Bereich (Lernliste) */
+
  function progressKey(topicId){return "pr_thm_"+topicId}
  function loadProgress(topic){try{return Math.max(0,Math.min(topic.days.length,parseInt(localStorage.getItem(progressKey(topic.id))||"0",10)||0))}catch(_){return 0}}
  function saveProgress(topic,n){try{localStorage.setItem(progressKey(topic.id),String(n))}catch(_){/* kein localStorage, bleibt nur für diese Sitzung */}}
@@ -453,19 +484,6 @@
   list.push({id,de,ru,createdAt:new Date().toISOString(),known:!!alreadyKnown});
   saveOwnPhrases(list);
   if(alreadyKnown)logEncounter(id);else srsRecordResult(id,true);
-  return id;
- }
- /* Für den Kernwortschatz-Workflow (Eigenes Thema -> Übungen): legt das Wort
-    erst GENAU DANN an, wenn sie die Übungsfrage dazu beantwortet hat - mit
-    dem ECHTEN Ergebnis statt der blind angenommenen "richtig" von
-    addOwnPhrase() oben. Solange die Übung läuft, existiert das Wort
-    nirgends in localStorage - bricht sie vorher ab, bleibt nichts zurück. */
- function addOwnPhraseWithResult(de,ru,correct){
-  const id="own:"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  const list=loadOwnPhrases();
-  list.push({id,de,ru,createdAt:new Date().toISOString(),known:false});
-  saveOwnPhrases(list);
-  srsRecordResult(id,correct);
   return id;
  }
  function todayStr(){return new Date().toISOString().slice(0,10)}
@@ -546,7 +564,7 @@
  /* Nach außen freigeben, damit andere Wort-Übungen (z. B. "Der, die oder das?")
     sich an dieselbe Hausaufgabe anschließen können, statt eine eigene,
     unsichtbare Wiederholung zu erfinden (Regel 5 im Lernsystem-Regelwerk). */
- window.PR_SRS={recordResult:srsRecordResult,dueItems:srsDueItems,isAdminUnlocked:checkAdminUnlock,allRecords:loadSrs,activityLog:loadActivity,activityStreak:activityStreak,logEvent:logEvent,events:loadEvents,resolveSrsId:resolveSrsId,logModality:logModality,logEncounter:logEncounter,addOwnPhrase:addOwnPhrase,addOwnPhraseWithResult:addOwnPhraseWithResult,dueCountsByDate:srsDueCountsByDate};
+ window.PR_SRS={recordResult:srsRecordResult,dueItems:srsDueItems,isAdminUnlocked:checkAdminUnlock,allRecords:loadSrs,activityLog:loadActivity,activityStreak:activityStreak,logEvent:logEvent,events:loadEvents,resolveSrsId:resolveSrsId,logModality:logModality,logEncounter:logEncounter,addOwnPhrase:addOwnPhrase,dueCountsByDate:srsDueCountsByDate};
  /* Regel 1 aus dem Lernsystem-Regelwerk (DESIGN-NOTES.md): JEDES Wort aus JEDER
     Übung gehört in dieselbe Hausaufgabe, nicht nur die Themen-Phrasen. "Der, die
     oder das?" (ueben-ddd.js) legt DDD_WORDS als einfaches globales const an (kein
@@ -565,7 +583,7 @@
     exakt dieselbe Aufzählung, die vorher nur in srsDueItems() selbst stand. */
  function allSrsEntries(){
   const out=[];
-  TOPIC_ORDER.forEach(topicId=>{
+  TOPIC_ORDER.concat(CUSTOM_TOPIC_ORDER).forEach(topicId=>{
    TOPICS[topicId].days.forEach((_,dayIdx)=>{
     getDayPhrases(topicId,dayIdx).forEach(ph=>out.push({srsId:ph.srsId,phrase:ph}));
    });
@@ -752,7 +770,7 @@
      den Fortschritt jeder Karte einzeln lesen, um zu sehen, woran man gerade
      dran ist (Vika: "Philosophie muss schon an erster Stelle stehen"). Reihen-
      folge innerhalb einer Gruppe bleibt TOPIC_ORDER (Array.sort ist stabil). */
-  const topicInfo=TOPIC_ORDER.map(id=>{
+  const topicInfo=TOPIC_ORDER.concat(CUSTOM_TOPIC_ORDER).map(id=>{
    const t=TOPICS[id],done=loadProgress(t),total=t.days.flat().length,finished=done>=t.days.length;
    /* "Angefangen" zählt auch, wenn erst Schritte INNERHALB des aktuellen Tages
       gemacht wurden (noch kein ganzer Tag fertig) - sonst bleibt der Balken bei
@@ -794,13 +812,15 @@
  /* Kernwortschatz zu einem Thema: nicht nur die festen Tagesphrasen, sondern
     12-15 Substantive/8-10 Verben/6-8 Adjektive per Claude - genug, um frei
     über das Thema zu sprechen (ihre Anforderung: die Tagesphrasen allein
-    fühlen sich "zu eng" an).
-    Bewusst NICHT sofort in Mein Wortschatz: erst nach ihrem Wunsch
-    ("alles landet sofort im Wörterbuch - zu viel") geht ein Wort erst
-    durch addOwnPhraseWithResult() (unten), sobald sie es in der Übung
-    tatsächlich beantwortet hat - mit dem ECHTEN Ergebnis statt einer
-    blind angenommenen "richtig". Bis dahin ist der Entwurf (kwQueue) rein
-    im Speicher, nirgends gespeichert - bricht sie ab, bleibt nichts zurück. */
+    fühlen sich "zu eng" an). Läuft durch dieselbe Vorschau->Kennenlernen->
+    Text->Abrufen-Pipeline wie Flughafen/Amt/Kino/Philosophie (ihr expliziter
+    Wunsch nach einem Screenshot der echten Themen-Struktur) - siehe
+    chunkArray/customTopicId/registerCustomTopic oben. In 5er-Tage gechunkt,
+    genau wie die echten Themen; erneutes Generieren desselben Themas hängt
+    neue Tage an (ihr "erst 30, dann bis 100+"-Workflow), statt zu duplizieren. */
+ function chunkArray(arr,size){
+  const out=[];for(let i=0;i<arr.length;i+=size)out.push(arr.slice(i,i+size));return out;
+ }
  function renderCustomTopicForm(){
   app().innerHTML=`<div class="thm-card">
     <div class="mine-head"><h2 class="mine-sec">Eigenes Thema</h2>
@@ -825,11 +845,18 @@
    try{
     const res=await window.PR_API("POST","topic/vocab",null,{topic});
     const all=[...res.nouns,...res.verbs,...res.adjectives];
+    const newDays=chunkArray(all,5).map(group=>group.map(w=>({phrase:w.de,meaning:w.ru,words:[]})));
+    const id=customTopicId(topic),data=loadCustomTopics(),existing=data[id];
+    const wasNew=!existing;
+    data[id]=existing?{...existing,days:existing.days.concat(newDays)}:{id,title:topic,days:newDays};
+    saveCustomTopics(data);
+    registerCustomTopic(id);
+    window.UEBEN_TOPIC_TITLES[id]=TOPICS[id].title; /* sonst erst nach Reload aktuell (siehe registerCustomTopic) */
     result.hidden=false;
     result.innerHTML=`<b>„${esc(topic)}" – ${all.length} Wörter als Kern-Wortschatz</b>
-     <p class="ddd-meta">Noch nirgends gespeichert. Übe sie durch - jedes Wort landet erst dann in Mein Wortschatz, mit dem Ergebnis aus der Übung.</p>
-     <button type="button" class="draw" id="thmKwStart">Zu den Übungen</button>`;
-    document.getElementById("thmKwStart").addEventListener("click",()=>startKernwortschatzUebung(topic,all));
+     <p class="ddd-meta">${wasNew?`${newDays.length} neue Tage angelegt.`:`${newDays.length} weitere Tage hinzugefügt (insgesamt ${data[id].days.length}).`}</p>
+     <button type="button" class="draw" id="thmKwOpen">Zum Thema</button>`;
+    document.getElementById("thmKwOpen").addEventListener("click",()=>openTopic(id));
     input.value="";
    }catch(err){
     result.hidden=false;
@@ -838,53 +865,6 @@
    btn.disabled=false;btn.textContent=old;
   });
   setBack("← Alle Themen",()=>{currentTopicId=null;renderTopicChooser()});
- }
- /* Kernwortschatz-Übung: dieselbe Multiple-Choice-Mechanik wie bei
-    Argumentieren (.qz-opts, ein Punkt pro Frage, sofortiges Feedback) -
-    keine neue Übungsart erfunden, nur dieselbe auf den generierten
-    Wörtern. Falsche Optionen kommen aus den ANDEREN Wörtern derselben
-    Charge, kein zweiter KI-Aufruf nötig. */
- let kwQueue=[],kwIndex=0,kwCorrect=0,kwTopic="";
- function startKernwortschatzUebung(topic,items){
-  kwTopic=topic;kwQueue=shuffleThm(items);kwIndex=0;kwCorrect=0;
-  paintKwUebung();
- }
- function paintKwUebung(){
-  if(kwIndex>=kwQueue.length){finishKwUebung();return}
-  const item=kwQueue[kwIndex];
-  const distractors=shuffleThm(kwQueue.filter(w=>w!==item)).slice(0,2).map(w=>w.ru);
-  const options=shuffleThm([{text:item.ru,ok:true},...distractors.map(d=>({text:d,ok:false}))]);
-  app().innerHTML=`<div class="thm-card">
-    <div class="qz-top"><span class="qz-n">Übung ${kwIndex+1} von ${kwQueue.length}</span></div>
-    <p class="qz-q">${esc(item.de)}</p>
-    <div class="qz-opts">${options.map((o,i)=>`<button type="button" data-i="${i}">${esc(o.text)}</button>`).join("")}</div>
-    <div id="kwExFb"></div>
-   </div>`;
-  app().querySelectorAll(".qz-opts button").forEach(b=>b.addEventListener("click",()=>answerKwUebung(item,options,+b.dataset.i)));
-  setBack("← Abbrechen",()=>{currentTopicId=null;renderTopicChooser()});
- }
- function answerKwUebung(item,options,i){
-  const chosen=options[i],okIndex=options.findIndex(o=>o.ok);
-  app().querySelectorAll(".qz-opts button").forEach((b,idx)=>{
-   b.disabled=true;
-   if(idx===okIndex)b.classList.add("ok");
-   else if(idx===i)b.classList.add("no");
-   else b.classList.add("dim");
-  });
-  const good=!!chosen.ok;
-  if(good)kwCorrect++;
-  addOwnPhraseWithResult(item.de,item.ru,good);
-  const last=kwIndex===kwQueue.length-1;
-  document.getElementById("kwExFb").innerHTML=`<p class="qz-fb"><b>${good?"Richtig!":"Nicht ganz."}</b> ${esc(options[okIndex].text)}</p><button type="button" class="qz-next" id="kwExNext">${last?"Ergebnis zeigen":"Weiter"}</button>`;
-  document.getElementById("kwExNext").addEventListener("click",()=>{kwIndex++;paintKwUebung()});
- }
- function finishKwUebung(){
-  app().innerHTML=`<div class="thm-card">
-    <h2 class="mine-sec">Fertig!</h2>
-    <p class="ddd-meta">${kwCorrect} von ${kwQueue.length} richtig bei „${esc(kwTopic)}". Alle Wörter sind jetzt in Mein Wortschatz und deiner Hausaufgabe.</p>
-    <button type="button" class="draw" id="kwDone">Fertig</button>
-   </div>`;
-  document.getElementById("kwDone").addEventListener("click",()=>{currentTopicId=null;renderTopicChooser()});
  }
  function renderHomework(){
   isHomeworkMode=true;
@@ -951,7 +931,7 @@
     <p class="ddd-meta">Alle ${total} Redewendungen einmal von vorn erinnern, dann geht's ans Sprechen.</p>
     <button type="button" class="draw" id="thmFinalRecallBtn">Alles erinnern</button>
    </div>`:"";
-  const testOffer=(completedDays===0&&!loadPretest(topic))?`
+  const testOffer=(completedDays===0&&!loadPretest(topic)&&!topic.id.startsWith("ct-"))?`
    <div class="thm-word-card thm-test-offer">
     <button type="button" class="thm-test-offer-close" id="thmTestOfferClose" aria-label="Schließen">×</button>
     <span class="v-txt"><b>Wie viel kannst du schon?</b><span class="v-src">Kurzer Test vorab – zeigt dir am Ende des Themas, wie viel du in der Zeit gelernt hast.</span></span>
@@ -1020,6 +1000,7 @@
     Pflichtprogramm. */
  function renderDayPreview(){
   const topic=currentTopic(),phrases=getDayPhrases(topic.id,currentDay),overrides=loadOverrides(topic.id,currentDay);
+  const hasExtras=((EXTRA_PHRASES[topic.id]||[])[currentDay]||[]).length>0;
   app().innerHTML=`${stepsHtml(0)}<div class="thm-card">
     <div class="mine-head"><h2 class="mine-sec">Tag ${currentDay+1}: Vorschau</h2>
     <p class="ddd-meta">${esc(dayTheme(topic.id,currentDay))} · Schon mal drüberschauen. Kennst du eine Phrase schon? Dann tauschen.</p>
@@ -1028,7 +1009,7 @@
       <div class="thm-word-head"><b>${esc(ph.phrase)}</b></div>
       <span class="thm-word-meaning">${esc(ph.meaning)}</span>
       ${(ph.words||[]).length?`<ul class="thm-chips">${ph.words.map(wordChip).join("")}</ul>`:""}
-      <button type="button" class="thm-ghost-btn" data-know="${i}">${overrides[i]?"↺ Zurücktauschen":"Schon bekannt? Tauschen"}</button>
+      ${(hasExtras||overrides[i])?`<button type="button" class="thm-ghost-btn" data-know="${i}">${overrides[i]?"↺ Zurücktauschen":"Schon bekannt? Tauschen"}</button>`:""}
      </div>`).join("")}
     <button type="button" class="draw" id="thmPreviewGo">Weiter zu den Karten</button>
    </div>`;
