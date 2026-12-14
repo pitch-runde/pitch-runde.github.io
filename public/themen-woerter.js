@@ -833,7 +833,7 @@
     input.value="";
    }catch(err){
     result.hidden=false;
-    result.innerHTML=`<p class="ddd-meta">${err&&err.status===503?"Noch nicht eingerichtet (kein API-Key).":err&&err.status===403?"Nur für Admin.":err&&err.status===502?`Fehlgeschlagen bei: ${esc((err.body&&err.body.stage)||"?")}`:"Das hat nicht geklappt. Versuch's gleich noch mal."}</p>`;
+    result.innerHTML=`<p class="ddd-meta">${err&&err.status===503?"Noch nicht eingerichtet (kein API-Key).":err&&err.status===403?"Nur für Admin.":err&&err.status===502?`Fehlgeschlagen bei: ${esc((err.body&&err.body.stage)||"?")}${err.body&&err.body.detail?" – "+esc(err.body.detail):""}`:"Das hat nicht geklappt. Versuch's gleich noch mal."}</p>`;
    }
    btn.disabled=false;btn.textContent=old;
   });
