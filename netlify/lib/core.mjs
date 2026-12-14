@@ -280,7 +280,8 @@ ${topic}
 """
 
 Gib:
-- 12 bis 15 zentrale Substantive zum Thema, IMMER mit Artikel (der/die/das).
+- 12 bis 15 zentrale Substantive zum Thema, IMMER mit Artikel (der/die/das) UND der Pluralform
+  (z. B. "die Wahl" → Plural "die Wahlen").
 - 8 bis 10 zentrale Verben zum Thema, jeweils mit der Perfekt-Form in Klammern, z. B. "drehen (hat gedreht)".
 - 6 bis 8 zentrale Adjektive zum Thema.
 Jeder Eintrag bekommt zusätzlich eine natürliche russische Übersetzung UND eine kurze,
@@ -289,20 +290,21 @@ lassen, immer im Kontext einer echten Wendung zeigen, z. B. zu "der Regisseur" n
 Wort, sondern "der Regisseur führt Regie".
 
 Gib GENAU EIN JSON-Objekt zurück - keine Markdown-Codeumzäunung (kein \`\`\`), kein Text davor oder danach:
-{"nouns": [{"de": "der Regisseur", "ru": "режиссёр", "example": "Der Regisseur führt Regie."}], "verbs": [{"de": "drehen (hat gedreht)", "ru": "снимать (фильм)", "example": "Wir drehen eine neue Szene."}], "adjectives": [{"de": "spannend", "ru": "захватывающий", "example": "Der Film ist wirklich spannend."}]}`;
+{"nouns": [{"de": "der Regisseur", "plural": "die Regisseure", "ru": "режиссёр", "example": "Der Regisseur führt Regie."}], "verbs": [{"de": "drehen (hat gedreht)", "ru": "снимать (фильм)", "example": "Wir drehen eine neue Szene."}], "adjectives": [{"de": "spannend", "ru": "захватывающий", "example": "Der Film ist wirklich spannend."}]}`;
 }
 
 export function validateTopicVocab(obj) {
   if (!obj || typeof obj !== "object") throw new Error("invalid_shape");
-  const checkList = (list, min, max) => {
+  const checkList = (list, min, max, { plural } = {}) => {
     if (!Array.isArray(list) || list.length < min || list.length > max) throw new Error("invalid_shape");
     for (const it of list) {
       if (typeof it?.de !== "string" || !it.de.trim() || it.de.length > 100) throw new Error("invalid_shape");
       if (typeof it?.ru !== "string" || !it.ru.trim() || it.ru.length > 100) throw new Error("invalid_shape");
       if (typeof it?.example !== "string" || !it.example.trim() || it.example.length > 140) throw new Error("invalid_shape");
+      if (plural && (typeof it?.plural !== "string" || !it.plural.trim() || it.plural.length > 100)) throw new Error("invalid_shape");
     }
   };
-  checkList(obj.nouns, 8, 20);
+  checkList(obj.nouns, 8, 20, { plural: true });
   checkList(obj.verbs, 5, 15);
   checkList(obj.adjectives, 4, 12);
   return obj;

@@ -845,7 +845,7 @@
    try{
     const res=await window.PR_API("POST","topic/vocab",null,{topic});
     const all=[...res.nouns.map(w=>({...w,type:"noun"})),...res.verbs.map(w=>({...w,type:"verb"})),...res.adjectives.map(w=>({...w,type:"adjective"}))];
-    const newDays=chunkArray(all,5).map(group=>group.map(w=>({phrase:w.de,meaning:w.ru,words:[],example:w.example,type:w.type})));
+    const newDays=chunkArray(all,5).map(group=>group.map(w=>({phrase:w.de,meaning:w.ru,words:[],example:w.example,type:w.type,plural:w.plural})));
     const id=customTopicId(topic),data=loadCustomTopics(),existing=data[id];
     const wasNew=!existing;
     data[id]=existing?{...existing,days:existing.days.concat(newDays)}:{id,title:topic,days:newDays};
@@ -914,7 +914,8 @@
  }
 
  function renderList(){
-  const topic=currentTopic(),completedDays=loadProgress(topic),total=topic.days.flat().length;
+  const topic=currentTopic(),completedDays=loadProgress(topic),total=topic.days.flat().length,isCustom=topic.id.startsWith("ct-");
+  const dayWord=isCustom?"Wörter":"Redewendungen";
   const rows=topic.days.map((phrases,i)=>{
    const done=i<completedDays,current=i===completedDays,locked=i>completedDays;
    const stateClass=done?"is-done":current?"is-current":"";
@@ -922,13 +923,21 @@
    const stateLabel=done?"Geschafft":current?"Weiter":"Noch gesperrt";
    return `<button type="button" class="thm-day ${stateClass}" data-day="${i}" ${locked?"disabled":""}>
      <span class="thm-day-dot">${dot}</span>
-     <span class="v-txt"><span class="v-title">Tag ${i+1}: ${esc(dayTheme(topic.id,i))}</span><span class="v-src">${phrases.length} Redewendungen · ${stateLabel}</span></span>
+     <span class="v-txt"><span class="v-title">Tag ${i+1}: ${esc(dayTheme(topic.id,i))}</span><span class="v-src">${phrases.length} ${dayWord} · ${stateLabel}</span></span>
     </button>`;
   }).join("");
+  /* Ihr Wunsch: beim Kernwortschatz-Thema erst der GANZE Wortschatz auf einen
+     Blick, dann erst Tag 1 - nicht erst nach dem letzten Tag (wie bisher nur
+     über "Frei üben"). Nur für eigene (ct-) Themen - feste Themen sind schon
+     echte Redewendungen, kein separater Wortschatz-Überblick nötig. */
+  const overview=isCustom?(()=>{
+   const all=allTopicPhrases(topic.id);
+   return `<div class="mine-head"><h3 class="mine-sec">Dein Wortschatz zu diesem Thema (${all.length})</h3></div>${freiUebenListHtml(all)}`;
+  })():"";
   const capstone=completedDays>=topic.days.length?`
    <div class="thm-word-card">
     <b>Thema geschafft 🎉</b>
-    <p class="ddd-meta">Alle ${total} Redewendungen einmal von vorn erinnern, dann geht's ans Sprechen.</p>
+    <p class="ddd-meta">Alle ${total} ${dayWord} einmal von vorn erinnern, dann geht's ans Sprechen.</p>
     <button type="button" class="draw" id="thmFinalRecallBtn">Alles erinnern</button>
     <button type="button" class="thm-choice-secondary" id="thmFreiUebenBtn">Frei üben – alle ${total} gemischt</button>
    </div>`:"";
@@ -938,7 +947,8 @@
     <span class="v-txt"><b>Wie viel kannst du schon?</b><span class="v-src">Kurzer Test vorab – zeigt dir am Ende des Themas, wie viel du in der Zeit gelernt hast.</span></span>
     <button type="button" class="thm-choice-secondary" id="thmTopicTestBtn">Testen (1 Min.)</button>
    </div>`:"";
-  app().innerHTML=`<h2 class="mine-sec"><span class="thm-heading-icon" aria-hidden="true">${topic.icon}</span> ${esc(topic.title)}</h2>${testOffer}<div class="thm-days">${rows}</div>${capstone}`;
+  app().innerHTML=`<h2 class="mine-sec"><span class="thm-heading-icon" aria-hidden="true">${topic.icon}</span> ${esc(topic.title)}</h2>${overview}${testOffer}<div class="thm-days">${rows}</div>${capstone}`;
+  if(isCustom)app().querySelectorAll("[data-say]").forEach(b=>b.addEventListener("click",()=>speak(b.dataset.say)));
   app().querySelectorAll(".thm-day").forEach(b=>b.addEventListener("click",()=>openDay(+b.dataset.day)));
   const finalBtn=document.getElementById("thmFinalRecallBtn");
   if(finalBtn)finalBtn.addEventListener("click",()=>openFinalRecall());
@@ -1061,6 +1071,7 @@
   const text=isGerman?p.phrase:p.meaning;
   return `${isGerman?`<button type="button" class="thm-listen thm-flip-listen" id="thmFlipSay" aria-label="Anhören">${ICON_SPEAKER}</button>`:""}
    <b class="thm-flip-phrase">${esc(text)}</b>
+   ${isGerman&&p.plural?`<span class="thm-word-plural">${esc(p.plural)}</span>`:""}
    ${isGerman&&p.example?`<p class="thm-word-example">${esc(p.example)}</p>`:""}`;
  }
  function renderKennenlernen(){
@@ -1125,7 +1136,7 @@
     <div class="mine-head"><h2 class="mine-sec">Tag ${currentDay+1}: Alle Sätze</h2>
     <p class="ddd-meta">${esc(dayTheme(topic.id,currentDay))} · Noch einmal im Überblick, bevor's weitergeht.</p></div>
     ${phrases.map(ph=>`<div class="thm-word-card">
-      <div class="thm-word-head"><b>${esc(ph.phrase)}</b><button type="button" class="thm-listen" data-say="${esc(ph.phrase)}" aria-label="Anhören">${ICON_SPEAKER}</button></div>
+      <div class="thm-word-head"><b>${esc(ph.phrase)}</b>${ph.plural?`<span class="thm-word-plural">${esc(ph.plural)}</span>`:""}<button type="button" class="thm-listen" data-say="${esc(ph.phrase)}" aria-label="Anhören">${ICON_SPEAKER}</button></div>
       <span class="thm-word-meaning">${esc(ph.meaning)}</span>
       ${ph.example?`<p class="thm-word-example">${esc(ph.example)}</p>`:""}
       ${(ph.words||[]).length?`<ul class="thm-chips">${ph.words.map(wordChip).join("")}</ul>`:""}
@@ -1436,23 +1447,29 @@
  }
  function freiUebenWordCard(ph){
   return `<div class="thm-word-card">
-    <div class="thm-word-head"><b>${esc(ph.phrase)}</b><button type="button" class="thm-listen" data-say="${esc(ph.phrase)}" aria-label="Anhören">${ICON_SPEAKER}</button></div>
+    <div class="thm-word-head"><b>${esc(ph.phrase)}</b>${ph.plural?`<span class="thm-word-plural">${esc(ph.plural)}</span>`:""}<button type="button" class="thm-listen" data-say="${esc(ph.phrase)}" aria-label="Anhören">${ICON_SPEAKER}</button></div>
     <span class="thm-word-meaning">${esc(ph.meaning)}</span>
     ${ph.example?`<p class="thm-word-example">${esc(ph.example)}</p>`:""}
    </div>`;
  }
- function renderFreiUebenListe(){
-  const topic=currentTopic(),all=allTopicPhrases(topic.id),hasTypes=all.some(p=>p.type);
-  const listHtml=hasTypes
+ /* Von renderList() (Überblick vor Tag 1, "ganzer Wortschatz zuerst sichtbar")
+    UND renderFreiUebenListe() genutzt - dieselbe Gruppierung nach Wortart an
+    beiden Stellen, kein zweites Mal von Hand nachgebaut. */
+ function freiUebenListHtml(all){
+  const hasTypes=all.some(p=>p.type);
+  return hasTypes
    ?[["noun","Substantive"],["verb","Verben"],["adjective","Adjektive"]].map(([type,label])=>{
      const items=all.filter(p=>p.type===type);
      return items.length?`<p class="thm-freiueben-group-label">${label}</p>${items.map(freiUebenWordCard).join("")}`:"";
     }).join("")
    :all.map(freiUebenWordCard).join("");
+ }
+ function renderFreiUebenListe(){
+  const topic=currentTopic(),all=allTopicPhrases(topic.id);
   app().innerHTML=`<div class="thm-card">
     <div class="mine-head"><h2 class="mine-sec">${esc(topic.title)}: ${all.length} Wörter kennst du jetzt</h2>
     <p class="ddd-meta">Das ist dein Grundwortschatz zu diesem Thema. Für freies Sprechen helfen eher 100+ – üb sie jetzt gemischt durcheinander, nicht mehr Tag für Tag.</p></div>
-    ${listHtml}
+    ${freiUebenListHtml(all)}
     <button type="button" class="draw" id="thmFreiUebenStart">Jetzt frei üben</button>
    </div>`;
   app().querySelectorAll("[data-say]").forEach(b=>b.addEventListener("click",()=>speak(b.dataset.say)));
